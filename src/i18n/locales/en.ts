@@ -25,6 +25,11 @@ export const en = {
   footer: {
     nav: 'Footer',
   },
+  nav: {
+    label: 'Site',
+    menu: 'Menu',
+    data: 'Data',
+  },
   insurers: {
     nav: 'Insurance',
     loading: 'Loading…',

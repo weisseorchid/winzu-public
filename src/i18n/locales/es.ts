@@ -27,6 +27,11 @@ export const es: Messages = {
   footer: {
     nav: 'Pie de página',
   },
+  nav: {
+    label: 'Sitio',
+    menu: 'Menú',
+    data: 'Datos',
+  },
   insurers: {
     nav: 'Seguros',
     loading: 'Cargando…',
