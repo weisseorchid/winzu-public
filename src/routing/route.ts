@@ -1,5 +1,7 @@
 export type RouteId = 'home' | 'insurers' | 'not-found'
 
+const INSURERS_CANONICAL = '/data/insurance'
+
 function stripTrailingSlash(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith('/')) {
     return pathname.replace(/\/+$/, '') || '/'
@@ -7,12 +9,23 @@ function stripTrailingSlash(pathname: string): string {
   return pathname || '/'
 }
 
+/** Current insurers paths, plus the legacy Spanish paths they replaced. */
+function isInsurersPath(path: string): boolean {
+  return (
+    path === '/data' ||
+    path === INSURERS_CANONICAL ||
+    path === '/datos' ||
+    path === '/datos/seguros'
+  )
+}
+
 export function resolveRoute(pathname: string): RouteId {
   const path = stripTrailingSlash(pathname)
   if (path === '/' || path === '/index.html') return 'home'
-  // `/datos` has no page of its own yet, so it shows the insurers view.
-  // canonicalPathname replaces the URL with `/datos/seguros`.
-  if (path === '/datos' || path === '/datos/seguros') return 'insurers'
+  // `/data` has no page of its own yet, so it shows the insurers view.
+  // canonicalPathname replaces the URL with `/data/insurance`.
+  // Legacy `/datos` and `/datos/seguros` resolve the same way.
+  if (isInsurersPath(path)) return 'insurers'
   return 'not-found'
 }
 
@@ -23,6 +36,6 @@ export function resolveRoute(pathname: string): RouteId {
 export function canonicalPathname(pathname: string): string | null {
   const path = stripTrailingSlash(pathname)
   if (path === '/' || path === '/index.html') return '/'
-  if (path === '/datos' || path === '/datos/seguros') return '/datos/seguros'
+  if (isInsurersPath(path)) return INSURERS_CANONICAL
   return null
 }

@@ -31,7 +31,7 @@ export type InsurerView = {
   provinces: { name: string; count: number }[]
   missingProvince: number
   authorizations: YearPoint[]
-  branchAltas: YearPoint[]
+  branchAdditions: YearPoint[]
 }
 
 type PopulationRow = {
@@ -78,7 +78,7 @@ export function buildInsurerView(input: {
   const provinceCounts = new Map<string, number>()
   const lineCounts = new Map<string, number>()
   const authorizationYears: number[] = []
-  const altaYears: number[] = []
+  const additionYears: number[] = []
 
   for (const company of companies) {
     const country = company.country_of_origin?.trim() ?? ''
@@ -98,8 +98,8 @@ export function buildInsurerView(input: {
     for (const row of asRecords(company.insurance_branches)) {
       const code = branchCode(row.codigo)
       if (code) codes.add(code)
-      const alta = yearOf(row.fechaAlta)
-      if (alta) altaYears.push(alta)
+      const added = yearOf(row.fechaAlta)
+      if (added) additionYears.push(added)
     }
     for (const code of codes) {
       lineCounts.set(code, (lineCounts.get(code) ?? 0) + 1)
@@ -137,7 +137,7 @@ export function buildInsurerView(input: {
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es')),
     missingProvince: population.filter((row) => !row.province?.trim()).length,
     authorizations: yearSeries(authorizationYears),
-    branchAltas: yearSeries(altaYears),
+    branchAdditions: yearSeries(additionYears),
   }
 }
 

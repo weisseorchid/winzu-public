@@ -8,8 +8,8 @@ function moduleValue(mod: unknown): unknown {
 }
 
 /**
- * Slim companies, the ramo catalogue, and the manifest answer the headline
- * counts. Country, province of domicile, ramo codes, and authorisation dates
+ * Slim companies, the branch catalogue, and the manifest answer the headline
+ * counts. Country, province of domicile, branch codes, and authorisation dates
  * exist only on the full company file, so that import stays inside this chunk.
  */
 export async function loadInsurerView(): Promise<InsurerView> {

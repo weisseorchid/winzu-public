@@ -129,7 +129,7 @@ function InsurerCharts({ view }: { view: InsurerView }) {
         cumulativeHeader={t('insurers.branchYears.cumulative')}
         annualLabel={t('insurers.series.annual')}
         cumulativeLabel={t('insurers.series.cumulative')}
-        points={view.branchAltas}
+        points={view.branchAdditions}
         format={format}
       />
 
