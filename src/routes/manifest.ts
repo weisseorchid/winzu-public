@@ -105,13 +105,12 @@ export function routeById(id: RouteId): (typeof routes)[number] {
 }
 
 /**
- * Paths with no page yet. They are real files so old links keep working, and
- * they send people to the insurers dataset. `/en/data/` uses the same target
- * as `/data/` until an English hub exists.
+ * Paths with no page yet. They are real files so old links keep working.
+ * Each one sends people to the insurers dataset in the same locale.
  */
 export const redirects = [
   { from: DATA_SECTION_PATH.es, to: INSURERS_PATH.es },
-  { from: DATA_SECTION_PATH.en, to: INSURERS_PATH.es },
+  { from: DATA_SECTION_PATH.en, to: INSURERS_PATH.en },
   { from: '/datos/', to: INSURERS_PATH.es },
   { from: '/datos/seguros/', to: INSURERS_PATH.es },
 ] as const

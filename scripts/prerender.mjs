@@ -110,8 +110,8 @@ function assertRouting() {
     ['/en/data/insurance/', 'insurers', '/en/data/insurance/', 'en'],
     ['/data', 'insurers', '/data/insurance/', 'es'],
     ['/data/', 'insurers', '/data/insurance/', 'es'],
-    ['/en/data', 'insurers', '/data/insurance/', 'es'],
-    ['/en/data/', 'insurers', '/data/insurance/', 'es'],
+    ['/en/data', 'insurers', '/en/data/insurance/', 'en'],
+    ['/en/data/', 'insurers', '/en/data/insurance/', 'en'],
     ['/datos', 'insurers', '/data/insurance/', 'es'],
     ['/datos/', 'insurers', '/data/insurance/', 'es'],
     ['/datos/seguros', 'insurers', '/data/insurance/', 'es'],
@@ -143,11 +143,27 @@ function verifyOutput() {
     const html = readFileSync(file, 'utf8')
     htmlFiles.push(target.file)
     if (target.kind === 'redirect') {
+      const english = target.target.startsWith('/en/')
+      assertIncludes(target.file, html, `lang="${english ? 'en' : 'es'}"`)
       assertIncludes(target.file, html, 'rel="canonical"')
-      assertIncludes(target.file, html, 'https://winzu.es/data/insurance/')
+      assertIncludes(
+        target.file,
+        html,
+        `https://winzu.es${target.target === '/' ? '' : target.target}`,
+      )
       assertIncludes(target.file, html, 'content="noindex"')
       assertIncludes(target.file, html, 'http-equiv="refresh"')
       assertIncludes(target.file, html, 'location.replace(')
+      assertIncludes(
+        target.file,
+        html,
+        english ? 'Redirecting to…' : 'Redirigiendo a…',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        english ? 'Go to insurance data' : 'Ir a datos de seguros',
+      )
       if (html.includes('id="root"') || html.includes('id="winzu-boot"')) {
         throw new Error(
           `${target.file} should be a static redirect, not the app`,

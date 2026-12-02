@@ -1,4 +1,5 @@
 import { redirects, routes, type Locale } from '../routes/manifest'
+import { localeFromPathname } from '../routing/route'
 import { absoluteUrl, SITE_ORIGIN } from './url'
 
 export type AppTarget = {
@@ -87,15 +88,22 @@ function urlEntry(loc: string, esPath: string, enPath: string): string {
   </url>`
 }
 
+const REDIRECT_COPY = {
+  es: { line: 'Redirigiendo a…', link: 'Ir a datos de seguros' },
+  en: { line: 'Redirecting to…', link: 'Go to insurance data' },
+} as const
+
 export function redirectDocument(target: string): string {
+  const locale = localeFromPathname(target)
   const route = routes.find(
     (entry) => entry.path?.es === target || entry.path?.en === target,
   )
-  const title = route?.head.title.es ?? 'winzu'
+  const title = route?.head.title[locale] ?? 'winzu projects'
+  const copy = REDIRECT_COPY[locale]
   const canonical = absoluteUrl(target)
   const href = escapeHtml(target)
   return `<!doctype html>
-<html lang="es">
+<html lang="${locale}">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icons/favicon_orange.svg" />
@@ -107,7 +115,8 @@ export function redirectDocument(target: string): string {
     <meta name="theme-color" content="#F6F3EC" />
   </head>
   <body>
-    <p><a href="${href}">${escapeHtml(title)}</a></p>
+    <p>${escapeHtml(copy.line)}</p>
+    <p><a href="${href}">${escapeHtml(copy.link)}</a></p>
     <script>location.replace(${JSON.stringify(target)})</script>
   </body>
 </html>
