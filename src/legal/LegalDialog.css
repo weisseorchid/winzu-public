@@ -6,7 +6,7 @@
   max-height: calc(100vh - var(--space-5));
   margin: auto;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--text);
@@ -62,11 +62,16 @@ html:has(.legal-dialog[open]) body {
   font-size: 0.9rem;
 }
 
-.legal-tabs__btn:hover,
+.legal-tabs__btn:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
 .legal-tabs__btn:focus-visible {
   color: var(--text);
   background: var(--bg);
-  outline: none;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .legal-tabs__btn.is-active {
@@ -96,14 +101,13 @@ html:has(.legal-dialog[open]) body {
   outline: none;
 }
 
-.legal-close:hover,
-.legal-close:focus-visible {
+.legal-close:hover {
   background: var(--bg);
-  outline: none;
 }
 
 .legal-close:focus-visible {
-  outline: 2px solid var(--text);
+  background: var(--bg);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -170,11 +174,16 @@ html:has(.legal-dialog[open]) body {
   line-height: 1.35;
 }
 
-.legal-toc__btn:hover,
+.legal-toc__btn:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
 .legal-toc__btn:focus-visible {
   color: var(--text);
   background: var(--bg);
-  outline: none;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .legal-toc__btn.is-active {
@@ -208,7 +217,7 @@ html:has(.legal-dialog[open]) body {
 }
 
 .legal-status--error {
-  color: var(--accent);
+  color: var(--accent-fill);
 }
 
 .legal-prose {
@@ -260,14 +269,19 @@ html:has(.legal-dialog[open]) body {
 }
 
 .legal-prose a {
-  color: var(--accent);
+  color: var(--link);
+  text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
-.legal-prose a:hover,
+.legal-prose a:hover {
+  color: var(--link-hover);
+}
+
 .legal-prose a:focus-visible {
-  color: var(--text);
-  outline: none;
+  color: var(--link-hover);
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .legal-prose code {

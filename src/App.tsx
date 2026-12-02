@@ -61,10 +61,17 @@ function App() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#content">
+        {t('a11y.skip')}
+      </a>
       <LocaleDocument route={route} />
       <SiteHeader route={route} />
 
-      <main className={route === 'insurers' ? 'main main--document' : 'main'}>
+      <main
+        id="content"
+        tabIndex={-1}
+        className={route === 'insurers' ? 'main main--document' : 'main'}
+      >
         {route === 'home' ? <Home /> : null}
         {route === 'insurers' ? (
           <LazyRoute
@@ -130,8 +137,11 @@ function App() {
 }
 
 function Home() {
+  const { t } = useTranslation()
+
   return (
     <div className="shell main__inner">
+      <h1 className="visually-hidden">{t('brand.name')}</h1>
       <div className="lighthouse">
         <LighthouseAnimation duration={14} />
       </div>
@@ -141,39 +151,24 @@ function Home() {
 
 function SiteHeader({ route }: { route: RouteId }) {
   const { t } = useTranslation()
-  const title = (
-    <span className="winzu-logo__title">
-      <span className="winzu-logo__name">winzu</span>
-      <span className="winzu-logo__tag">{t('brand.tag')}</span>
-    </span>
-  )
-  const mark = (
-    <img
-      className="winzu-logo__mark"
-      src="/icons/winzu_logo.svg"
-      alt=""
-      width={26}
-      height={44}
-    />
-  )
 
   return (
     <header className="header">
       <div className="shell header__inner">
-        {route === 'home' ? (
-          <div className="winzu-logo">
-            {mark}
-            <h1 className="winzu-logo__title">
-              <span className="winzu-logo__name">winzu</span>
-              <span className="winzu-logo__tag">{t('brand.tag')}</span>
-            </h1>
-          </div>
-        ) : (
-          <a className="winzu-logo" href="/" onClick={onInternalLink}>
-            {mark}
-            {title}
-          </a>
-        )}
+        <a className="winzu-logo" href="/" onClick={onInternalLink}>
+          <img
+            className="winzu-logo__mark"
+            src="/icons/winzu_logo.svg"
+            alt=""
+            width={26}
+            height={44}
+          />
+          <span className="winzu-logo__title">
+            <span className="winzu-logo__name">winzu</span>
+            <br />
+            <span className="winzu-logo__tag">{t('brand.tag')}</span>
+          </span>
+        </a>
         <div className="header__actions">
           <LanguageSwitch />
           <SiteNav route={route} />
