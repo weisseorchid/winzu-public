@@ -65,8 +65,13 @@ export function sitemapXml(): string {
     if (!route.path || route.head.noindex) return []
     return (['es', 'en'] as const).map((locale) => {
       const path = route.path
-      if (!path) return ''
-      return urlEntry(absoluteUrl(path[locale]), path.es, path.en)
+      if (!path || !route.lastmod) return ''
+      return urlEntry(
+        absoluteUrl(path[locale]),
+        path.es,
+        path.en,
+        route.lastmod,
+      )
     })
   })
 
@@ -77,11 +82,17 @@ ${urls.join('\n')}
 `
 }
 
-function urlEntry(loc: string, esPath: string, enPath: string): string {
+function urlEntry(
+  loc: string,
+  esPath: string,
+  enPath: string,
+  lastmod: string,
+): string {
   const es = absoluteUrl(esPath)
   const en = absoluteUrl(enPath)
   return `  <url>
     <loc>${escapeXml(loc)}</loc>
+    <lastmod>${escapeXml(lastmod)}</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="${escapeXml(es)}"/>
     <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(en)}"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(es)}"/>

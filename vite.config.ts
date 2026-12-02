@@ -41,6 +41,22 @@ function ssrClientAssets(): Plugin {
   }
 }
 
+function datasetLicenseUrl(): string {
+  try {
+    const file = resolve(
+      'node_modules/@winzu/insurance-product-data-spain/package.json',
+    )
+    const data = JSON.parse(readFileSync(file, 'utf8')) as {
+      license?: unknown
+    }
+    return data.license === 'Apache-2.0'
+      ? 'https://www.apache.org/licenses/LICENSE-2.0'
+      : ''
+  } catch {
+    return ''
+  }
+}
+
 function datasetModified(): string {
   try {
     const file = resolve(
@@ -60,6 +76,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   publicDir: isSsrBuild ? false : 'public',
   define: {
     __WINZU_DATASET_MODIFIED__: JSON.stringify(datasetModified()),
+    __WINZU_DATASET_LICENSE__: JSON.stringify(datasetLicenseUrl()),
   },
   plugins: [react(), ssrClientAssets()],
   build: {

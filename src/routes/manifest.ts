@@ -26,6 +26,8 @@ export type RouteEntry = {
   /** Null for the not-found shell, which has no public URL of its own. */
   path: Copy | null
   module?: string
+  /** Sitemap lastmod. A fixed date, not the build clock. */
+  lastmod?: string
   head: RouteHead
 }
 
@@ -43,6 +45,7 @@ export const routes = [
   {
     id: 'home',
     path: { es: '/', en: '/en/' },
+    lastmod: '2026-12-01',
     head: {
       title: {
         es: 'Laboratorio abierto · winzu projects',
@@ -60,6 +63,7 @@ export const routes = [
     id: 'insurers',
     path: INSURERS_PATH,
     module: 'src/data/insurers/InsurersPage.tsx',
+    lastmod: '2026-12-01',
     head: {
       title: {
         es: 'Datos de seguros · winzu projects',

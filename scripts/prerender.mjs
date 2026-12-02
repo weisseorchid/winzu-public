@@ -180,11 +180,7 @@ function verifyOutput() {
     assertIncludes(target.file, html, `<title>${head.title}</title>`)
     assertIncludes(target.file, html, 'name="description"')
     assertIncludes(target.file, html, 'name="theme-color" content="#F6F3EC"')
-    assertIncludes(
-      target.file,
-      html,
-      'name="twitter:card" content="summary"',
-    )
+    assertIncludes(target.file, html, 'name="twitter:card" content="summary"')
     assertIncludes(
       target.file,
       html,
@@ -232,6 +228,16 @@ function verifyOutput() {
       )
       assertIncludes(target.file, html, '"@type":"Dataset"')
       assertIncludes(target.file, html, '"creditText":"DGSFP"')
+      assertIncludes(
+        target.file,
+        html,
+        '"license":"https://www.apache.org/licenses/LICENSE-2.0"',
+      )
+    }
+    if (target.pathname === '/' || target.pathname === '/en/') {
+      if (html.includes('"license":')) {
+        throw new Error(`${target.file} must not declare a site license`)
+      }
     }
     if (target.pathname === '/' || target.pathname === '/en/') {
       assertIncludes(target.file, html, '"@type":"WebSite"')
@@ -251,6 +257,7 @@ function verifyOutput() {
     'https://winzu.es/en/data/insurance/',
   ]) {
     assertIncludes('sitemap.xml', sitemap, `<loc>${url}</loc>`)
+    assertIncludes('sitemap.xml', sitemap, '<lastmod>2026-12-01</lastmod>')
   }
   assertIncludes(
     'sitemap.xml',

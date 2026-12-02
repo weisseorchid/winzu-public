@@ -26,6 +26,12 @@ const datasetModified =
     ? __WINZU_DATASET_MODIFIED__
     : null
 
+const datasetLicense =
+  typeof __WINZU_DATASET_LICENSE__ === 'string' &&
+  __WINZU_DATASET_LICENSE__.length > 0
+    ? __WINZU_DATASET_LICENSE__
+    : null
+
 export function describeHead(id: RouteId, locale: Locale): DocumentHead {
   const route = routeById(id)
   const title = route.head.title[locale]
@@ -129,6 +135,7 @@ function structuredData(
       },
     }
     if (datasetModified) data.dateModified = datasetModified
+    if (datasetLicense) data.license = datasetLicense
     return JSON.stringify(data)
   }
 
