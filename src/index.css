@@ -333,6 +333,10 @@ a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):hover {
   outline-offset: 2px;
 }
 
+#page-title {
+  scroll-margin-top: var(--space-4);
+}
+
 #page-title:focus {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
