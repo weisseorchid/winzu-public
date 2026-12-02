@@ -218,6 +218,20 @@ function verifyOutput() {
         target.locale === 'es' ? '/en/' : '/',
         target.locale === 'es' ? 'en' : 'es',
       )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es'
+          ? ', idioma español. Cambiar a <span lang="en">English</span>'
+          : ', English. Switch to <span lang="es">Español</span>',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es'
+          ? 'class="lang__code">ES<'
+          : 'class="lang__code">EN<',
+      )
     }
     if (target.pathname.includes('/data/insurance/')) {
       assertIncludes(target.file, html, 'insurers__title')

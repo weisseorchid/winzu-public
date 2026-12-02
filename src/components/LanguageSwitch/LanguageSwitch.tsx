@@ -1,37 +1,41 @@
+import type { SVGProps } from 'react'
 import { onInternalLink } from '../../routing/navigate'
 import { languageSwitchHref } from '../../routing/route'
 import { useRouteState } from '../../routing/useRoute'
 import './LanguageSwitch.css'
 
-const LABEL = {
-  es: 'Idioma: Español. Cambiar a English',
-  en: 'Language: English. Switch to Español',
-} as const
-
-const CODE = { es: 'ES', en: 'EN' } as const
-
 export function LanguageSwitch() {
   const route = useRouteState()
-  const next = route.locale === 'es' ? 'en' : 'es'
+  const locale = route.locale
+  const next = locale === 'es' ? 'en' : 'es'
 
   return (
     <a
       className="lang"
       href={languageSwitchHref(route)}
       hrefLang={next}
-      lang={next}
-      aria-label={LABEL[route.locale]}
       onClick={onInternalLink}
     >
-      <GlobeIcon />
-      <span className="lang__code">{CODE[route.locale]}</span>
+      <GlobeIcon aria-hidden="true" focusable="false" />
+      <span className="lang__code">{locale === 'es' ? 'ES' : 'EN'}</span>
+      <span className="visually-hidden">
+        {locale === 'es' ? (
+          <>
+            , idioma español. Cambiar a <span lang="en">English</span>
+          </>
+        ) : (
+          <>
+            , English. Switch to <span lang="es">Español</span>
+          </>
+        )}
+      </span>
     </a>
   )
 }
 
-function GlobeIcon() {
+function GlobeIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg className="lang__icon" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="lang__icon" viewBox="0 0 24 24" {...props}>
       <circle
         cx="12"
         cy="12"
