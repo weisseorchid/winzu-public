@@ -72,14 +72,14 @@ export function SiteNav({ route }: { route: RouteId }) {
         <div id={menuId} className="site-nav__menu">
           <ul className="site-nav__list">
             <li>
-              <a className="site-nav__link" href="/datos" onClick={onNavigate}>
+              <a className="site-nav__link" href="/data" onClick={onNavigate}>
                 {t('nav.data')}
               </a>
               <ul className="site-nav__sub">
                 <li>
                   <a
                     className="site-nav__link"
-                    href="/datos/seguros"
+                    href="/data/insurance"
                     aria-current={route === 'insurers' ? 'page' : undefined}
                     onClick={onNavigate}
                   >
