@@ -416,6 +416,11 @@
   dependencies:
     "@rolldown/pluginutils" "^1.0.1"
 
+"@winzu/insurance-product-data-spain@0.1.0":
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/@winzu/insurance-product-data-spain/-/insurance-product-data-spain-0.1.0.tgz#72884436c138b3d51006d5b8c07b52030f1dfc7c"
+  integrity sha512-EZDJFuoPIQR1WCDqoGwHLvX7cPCccd5ec4aVyypr1ue90tzbzBe/kTHRyVcsr8SXJD49vUZ+XQtfXFWG1+P9VQ==
+
 bail@^2.0.0:
   version "2.0.2"
   resolved "https://registry.yarnpkg.com/bail/-/bail-2.0.2.tgz#d26f5cd8fe5d6f832a31517b9f7c356040ba6d5d"
