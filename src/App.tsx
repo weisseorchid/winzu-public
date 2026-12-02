@@ -115,15 +115,6 @@ function App() {
             >
               {t('legal.terms')}
             </button>
-            {route === 'home' ? (
-              <a
-                className="ghost-link"
-                href="/datos/seguros"
-                onClick={onInternalLink}
-              >
-                {t('insurers.nav')}
-              </a>
-            ) : null}
           </nav>
         </div>
       </footer>
