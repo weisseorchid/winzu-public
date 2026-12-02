@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import Markdown from 'react-markdown'
-import { useTranslation } from 'react-i18next'
+import { useMessages } from '../i18n/useMessages'
 import remarkGfm from 'remark-gfm'
 import { LanguageSwitch } from '../components/LanguageSwitch/LanguageSwitch'
 import { isLegalId, loadLegal, type LegalId } from '../content/legal/loadLegal'
@@ -19,7 +19,6 @@ import {
   type LegalHeading,
   type ParsedLegal,
 } from '../content/legal/parseLegal'
-import type { Locale } from '../i18n'
 import { closeLegalHash, hashLegalId, openLegalHash } from './legalHash'
 import './LegalDialog.css'
 
@@ -198,8 +197,7 @@ const MarkdownBody = memo(function MarkdownBody({
 })
 
 export function LegalDialog() {
-  const { t, i18n } = useTranslation()
-  const locale = (i18n.resolvedLanguage ?? 'en') as Locale
+  const { t, locale } = useMessages()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const articleRef = useRef<HTMLElement>(null)
   const tocListRef = useRef<HTMLUListElement>(null)

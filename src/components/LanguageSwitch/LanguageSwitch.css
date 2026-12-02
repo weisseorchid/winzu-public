@@ -49,6 +49,12 @@
   box-shadow: 0 var(--space-2) var(--space-5) rgb(26 26 26 / 8%);
 }
 
+.lang__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .lang__item {
   appearance: none;
   display: flex;
@@ -67,6 +73,7 @@
   font-size: 0.875rem;
   line-height: 1.2;
   text-align: start;
+  text-decoration: none;
   cursor: pointer;
   outline: none;
 }
@@ -75,7 +82,7 @@
   background: var(--bg);
 }
 
-.lang__item[aria-checked='true'] {
+.lang__item[aria-current='true'] {
   font-weight: 600;
 }
 

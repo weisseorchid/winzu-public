@@ -1,7 +1,4 @@
 export const en = {
-  meta: {
-    title: 'winzu projects',
-  },
   brand: {
     tag: 'projects',
   },
@@ -37,9 +34,6 @@ export const en = {
     error: 'Insurer data could not be loaded.',
     retry: 'Try again',
     empty: 'No data.',
-    meta: {
-      title: 'Insurance · winzu',
-    },
     title: 'Insurers in Spain',
     lede: 'Active entities in the DGSFP register: where they come from, which lines they write, and when they were authorized. These counts are the current register, not a history of the market.',
     kpi: {
@@ -104,9 +98,6 @@ export const en = {
       'Source: public DGSFP registry, packaged as {{pkg}}. Not an official DGSFP publication.',
   },
   notFound: {
-    meta: {
-      title: 'Page not found · winzu',
-    },
     title: 'This page does not exist.',
     alt: '404 painted in ink on paper, with a red lighthouse seal',
     home: 'Back to home',

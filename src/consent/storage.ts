@@ -7,6 +7,33 @@ import type {
 const STORAGE_KEY = 'winzu.cookieConsent'
 const CATEGORIES = ['analytics'] as const satisfies readonly ConsentCategory[]
 
+export type ConsentSnapshot =
+  { status: 'unknown' } | { status: 'known'; prefs: ConsentPreferences | null }
+
+const UNKNOWN: ConsentSnapshot = { status: 'unknown' }
+let known: ConsentSnapshot | null = null
+const listeners = new Set<() => void>()
+
+/** Server and the hydration render stay on `unknown` so stored consent cannot mismatch. */
+export function getConsentServerSnapshot(): ConsentSnapshot {
+  return UNKNOWN
+}
+
+export function getConsentSnapshot(): ConsentSnapshot {
+  if (!known) known = { status: 'known', prefs: getConsentPreferences() }
+  return known
+}
+
+export function subscribeConsent(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+function publish(prefs: ConsentPreferences | null) {
+  known = { status: 'known', prefs }
+  for (const listener of listeners) listener()
+}
+
 function isChoice(value: unknown): value is ConsentChoice {
   return value === 'granted' || value === 'denied'
 }
@@ -56,6 +83,7 @@ export function setConsentPreferences(prefs: ConsentPreferences): void {
   } catch {
     // Private mode / blocked storage
   }
+  publish(prefs)
 }
 
 /** True when every optional category has a saved choice. */

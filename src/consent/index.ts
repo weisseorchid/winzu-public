@@ -7,9 +7,12 @@ export type {
 export {
   denyAllOptionalConsent,
   getConsentPreferences,
+  getConsentServerSnapshot,
+  getConsentSnapshot,
   grantAllOptionalConsent,
   hasAnsweredConsent,
   setConsentPreferences,
+  subscribeConsent,
 } from './storage'
 export {
   applyConsentPreferences,

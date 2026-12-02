@@ -1,11 +1,14 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { locales, type Locale } from '../../i18n'
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
+import { locales } from '../../i18n'
+import { useMessages } from '../../i18n/useMessages'
+import { onInternalLink } from '../../routing/navigate'
+import { switchLocalePath } from '../../routing/route'
+import { usePathname } from '../../routing/useRoute'
 import './LanguageSwitch.css'
 
 export function LanguageSwitch() {
-  const { t, i18n } = useTranslation()
-  const active = (i18n.resolvedLanguage ?? 'en') as Locale
+  const { t, locale: active } = useMessages()
+  const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -16,7 +19,7 @@ export function LanguageSwitch() {
     const root = rootRef.current
     if (!root) return
 
-    root.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus()
+    root.querySelector<HTMLAnchorElement>('[aria-current="true"]')?.focus()
 
     const onPointerDown = (event: PointerEvent) => {
       if (!(event.target instanceof Node)) return
@@ -32,10 +35,8 @@ export function LanguageSwitch() {
 
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
 
-      const items = [
-        ...root.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'),
-      ]
-      const index = items.indexOf(document.activeElement as HTMLButtonElement)
+      const items = [...root.querySelectorAll<HTMLAnchorElement>('.lang__item')]
+      const index = items.indexOf(document.activeElement as HTMLAnchorElement)
       if (index === -1) return
 
       event.preventDefault()
@@ -64,6 +65,13 @@ export function LanguageSwitch() {
     }
   }, [open])
 
+  function onSelect(event: MouseEvent<HTMLAnchorElement>) {
+    onInternalLink(event)
+    if (!event.defaultPrevented) return
+    setOpen(false)
+    buttonRef.current?.focus()
+  }
+
   return (
     <div className="lang" ref={rootRef}>
       <button
@@ -71,7 +79,7 @@ export function LanguageSwitch() {
         type="button"
         className="lang__trigger"
         aria-label={t('language.label')}
-        aria-haspopup="menu"
+        aria-haspopup="true"
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
@@ -79,39 +87,40 @@ export function LanguageSwitch() {
         <GlobeIcon />
       </button>
       {open ? (
-        <div
-          id={menuId}
-          className="lang__menu"
-          role="menu"
-          aria-label={t('language.label')}
-        >
-          {locales.map((locale) => {
-            const selected = active === locale.code
-            return (
-              <button
-                key={locale.code}
-                type="button"
-                role="menuitemradio"
-                className="lang__item"
-                aria-checked={selected}
-                lang={locale.code}
-                onClick={() => {
-                  void i18n.changeLanguage(locale.code)
-                  setOpen(false)
-                  buttonRef.current?.focus()
-                }}
-              >
-                {t(locale.nameKey)}
-                <span className="lang__mark" aria-hidden="true">
-                  {selected ? <CheckIcon /> : null}
-                </span>
-              </button>
-            )
-          })}
+        <div id={menuId} className="lang__menu">
+          <ul className="lang__list" aria-label={t('language.label')}>
+            {locales.map((locale) => {
+              const selected = active === locale.code
+              return (
+                <li key={locale.code}>
+                  <a
+                    className="lang__item"
+                    href={withLocationSuffix(
+                      switchLocalePath(pathname, locale.code),
+                    )}
+                    hrefLang={locale.code}
+                    lang={locale.code}
+                    aria-current={selected ? 'true' : undefined}
+                    onClick={(event) => onSelect(event)}
+                  >
+                    {t(locale.nameKey)}
+                    <span className="lang__mark" aria-hidden="true">
+                      {selected ? <CheckIcon /> : null}
+                    </span>
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       ) : null}
     </div>
   )
+}
+
+function withLocationSuffix(pathname: string): string {
+  if (typeof window === 'undefined') return pathname
+  return `${pathname}${window.location.search}${window.location.hash}`
 }
 
 function GlobeIcon() {

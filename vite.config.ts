@@ -1,26 +1,82 @@
-import { copyFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { relative, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
+const ASSET_EXT = /\.(avif|png|webp|gif|jpe?g|svg)$/i
+
 /**
- * GitHub Pages serves dist/404.html when a path has no file. The copy is the
- * SPA shell; the client route check chooses the view. Asset URLs stay
- * absolute because `base` is `/`.
+ * The SSR bundle must emit the same asset URLs as the client build, or the
+ * prerendered `<img>` src would not match hydration. CSS is unused on the server.
  */
-function githubPagesSpaFallback(): Plugin {
+function ssrClientAssets(): Plugin {
+  const root = process.cwd()
+  let manifest: Record<string, { file: string; src?: string }> | null = null
+
   return {
-    name: 'github-pages-spa-fallback',
-    apply: 'build',
-    writeBundle(options) {
-      if (!options.dir) return
-      const indexPath = resolve(options.dir, 'index.html')
-      copyFileSync(indexPath, resolve(options.dir, '404.html'))
+    name: 'ssr-client-assets',
+    apply(_config, env) {
+      return env.command === 'build' && env.isSsrBuild === true
+    },
+    enforce: 'pre',
+    buildStart() {
+      const manifestPath = resolve(root, 'dist/.vite/manifest.json')
+      manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    },
+    load(id) {
+      const clean = id.split('?')[0] ?? id
+      if (clean.endsWith('.css')) return 'export default {}'
+      if (!ASSET_EXT.test(clean)) return null
+      const rel = relative(root, clean).split('\\').join('/')
+      const entry =
+        manifest?.[rel] ??
+        Object.values(manifest ?? {}).find((item) => item.src === rel)
+      if (!entry) {
+        this.error(
+          `No client asset for ${rel}. The client build must run before the SSR build.`,
+        )
+      }
+      return `export default ${JSON.stringify(`/${entry.file}`)}`
     },
   }
 }
 
-export default defineConfig({
+function datasetModified(): string {
+  try {
+    const file = resolve(
+      'node_modules/@winzu/insurance-product-data-spain/dist/manifest.json',
+    )
+    const data = JSON.parse(readFileSync(file, 'utf8')) as {
+      generated_at?: unknown
+    }
+    return typeof data.generated_at === 'string' ? data.generated_at : ''
+  } catch {
+    return ''
+  }
+}
+
+export default defineConfig(({ isSsrBuild }) => ({
   base: '/',
-  plugins: [react(), githubPagesSpaFallback()],
-})
+  publicDir: isSsrBuild ? false : 'public',
+  define: {
+    __WINZU_DATASET_MODIFIED__: JSON.stringify(datasetModified()),
+  },
+  plugins: [react(), ssrClientAssets()],
+  build: {
+    manifest: !isSsrBuild,
+    rolldownOptions: isSsrBuild
+      ? {
+          output: {
+            // One SSR file so prerender can import lazy routes without a chunk map.
+            codeSplitting: false,
+          },
+        }
+      : undefined,
+  },
+  ssr: {
+    // Bundle app dependencies into the prerender file. React stays external so
+    // Node loads the node build of react-dom/static, and so there is one copy.
+    noExternal: true,
+    external: ['react', 'react-dom'],
+  },
+}))
