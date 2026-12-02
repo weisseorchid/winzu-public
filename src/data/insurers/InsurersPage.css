@@ -1,0 +1,168 @@
+.insurers {
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.insurers__header {
+  max-width: 42rem;
+}
+
+.insurers__title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.insurers__lede {
+  margin: var(--space-3) 0 0;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.insurers__status {
+  margin: var(--space-6) 0 0;
+  color: var(--text-secondary);
+}
+
+.insurers__status p {
+  margin: 0;
+}
+
+.insurers__retry {
+  appearance: none;
+  margin-top: var(--space-4);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.insurers__retry:hover {
+  border-color: var(--text-secondary);
+}
+
+.insurers__retry:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.kpi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.kpi__item {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-block: var(--space-4);
+}
+
+.kpi__value,
+.kpi__label {
+  margin: 0;
+}
+
+.kpi__value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi__value--date {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.kpi__label {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.insurers__section {
+  margin-top: var(--space-7);
+}
+
+.insurers-next {
+  margin-top: var(--space-7);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.insurers-next__kicker {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.insurers-next__title {
+  margin: var(--space-2) 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.insurers-next__body {
+  max-width: 42rem;
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.insurers__source {
+  max-width: 42rem;
+  margin: var(--space-7) 0 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .insurers {
+    padding-block: var(--space-5) var(--space-7);
+  }
+
+  .insurers__title {
+    font-size: 1.5rem;
+  }
+
+  .kpi {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .kpi__item + .kpi__item {
+    border-top: 1px solid var(--border);
+  }
+
+  .kpi__value {
+    font-size: 1.5rem;
+  }
+
+  .insurers-next {
+    padding: var(--space-4);
+  }
+}

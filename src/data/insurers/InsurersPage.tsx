@@ -1,0 +1,429 @@
+import { useEffect, useId, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  ChartFigure,
+  HorizontalBarChart,
+  TimeSeriesChart,
+  type BarRow,
+} from './charts'
+import { countryLabel } from './countries'
+import { loadInsurerView } from './loadInsurers'
+import type { BranchBar, InsurerView, YearPoint } from './model'
+import './InsurersPage.css'
+
+const COUNTRY_TOP_N = 8
+const PACKAGE_NAME = '@winzu/insurance-product-data-spain@0.1.0'
+
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; view: InsurerView }
+
+export function InsurersPage() {
+  const { t } = useTranslation()
+  const { state, retry } = useInsurerView()
+
+  return (
+    <article className="shell insurers">
+      <header className="insurers__header">
+        <h1 className="insurers__title">{t('insurers.title')}</h1>
+        <p className="insurers__lede">{t('insurers.lede')}</p>
+      </header>
+
+      {state.status === 'loading' ? (
+        <p className="insurers__status" role="status">
+          {t('insurers.loadingData')}
+        </p>
+      ) : null}
+
+      {state.status === 'error' ? (
+        <div className="insurers__status" role="alert">
+          <p>{t('insurers.error')}</p>
+          <button type="button" className="insurers__retry" onClick={retry}>
+            {t('insurers.retry')}
+          </button>
+        </div>
+      ) : null}
+
+      {state.status === 'ready' ? <InsurerCharts view={state.view} /> : null}
+    </article>
+  )
+}
+
+function useInsurerView() {
+  const [attempt, setAttempt] = useState(0)
+  const [state, setState] = useState<LoadState>({ status: 'loading' })
+
+  useEffect(() => {
+    let cancelled = false
+    loadInsurerView().then(
+      (view) => {
+        if (!cancelled) setState({ status: 'ready', view })
+      },
+      () => {
+        if (!cancelled) setState({ status: 'error' })
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [attempt])
+
+  return {
+    state,
+    retry: () => {
+      setState({ status: 'loading' })
+      setAttempt((value) => value + 1)
+    },
+  }
+}
+
+function InsurerCharts({ view }: { view: InsurerView }) {
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? 'en'
+  const format = useMemo(() => {
+    const number = new Intl.NumberFormat(language, { useGrouping: true })
+    return (value: number) => number.format(value)
+  }, [language])
+
+  return (
+    <>
+      <dl className="kpi">
+        <div className="kpi__item">
+          <dt className="kpi__label">{t('insurers.kpi.insurers')}</dt>
+          <dd className="kpi__value">{format(view.insurerCount)}</dd>
+        </div>
+        <div className="kpi__item">
+          <dt className="kpi__label">{t('insurers.kpi.branches')}</dt>
+          <dd className="kpi__value">{format(view.branchCount)}</dd>
+        </div>
+        <div className="kpi__item">
+          <dt className="kpi__label">{t('insurers.kpi.generated')}</dt>
+          <dd className="kpi__value kpi__value--date">
+            {formatGenerated(view.generatedAt, language)}
+          </dd>
+        </div>
+      </dl>
+
+      <CountryChart view={view} format={format} language={language} />
+      <LineChart view={view} format={format} language={language} />
+      <ProvinceChart view={view} format={format} />
+      <YearChart
+        title={t('insurers.authorizations.title')}
+        note={t('insurers.authorizations.note')}
+        tableLabel={t('insurers.authorizations.table')}
+        yearHeader={t('insurers.authorizations.year')}
+        annualHeader={t('insurers.authorizations.annual')}
+        cumulativeHeader={t('insurers.authorizations.cumulative')}
+        annualLabel={t('insurers.series.annual')}
+        cumulativeLabel={t('insurers.series.cumulative')}
+        points={view.authorizations}
+        format={format}
+      />
+      <YearChart
+        title={t('insurers.branchYears.title')}
+        note={t('insurers.branchYears.note')}
+        tableLabel={t('insurers.branchYears.table')}
+        yearHeader={t('insurers.branchYears.year')}
+        annualHeader={t('insurers.branchYears.annual')}
+        cumulativeHeader={t('insurers.branchYears.cumulative')}
+        annualLabel={t('insurers.series.annual')}
+        cumulativeLabel={t('insurers.series.cumulative')}
+        points={view.branchAltas}
+        format={format}
+      />
+
+      <section className="insurers-next" aria-labelledby="distributors-title">
+        <p className="insurers-next__kicker">
+          {t('insurers.distributors.kicker')}
+        </p>
+        <h2 className="insurers-next__title" id="distributors-title">
+          {t('insurers.distributors.title')}
+        </h2>
+        <p className="insurers-next__body">{t('insurers.distributors.body')}</p>
+      </section>
+
+      <p className="insurers__source">
+        {t('insurers.source', { pkg: PACKAGE_NAME })}
+      </p>
+    </>
+  )
+}
+
+function CountryChart({
+  view,
+  format,
+  language,
+}: {
+  view: InsurerView
+  format: (value: number) => string
+  language: string
+}) {
+  const { t } = useTranslation()
+  const titleId = useId()
+  const named = view.countries.filter((country) => country.key)
+  const top = named.slice(0, COUNTRY_TOP_N)
+  const otherCount =
+    named
+      .slice(COUNTRY_TOP_N)
+      .reduce((sum, country) => sum + country.count, 0) +
+    (view.countries.find((country) => !country.key)?.count ?? 0)
+  const rows: BarRow[] = top.map((country) => ({
+    id: country.key,
+    label: countryLabel(country.key, language),
+    value: country.count,
+  }))
+  if (otherCount > 0) {
+    rows.push({
+      id: 'other',
+      label: t('insurers.countries.other'),
+      value: otherCount,
+      muted: true,
+    })
+  }
+
+  const tableRows = view.countries.map((country) => [
+    country.key
+      ? countryLabel(country.key, language)
+      : t('insurers.countries.unknown'),
+    format(country.count),
+  ])
+
+  return (
+    <section className="insurers__section">
+      <ChartFigure
+        titleId={titleId}
+        title={t('insurers.countries.title')}
+        note={t('insurers.countries.note')}
+        tableLabel={t('insurers.countries.table')}
+        columns={[
+          { header: t('insurers.countries.country') },
+          { header: t('insurers.countries.insurers'), numeric: true },
+        ]}
+        rows={tableRows}
+      >
+        <div className="chart__plot">
+          {rows.length === 0 ? (
+            <p className="chart__empty">{t('insurers.empty')}</p>
+          ) : (
+            <HorizontalBarChart
+              rows={rows}
+              labelledBy={titleId}
+              format={format}
+            />
+          )}
+        </div>
+      </ChartFigure>
+    </section>
+  )
+}
+
+function LineChart({
+  view,
+  format,
+  language,
+}: {
+  view: InsurerView
+  format: (value: number) => string
+  language: string
+}) {
+  const { t } = useTranslation()
+  const titleId = useId()
+  const lifeId = useId()
+  const nonLifeId = useId()
+  const reinsuranceId = useId()
+  const otherId = useId()
+
+  const groups = [
+    {
+      id: lifeId,
+      title: t('insurers.lines.life'),
+      rows: branchRows(view.life, language),
+    },
+    {
+      id: nonLifeId,
+      title: t('insurers.lines.nonLife'),
+      rows: branchRows(view.nonLife, language),
+    },
+    {
+      id: reinsuranceId,
+      title: t('insurers.lines.reinsurance'),
+      rows: branchRows(view.reinsurance, language),
+    },
+    {
+      id: otherId,
+      title: t('insurers.lines.other'),
+      rows: branchRows(view.otherLines, language),
+    },
+  ].filter((group) => group.rows.length > 0)
+
+  const tableRows = groups.flatMap((group) =>
+    group.rows.map((row) => [group.title, row.label, format(row.value)]),
+  )
+
+  return (
+    <section className="insurers__section">
+      <ChartFigure
+        titleId={titleId}
+        title={t('insurers.lines.title')}
+        note={t('insurers.lines.note')}
+        tableLabel={t('insurers.lines.table')}
+        columns={[
+          { header: t('insurers.lines.group') },
+          { header: t('insurers.lines.line') },
+          { header: t('insurers.lines.insurers'), numeric: true },
+        ]}
+        rows={tableRows}
+      >
+        <div className="chart__plot">
+          {groups.length === 0 ? (
+            <p className="chart__empty">{t('insurers.empty')}</p>
+          ) : (
+            groups.map((group) => {
+              const labelledBy = group.rows.length > 1 ? group.id : titleId
+              return (
+                <div className="chart__group" key={group.id}>
+                  {group.rows.length > 1 ? (
+                    <h3 className="chart__group-title" id={group.id}>
+                      {group.title}
+                    </h3>
+                  ) : null}
+                  <HorizontalBarChart
+                    rows={group.rows}
+                    labelledBy={labelledBy}
+                    format={format}
+                  />
+                </div>
+              )
+            })
+          )}
+        </div>
+      </ChartFigure>
+    </section>
+  )
+}
+
+function ProvinceChart({
+  view,
+  format,
+}: {
+  view: InsurerView
+  format: (value: number) => string
+}) {
+  const { t } = useTranslation()
+  const titleId = useId()
+  const rows: BarRow[] = view.provinces.map((province) => ({
+    id: province.name,
+    label: province.name,
+    value: province.count,
+  }))
+
+  return (
+    <section className="insurers__section">
+      <ChartFigure
+        titleId={titleId}
+        title={t('insurers.provinces.title')}
+        note={t('insurers.provinces.note', {
+          missing: format(view.missingProvince),
+          total: format(view.insurerCount),
+        })}
+        tableLabel={t('insurers.provinces.table')}
+        columns={[
+          { header: t('insurers.provinces.province') },
+          { header: t('insurers.provinces.insurers'), numeric: true },
+        ]}
+        rows={rows.map((row) => [row.label, format(row.value)])}
+      >
+        <div className="chart__plot">
+          {rows.length === 0 ? (
+            <p className="chart__empty">{t('insurers.empty')}</p>
+          ) : (
+            <HorizontalBarChart
+              rows={rows}
+              labelledBy={titleId}
+              format={format}
+            />
+          )}
+        </div>
+      </ChartFigure>
+    </section>
+  )
+}
+
+function YearChart({
+  title,
+  note,
+  tableLabel,
+  yearHeader,
+  annualHeader,
+  cumulativeHeader,
+  annualLabel,
+  cumulativeLabel,
+  points,
+  format,
+}: {
+  title: string
+  note: string
+  tableLabel: string
+  yearHeader: string
+  annualHeader: string
+  cumulativeHeader: string
+  annualLabel: string
+  cumulativeLabel: string
+  points: YearPoint[]
+  format: (value: number) => string
+}) {
+  const { t } = useTranslation()
+  const titleId = useId()
+
+  return (
+    <section className="insurers__section">
+      <ChartFigure
+        titleId={titleId}
+        title={title}
+        note={note}
+        tableLabel={tableLabel}
+        columns={[
+          { header: yearHeader },
+          { header: annualHeader, numeric: true },
+          { header: cumulativeHeader, numeric: true },
+        ]}
+        rows={points.map((point) => [
+          String(point.year),
+          format(point.count),
+          format(point.cumulative),
+        ])}
+      >
+        <div className="chart__plot">
+          {points.length === 0 ? (
+            <p className="chart__empty">{t('insurers.empty')}</p>
+          ) : (
+            <TimeSeriesChart
+              points={points}
+              labelledBy={titleId}
+              format={format}
+              annualLabel={annualLabel}
+              cumulativeLabel={cumulativeLabel}
+            />
+          )}
+        </div>
+      </ChartFigure>
+    </section>
+  )
+}
+
+function branchRows(bars: BranchBar[], language: string): BarRow[] {
+  const spanish = language.startsWith('es')
+  return bars.map((bar) => ({
+    id: bar.code,
+    label: spanish ? bar.nameEs : bar.nameEn,
+    value: bar.count,
+  }))
+}
+
+function formatGenerated(iso: string | null, locale: string): string {
+  if (!iso) return '—'
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return '—'
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date)
+}

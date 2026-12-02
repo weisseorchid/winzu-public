@@ -162,11 +162,59 @@ body {
   padding-block: var(--space-4) var(--space-5);
 }
 
+.site-footer--flow {
+  position: static;
+  pointer-events: auto;
+}
+
 .site-footer__nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--space-4);
   pointer-events: auto;
+}
+
+.route-fallback {
+  padding-block: var(--space-7);
+  color: var(--text-secondary);
+}
+
+.route-fallback p {
+  margin: 0 0 var(--space-4);
+}
+
+.route-fallback a {
+  color: var(--text);
+  font-size: 0.875rem;
+  text-underline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+.route-fallback a:hover {
+  color: var(--accent);
+}
+
+.route-fallback a:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+a.winzu-logo {
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--radius-xs);
+}
+
+a.winzu-logo:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.main--document {
+  display: block;
+  padding-block: 0;
 }
 
 .ghost-link {
@@ -179,6 +227,7 @@ body {
   color: var(--text-secondary);
   font: inherit;
   font-size: 0.875rem;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -203,7 +252,7 @@ body {
     padding-block: var(--space-2);
   }
 
-  .main {
+  .main:not(.main--document) {
     padding-block: var(--space-5) var(--space-6);
   }
 
