@@ -1,4 +1,5 @@
 import {
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -34,6 +35,69 @@ function flattenText(node: ReactNode): string {
   return ''
 }
 
+const SPY_LINE = 48
+
+/**
+ * Heading that owns the reading line. The line sits near the top, then moves
+ * down through the last screen so a short final section still becomes active.
+ */
+function currentHeadingId(
+  scrollRoot: HTMLElement,
+  headings: HTMLElement[],
+): string {
+  const rootRect = scrollRoot.getBoundingClientRect()
+  const maxScroll = Math.max(
+    0,
+    scrollRoot.scrollHeight - scrollRoot.clientHeight,
+  )
+  const remaining = maxScroll - scrollRoot.scrollTop
+  let markerOffset = SPY_LINE
+  if (maxScroll > 8 && remaining < rootRect.height) {
+    const progress = 1 - remaining / rootRect.height
+    markerOffset = SPY_LINE + (rootRect.height - SPY_LINE) * progress
+  }
+  const marker = rootRect.top + markerOffset
+  let current = headings[0].id
+  for (const heading of headings) {
+    if (heading.getBoundingClientRect().top <= marker + 0.5) {
+      current = heading.id
+    } else {
+      break
+    }
+  }
+  return current
+}
+
+function scrollHeadingInto(scrollRoot: HTMLElement, heading: HTMLElement) {
+  const pad = Number.parseFloat(getComputedStyle(scrollRoot).paddingTop) || 0
+  const top =
+    scrollRoot.scrollTop +
+    heading.getBoundingClientRect().top -
+    scrollRoot.getBoundingClientRect().top -
+    pad
+  scrollRoot.scrollTo({ top: Math.max(0, top) })
+}
+
+function revealTocChip(list: HTMLElement, id: string) {
+  if (list.scrollWidth <= list.clientWidth + 1) return
+  const button = list.querySelector<HTMLElement>(
+    `[data-heading-id="${CSS.escape(id)}"]`,
+  )
+  if (!button) return
+  const listRect = list.getBoundingClientRect()
+  const buttonRect = button.getBoundingClientRect()
+  const edge = 32
+  let delta = 0
+  if (buttonRect.left < listRect.left + edge) {
+    delta = buttonRect.left - listRect.left - edge
+  } else if (buttonRect.right > listRect.right - edge) {
+    delta = buttonRect.right - listRect.right + edge
+  } else {
+    return
+  }
+  list.scrollTo({ left: list.scrollLeft + delta, behavior: 'auto' })
+}
+
 function formatUpdated(iso: string, locale: string): string {
   const [y, m, d] = iso.split('-').map(Number)
   const date = new Date(Date.UTC(y, m - 1, d))
@@ -46,12 +110,14 @@ function formatUpdated(iso: string, locale: string): string {
   }).format(date)
 }
 
-function MarkdownBody({
+const MarkdownBody = memo(function MarkdownBody({
   doc,
   onLegalLink,
+  onHeadingLink,
 }: {
   doc: ParsedLegal
   onLegalLink: (id: LegalId) => void
+  onHeadingLink: (id: string) => void
 }) {
   const idLookup = useMemo(() => {
     const counts = new Map<string, number>()
@@ -66,7 +132,6 @@ function MarkdownBody({
   }, [doc.headings])
 
   const seen = new Map<string, number>()
-
   const headingId = (depth: 2 | 3, children: ReactNode) => {
     const text = flattenText(children)
     const key = `${depth}:${text}`
@@ -106,9 +171,7 @@ function MarkdownBody({
                 href={`#${hash}`}
                 onClick={(e) => {
                   e.preventDefault()
-                  document
-                    .getElementById(hash)
-                    ?.scrollIntoView({ block: 'start' })
+                  onHeadingLink(hash)
                 }}
               >
                 {children}
@@ -132,13 +195,16 @@ function MarkdownBody({
       {doc.body}
     </Markdown>
   )
-}
+})
 
 export function LegalDialog() {
   const { t, i18n } = useTranslation()
   const locale = (i18n.resolvedLanguage ?? 'en') as Locale
   const dialogRef = useRef<HTMLDialogElement>(null)
   const articleRef = useRef<HTMLElement>(null)
+  const tocListRef = useRef<HTMLUListElement>(null)
+  const tocBarRef = useRef<HTMLDivElement>(null)
+  const pinnedHeading = useRef<string | null>(null)
   const [docId, setDocId] = useState<LegalId | null>(() =>
     typeof window === 'undefined' ? null : hashLegalId(),
   )
@@ -201,30 +267,100 @@ export function LegalDialog() {
   }, [docId, locale, requestKey])
 
   useEffect(() => {
-    const root = articleRef.current
-    if (!root || !doc) return
-    const headings = Array.from(root.querySelectorAll<HTMLElement>('h2[id]'))
-    if (headings.length === 0) return
+    pinnedHeading.current = null
+    const article = articleRef.current
+    const scrollRoot =
+      dialogRef.current?.querySelector<HTMLElement>('.legal-scroll') ?? null
+    if (!article || !scrollRoot || !doc) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const headings = Array.from(
+        article.querySelectorAll<HTMLElement>('h2[id]'),
+      )
+      if (headings.length === 0) return
+      const next =
+        pinnedHeading.current ?? currentHeadingId(scrollRoot, headings)
+      setActiveHeading((prev) => (prev === next ? prev : next))
+    }
+    const onScroll = () => {
+      if (frame) return
+      frame = requestAnimationFrame(update)
+    }
+    const releasePin = () => {
+      pinnedHeading.current = null
+    }
+    const releasePinFromKey = (event: KeyboardEvent) => {
+      const keys = [
+        'ArrowUp',
+        'ArrowDown',
+        'PageUp',
+        'PageDown',
+        'Home',
+        'End',
+        ' ',
+      ]
+      if (!keys.includes(event.key)) return
+      const target = event.target
+      if (
+        event.key === ' ' &&
+        target instanceof HTMLElement &&
+        target.closest('button, a, input, textarea, select')
+      ) {
+        return
+      }
+      releasePin()
+    }
 
-    const scrollRoot = dialogRef.current?.querySelector('.legal-scroll') ?? null
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-        if (visible[0]?.target.id) {
-          setActiveHeading(visible[0].target.id)
-        }
-      },
-      {
-        root: scrollRoot,
-        rootMargin: '-20% 0px -60% 0px',
-        threshold: [0, 1],
-      },
-    )
-    for (const h of headings) observer.observe(h)
-    return () => observer.disconnect()
+    update()
+    scrollRoot.addEventListener('scroll', onScroll, { passive: true })
+    scrollRoot.addEventListener('wheel', releasePin, { passive: true })
+    scrollRoot.addEventListener('touchmove', releasePin, { passive: true })
+    scrollRoot.addEventListener('pointerdown', releasePin)
+    scrollRoot.addEventListener('keydown', releasePinFromKey)
+    const resize = new ResizeObserver(onScroll)
+    resize.observe(scrollRoot)
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      scrollRoot.removeEventListener('scroll', onScroll)
+      scrollRoot.removeEventListener('wheel', releasePin)
+      scrollRoot.removeEventListener('touchmove', releasePin)
+      scrollRoot.removeEventListener('pointerdown', releasePin)
+      scrollRoot.removeEventListener('keydown', releasePinFromKey)
+      resize.disconnect()
+    }
   }, [doc])
+
+  useEffect(() => {
+    const list = tocListRef.current
+    const bar = tocBarRef.current
+    if (!list || !bar) return
+
+    const sync = () => {
+      const overflowing = list.scrollWidth > list.clientWidth + 1
+      bar.dataset.overflow = overflowing ? 'true' : 'false'
+      bar.dataset.start = list.scrollLeft <= 1 ? 'true' : 'false'
+      bar.dataset.end =
+        list.scrollLeft + list.clientWidth >= list.scrollWidth - 1
+          ? 'true'
+          : 'false'
+    }
+
+    sync()
+    list.addEventListener('scroll', sync, { passive: true })
+    const resize = new ResizeObserver(sync)
+    resize.observe(list)
+    return () => {
+      list.removeEventListener('scroll', sync)
+      resize.disconnect()
+    }
+  }, [doc])
+
+  useEffect(() => {
+    const list = tocListRef.current
+    if (!list || !activeHeading) return
+    revealTocChip(list, activeHeading)
+  }, [activeHeading, doc])
 
   const toc: LegalHeading[] = useMemo(
     () => doc?.headings.filter((h) => h.depth === 2) ?? [],
@@ -251,8 +387,13 @@ export function LegalDialog() {
   }, [])
 
   const scrollToHeading = useCallback((id: string) => {
-    document.getElementById(id)?.scrollIntoView({ block: 'start' })
+    const scrollRoot =
+      dialogRef.current?.querySelector<HTMLElement>('.legal-scroll')
+    const heading = document.getElementById(id)
+    if (!scrollRoot || !(heading instanceof HTMLElement)) return
+    pinnedHeading.current = id
     setActiveHeading(id)
+    scrollHeadingInto(scrollRoot, heading)
   }, [])
 
   return (
@@ -309,23 +450,29 @@ export function LegalDialog() {
             {toc.length > 0 ? (
               <nav className="legal-toc" aria-label={t('legal.contents')}>
                 <p className="legal-toc__label">{t('legal.contents')}</p>
-                <ul>
-                  {toc.map((h) => (
-                    <li key={h.id}>
-                      <button
-                        type="button"
-                        className={
-                          activeHeading === h.id
-                            ? 'legal-toc__btn is-active'
-                            : 'legal-toc__btn'
-                        }
-                        onClick={() => scrollToHeading(h.id)}
-                      >
-                        {h.text}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <div className="legal-toc__bar" ref={tocBarRef}>
+                  <ul ref={tocListRef}>
+                    {toc.map((h) => (
+                      <li key={h.id}>
+                        <button
+                          type="button"
+                          className={
+                            activeHeading === h.id
+                              ? 'legal-toc__btn is-active'
+                              : 'legal-toc__btn'
+                          }
+                          data-heading-id={h.id}
+                          aria-current={
+                            activeHeading === h.id ? 'location' : undefined
+                          }
+                          onClick={() => scrollToHeading(h.id)}
+                        >
+                          {h.text}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </nav>
             ) : null}
 
@@ -343,7 +490,11 @@ export function LegalDialog() {
                     {t('legal.updated')}: {formatUpdated(doc.updated, locale)}
                   </p>
                   <div className="legal-prose">
-                    <MarkdownBody doc={doc} onLegalLink={switchDoc} />
+                    <MarkdownBody
+                      doc={doc}
+                      onLegalLink={switchDoc}
+                      onHeadingLink={scrollToHeading}
+                    />
                   </div>
                 </>
               ) : null}
