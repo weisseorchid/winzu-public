@@ -10,7 +10,9 @@ function stripTrailingSlash(pathname: string): string {
 export function resolveRoute(pathname: string): RouteId {
   const path = stripTrailingSlash(pathname)
   if (path === '/' || path === '/index.html') return 'home'
-  if (path === '/datos/seguros') return 'insurers'
+  // `/datos` has no page of its own yet, so it shows the insurers view.
+  // canonicalPathname replaces the URL with `/datos/seguros`.
+  if (path === '/datos' || path === '/datos/seguros') return 'insurers'
   return 'not-found'
 }
 
@@ -21,6 +23,6 @@ export function resolveRoute(pathname: string): RouteId {
 export function canonicalPathname(pathname: string): string | null {
   const path = stripTrailingSlash(pathname)
   if (path === '/' || path === '/index.html') return '/'
-  if (path === '/datos/seguros') return '/datos/seguros'
+  if (path === '/datos' || path === '/datos/seguros') return '/datos/seguros'
   return null
 }

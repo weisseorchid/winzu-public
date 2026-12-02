@@ -2,6 +2,7 @@ import { lazy, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CookieBanner } from './components/CookieBanner/CookieBanner'
 import { LanguageSwitch } from './components/LanguageSwitch/LanguageSwitch'
+import { SiteNav } from './components/SiteNav/SiteNav'
 import { LighthouseAnimation } from './components/LighthouseAnimation/LighthouseAnimation'
 import {
   applyConsentPreferences,
@@ -184,6 +185,7 @@ function SiteHeader({ route }: { route: RouteId }) {
         )}
         <div className="header__actions">
           <LanguageSwitch />
+          <SiteNav route={route} />
         </div>
       </div>
     </header>
