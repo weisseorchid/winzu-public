@@ -182,6 +182,7 @@ function verifyOutput() {
       if (html.includes('rel="canonical"')) {
         throw new Error('404.html must not declare a canonical URL')
       }
+      assertLangLink(target.file, html, '/en/', 'en')
       continue
     }
     assertIncludes(target.file, html, 'rel="canonical"')
@@ -194,6 +195,12 @@ function verifyOutput() {
         target.file,
         html,
         target.locale === 'es' ? '>proyectos<' : '>projects<',
+      )
+      assertLangLink(
+        target.file,
+        html,
+        target.locale === 'es' ? '/en/' : '/',
+        target.locale === 'es' ? 'en' : 'es',
       )
     }
     if (target.pathname.includes('/data/insurance/')) {
@@ -252,6 +259,22 @@ function routeIdFor(pathname) {
 function assertIncludes(file, html, needle) {
   if (!html.includes(needle)) {
     throw new Error(`${file} is missing ${JSON.stringify(needle)}`)
+  }
+}
+
+function assertLangLink(file, html, href, hreflang) {
+  const tag = html.match(/<a class="lang"[\s\S]*?>/)
+  if (!tag) throw new Error(`${file} is missing the language link`)
+  if (!tag[0].includes(`href="${href}"`)) {
+    throw new Error(`${file} language link should point at ${href}`)
+  }
+  const langAttr = tag[0].includes(`hreflang="${hreflang}"`)
+    ? `hreflang="${hreflang}"`
+    : tag[0].includes(`hrefLang="${hreflang}"`)
+      ? `hrefLang="${hreflang}"`
+      : ''
+  if (!langAttr) {
+    throw new Error(`${file} language link should use hreflang ${hreflang}`)
   }
 }
 

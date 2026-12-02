@@ -87,7 +87,17 @@ export function routePath(id: RouteId, locale: Locale): string {
   return path[locale]
 }
 
-/** Twin URL for the language switch. Unknown paths gain or lose the `/en` prefix. */
+/**
+ * Language-switch target. Known routes use their manifest twin. A not-found
+ * page goes to the other language's home, because the unknown path has no twin.
+ */
+export function languageSwitchHref(state: RouteState): string {
+  const next: Locale = state.locale === 'es' ? 'en' : 'es'
+  if (state.id === 'not-found') return routePath('home', next)
+  return switchLocalePath(state.pathname, next)
+}
+
+/** Twin URL for a known path. Unknown paths gain or lose the `/en` prefix. */
 export function switchLocalePath(pathname: string, locale: Locale): string {
   const path = withTrailingSlash(pathname)
   const route = matchRoute(path)

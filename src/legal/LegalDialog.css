@@ -332,7 +332,6 @@ html:has(.legal-dialog[open]) body {
     margin-inline-start: auto;
   }
 
-  .legal-header .lang__trigger,
   .legal-close {
     width: 44px;
     height: 44px;
