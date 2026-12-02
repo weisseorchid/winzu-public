@@ -4,7 +4,7 @@
   bottom: 0;
   z-index: 30;
   background: var(--surface);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-strong);
 }
 
 .cookie-banner__inner {
@@ -42,21 +42,22 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text);
+  color: var(--link);
   font: inherit;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
   cursor: pointer;
 }
 
-.cookie-banner__privacy:hover,
-.cookie-banner__privacy:focus-visible {
-  color: var(--accent);
-  outline: none;
+.cookie-banner__privacy:hover {
+  color: var(--link-hover);
+  text-decoration-thickness: 2px;
 }
 
 .cookie-banner__privacy:focus-visible {
-  outline: 2px solid var(--text);
+  color: var(--link-hover);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -70,38 +71,26 @@
 .cookie-banner__btn {
   appearance: none;
   margin: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: var(--space-2) var(--space-4);
-  border: 1px solid transparent;
-  border-radius: var(--radius-xs);
+  border: 1px solid var(--link);
+  border-radius: calc(var(--radius-sm) + var(--radius-xs));
+  background: transparent;
+  color: var(--link);
   font: inherit;
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 }
 
+.cookie-banner__btn:hover {
+  background: var(--link-hover-bg);
+  color: var(--link);
+}
+
 .cookie-banner__btn:focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
-}
-
-.cookie-banner__btn--reject {
-  border-color: var(--border);
-  background: transparent;
-  color: var(--text);
-}
-
-.cookie-banner__btn--reject:hover {
-  border-color: var(--text-secondary);
-}
-
-.cookie-banner__btn--accept {
-  background: var(--accent);
-  color: #fff;
-}
-
-.cookie-banner__btn--accept:hover {
-  filter: brightness(0.95);
 }
 
 @media (max-width: 640px) {
