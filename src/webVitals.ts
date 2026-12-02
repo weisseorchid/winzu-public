@@ -28,6 +28,8 @@ function reportMetric(metric: Metric): void {
 }
 
 export function initWebVitals(): void {
+  if (!import.meta.env.DEV) return
+
   const opts = { reportAllChanges: true }
 
   onCLS(reportMetric, opts)

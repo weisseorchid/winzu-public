@@ -14,7 +14,7 @@ import {
   type ConsentPreferences,
 } from './consent'
 import { LocaleDocument } from './i18n/LocaleDocument'
-import { LegalDialog } from './legal/LegalDialog'
+import { LegalDialogGate } from './legal/LegalDialogGate'
 import { openLegal } from './legal/legalHash'
 
 registerBuiltInProviders()
@@ -99,7 +99,7 @@ function App() {
         onAccept={handleAccept}
         onReject={handleReject}
       />
-      <LegalDialog />
+      <LegalDialogGate />
     </div>
   )
 }
