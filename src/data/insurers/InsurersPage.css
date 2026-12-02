@@ -136,7 +136,7 @@
   max-width: 42rem;
   margin: var(--space-7) 0 0;
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: 13px;
   line-height: 1.45;
 }
 

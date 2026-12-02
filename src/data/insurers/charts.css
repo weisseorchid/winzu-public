@@ -108,7 +108,7 @@
   top: 0;
   background: var(--surface);
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -174,7 +174,7 @@
   padding: 0;
   list-style: none;
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: 13px;
 }
 
 .chart-legend__swatch {

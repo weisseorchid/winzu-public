@@ -9,8 +9,8 @@
   --border: #e0dfdc;
   /* #8c877d is 3.19:1 on --bg. #7b776e is the same warm grey at 3.99:1. */
   --border-strong: #7b776e;
-  --accent: #ff6b00;
-  --accent-fill: #c23f00;
+  --accent: #c23f00;
+  --accent-fill: var(--accent);
   --accent-fill-hover: #b23a00;
   --accent-fill-active: #8a2e00;
   --on-accent: #ffffff;
@@ -76,19 +76,22 @@ body {
 
 .skip-link {
   position: fixed;
-  top: 0;
-  left: 0;
+  top: var(--space-2);
+  left: var(--space-4);
   z-index: 100;
   transform: translateY(-200%);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
   background: var(--ink);
   color: var(--paper);
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .skip-link:focus {
-  transform: translateY(0);
+  transform: none;
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
 }
 
 a.skip-link,
@@ -234,12 +237,14 @@ a.skip-link:focus {
   color: var(--link);
   font-size: 0.875rem;
   text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
   border-radius: var(--radius-xs);
 }
 
 .route-fallback a:hover {
   color: var(--link-hover);
+  text-decoration-thickness: 2px;
 }
 
 .route-fallback a:focus-visible {
@@ -314,11 +319,13 @@ a.winzu-logo:focus-visible {
 a:not(.winzu-logo):not(.site-nav__link):not(.skip-link) {
   color: var(--link);
   text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):hover {
   color: var(--link-hover);
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {
@@ -326,6 +333,11 @@ a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):hover {
   outline-offset: 2px;
 }
 
-#content:focus {
+#page-title:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+#page-title.visually-hidden:focus {
   outline: none;
 }

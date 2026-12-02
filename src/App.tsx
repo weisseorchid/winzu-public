@@ -61,17 +61,13 @@ function App() {
 
   return (
     <div className="app">
-      <a className="skip-link" href="#content">
+      <a className="skip-link" href="#page-title">
         {t('a11y.skip')}
       </a>
       <LocaleDocument route={route} />
       <SiteHeader route={route} />
 
-      <main
-        id="content"
-        tabIndex={-1}
-        className={route === 'insurers' ? 'main main--document' : 'main'}
-      >
+      <main className={route === 'insurers' ? 'main main--document' : 'main'}>
         {route === 'home' ? <Home /> : null}
         {route === 'insurers' ? (
           <LazyRoute
@@ -141,7 +137,9 @@ function Home() {
 
   return (
     <div className="shell main__inner">
-      <h1 className="visually-hidden">{t('brand.name')}</h1>
+      <h1 id="page-title" className="visually-hidden" tabIndex={-1}>
+        {t('brand.name')}
+      </h1>
       <div className="lighthouse">
         <LighthouseAnimation duration={14} />
       </div>

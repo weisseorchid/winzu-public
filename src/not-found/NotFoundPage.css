@@ -39,12 +39,14 @@
   color: var(--link);
   font-size: 0.875rem;
   text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
   border-radius: var(--radius-xs);
 }
 
 .not-found__home:hover {
   color: var(--link-hover);
+  text-decoration-thickness: 2px;
 }
 
 .not-found__home:focus-visible {

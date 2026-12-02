@@ -4,7 +4,7 @@
   bottom: 0;
   z-index: 30;
   background: var(--surface);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-strong);
 }
 
 .cookie-banner__inner {
@@ -45,12 +45,14 @@
   color: var(--link);
   font: inherit;
   text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
   cursor: pointer;
 }
 
 .cookie-banner__privacy:hover {
   color: var(--link-hover);
+  text-decoration-thickness: 2px;
 }
 
 .cookie-banner__privacy:focus-visible {

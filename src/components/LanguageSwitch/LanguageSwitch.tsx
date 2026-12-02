@@ -73,7 +73,7 @@ export function LanguageSwitch() {
         aria-label={t('language.label')}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-controls={menuId}
+        aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((value) => !value)}
       >
         <GlobeIcon />
