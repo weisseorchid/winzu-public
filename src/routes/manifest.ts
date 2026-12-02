@@ -45,12 +45,12 @@ export const routes = [
     path: { es: '/', en: '/en/' },
     head: {
       title: {
-        es: 'Laboratorio abierto · winzu',
-        en: 'Open laboratory · winzu',
+        es: 'Laboratorio abierto · winzu projects',
+        en: 'Open lab · winzu projects',
       },
       description: {
-        es: 'winzu es un laboratorio abierto de proyectos, datos y análisis. Un espacio colaborativo para publicar trabajo, registros públicos y lecturas compartidas.',
-        en: 'winzu is an open laboratory of projects, data and analysis. A collaborative space for publishing work, public records and shared readings.',
+        es: 'winzu es un laboratorio abierto, hecho entre varias personas. Publicamos proyectos, datos y ensayos a partir de registros públicos, con las fuentes a la vista.',
+        en: 'winzu is an open lab, made by several people. We publish projects, data and essays drawn from public records, always with the sources and their limits in view.',
       },
       type: 'website',
       noindex: false,
@@ -62,8 +62,8 @@ export const routes = [
     module: 'src/data/insurers/InsurersPage.tsx',
     head: {
       title: {
-        es: 'Seguros · winzu',
-        en: 'Insurance · winzu',
+        es: 'Datos de seguros · winzu projects',
+        en: 'Insurance data · winzu projects',
       },
       description: {
         es: 'Entidades activas en el registro de la DGSFP: país de origen, ramos autorizados y año de autorización. Cifras del censo actual, no una historia del mercado.',
@@ -79,8 +79,8 @@ export const routes = [
     module: 'src/not-found/NotFoundPage.tsx',
     head: {
       title: {
-        es: 'Página no encontrada · winzu',
-        en: 'Page not found · winzu',
+        es: 'Página no encontrada · winzu projects',
+        en: 'Page not found · winzu projects',
       },
       description: {
         es: 'Esta dirección no lleva a ninguna página de winzu. El laboratorio publica proyectos, datos y análisis; puedes volver al inicio o abrir el registro de seguros.',
@@ -126,9 +126,9 @@ export function assertHeadCopy(): void {
       const title = route.head.title[locale]
       const description = route.head.description[locale]
       const label = `${route.id}/${locale}`
-      if (title.length > 60 || !title.endsWith('· winzu')) {
+      if (title.length > 60 || !title.endsWith('· winzu projects')) {
         throw new Error(
-          `${label} title must end with "· winzu" and be <= 60 chars (${title.length})`,
+          `${label} title must end with "· winzu projects" and be <= 60 chars (${title.length})`,
         )
       }
       if (description.length < 120 || description.length > 160) {

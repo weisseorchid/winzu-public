@@ -61,9 +61,9 @@ export function describeHead(id: RouteId, locale: Locale): DocumentHead {
     { kind: 'meta', property: 'og:type', content: route.head.type },
     { kind: 'meta', property: 'og:title', content: title },
     { kind: 'meta', property: 'og:description', content: description },
-    { kind: 'meta', property: 'og:site_name', content: 'winzu' },
+    { kind: 'meta', property: 'og:site_name', content: 'winzu projects' },
     { kind: 'meta', property: 'og:locale', content: OG_LOCALE[locale] },
-    { kind: 'meta', name: 'twitter:card', content: 'summary_large_image' },
+    { kind: 'meta', name: 'twitter:card', content: 'summary' },
   )
   if (canonical) {
     tags.push({ kind: 'meta', property: 'og:url', content: canonical })
@@ -103,7 +103,7 @@ function structuredData(
     return JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'winzu',
+      name: 'winzu projects',
       url: canonical,
       description,
       inLanguage: locale,

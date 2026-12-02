@@ -183,9 +183,13 @@ function verifyOutput() {
     assertIncludes(
       target.file,
       html,
-      'name="twitter:card" content="summary_large_image"',
+      'name="twitter:card" content="summary"',
     )
-    assertIncludes(target.file, html, 'property="og:site_name" content="winzu"')
+    assertIncludes(
+      target.file,
+      html,
+      'property="og:site_name" content="winzu projects"',
+    )
     assertIncludes(target.file, html, 'id="winzu-boot"')
     assertIncludes(target.file, html, 'class="app"')
     if (html.includes('route-fallback')) {
