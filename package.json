@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir build/ssr && node scripts/prerender.mjs",
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -15,7 +15,6 @@
     "@microsoft/clarity": "^1.0.2",
     "@winzu/insurance-product-data-spain": "0.1.0",
     "i18next": "^27.1.5",
-    "i18next-browser-languagedetector": "^8.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.2",

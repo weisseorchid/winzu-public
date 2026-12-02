@@ -1,11 +1,16 @@
 import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useMessages } from '../../i18n/useMessages'
 import { onInternalLink } from '../../routing/navigate'
-import type { RouteId } from '../../routing/route'
+import {
+  dataSectionPath,
+  routePath,
+  type Locale,
+  type RouteId,
+} from '../../routing/route'
 import './SiteNav.css'
 
-export function SiteNav({ route }: { route: RouteId }) {
-  const { t } = useTranslation()
+export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
+  const { t } = useMessages()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -72,14 +77,18 @@ export function SiteNav({ route }: { route: RouteId }) {
         <div id={menuId} className="site-nav__menu">
           <ul className="site-nav__list">
             <li>
-              <a className="site-nav__link" href="/data" onClick={onNavigate}>
+              <a
+                className="site-nav__link"
+                href={dataSectionPath(locale)}
+                onClick={onNavigate}
+              >
                 {t('nav.data')}
               </a>
               <ul className="site-nav__sub">
                 <li>
                   <a
                     className="site-nav__link"
-                    href="/data/insurance"
+                    href={routePath('insurers', locale)}
                     aria-current={route === 'insurers' ? 'page' : undefined}
                     onClick={onNavigate}
                   >

@@ -1,5 +1,6 @@
-import { useTranslation } from 'react-i18next'
+import { useMessages } from '../i18n/useMessages'
 import { onInternalLink } from '../routing/navigate'
+import { routePath } from '../routing/route'
 import avif480 from './assets/404-480.avif'
 import avif960 from './assets/404-960.avif'
 import avif1440 from './assets/404-1440.avif'
@@ -14,7 +15,7 @@ import './NotFoundPage.css'
 const SIZES = '(min-width: 768px) 720px, calc(100vw - 32px)'
 
 export function NotFoundPage() {
-  const { t } = useTranslation()
+  const { t, locale } = useMessages()
 
   return (
     <div className="shell not-found">
@@ -41,7 +42,11 @@ export function NotFoundPage() {
           />
         </picture>
         <h1 className="not-found__title">{t('notFound.title')}</h1>
-        <a className="not-found__home" href="/" onClick={onInternalLink}>
+        <a
+          className="not-found__home"
+          href={routePath('home', locale)}
+          onClick={onInternalLink}
+        >
           {t('notFound.home')}
         </a>
       </div>

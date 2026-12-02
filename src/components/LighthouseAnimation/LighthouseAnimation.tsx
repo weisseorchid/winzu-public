@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useMessages } from '../../i18n/useMessages'
 import './LighthouseAnimation.css'
 
 const FRAME_COUNT = 5
@@ -31,12 +31,10 @@ export function LighthouseAnimation({
   duration = 12,
   paused = false,
 }: LighthouseAnimationProps) {
-  const { t } = useTranslation()
+  const { t } = useMessages()
   const heroRef = useRef<HTMLImageElement>(null)
   const [active, setActive] = useState(0)
-  const [reducedMotion, setReducedMotion] = useState(
-    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
-  )
+  const [reducedMotion, setReducedMotion] = useState(false)
   const [sequenceReady, setSequenceReady] = useState(false)
 
   // Ping-pong: 1→…→end→…→1 (endpoints once each per turn)
