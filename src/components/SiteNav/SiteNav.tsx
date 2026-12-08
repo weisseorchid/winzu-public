@@ -38,7 +38,11 @@ function subscribeReady() {
 export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
   const { t } = useMessages()
   const [open, setOpen] = useState(false)
-  const ready = useSyncExternalStore(subscribeReady, () => true, () => false)
+  const ready = useSyncExternalStore(
+    subscribeReady,
+    () => true,
+    () => false,
+  )
   const narrow = useSyncExternalStore(subscribeNarrow, narrowNow, () => false)
   const rootRef = useRef<HTMLElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
