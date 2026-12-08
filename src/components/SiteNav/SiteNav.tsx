@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type MouseEvent,
+} from 'react'
 import { navEntries } from '../../content/insightState'
 import { insights } from '../../content/insights'
 import { useMessages } from '../../i18n/useMessages'
@@ -13,24 +20,30 @@ const NAV_LABEL = {
 
 const NARROW_QUERY = '(max-width: 767px)'
 
+function subscribeNarrow(onChange: () => void) {
+  const media = window.matchMedia(NARROW_QUERY)
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+
+function narrowNow() {
+  return window.matchMedia(NARROW_QUERY).matches
+}
+
+/** Server HTML keeps the list visible. The client snapshot runs only after hydration. */
+function subscribeReady() {
+  return () => {}
+}
+
 export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
   const { t } = useMessages()
   const [open, setOpen] = useState(false)
-  const [ready, setReady] = useState(false)
-  const [narrow, setNarrow] = useState(false)
+  const ready = useSyncExternalStore(subscribeReady, () => true, () => false)
+  const narrow = useSyncExternalStore(subscribeNarrow, narrowNow, () => false)
   const rootRef = useRef<HTMLElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
   const entries = navEntries(insights)
-
-  useEffect(() => {
-    const media = window.matchMedia(NARROW_QUERY)
-    const sync = () => setNarrow(media.matches)
-    sync()
-    setReady(true)
-    media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
-  }, [])
 
   useEffect(() => {
     if (!open) return
