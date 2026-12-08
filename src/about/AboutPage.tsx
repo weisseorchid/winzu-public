@@ -40,7 +40,7 @@ export function AboutPage() {
             <li className="people__item" key={person.login}>
               <img
                 className="people__avatar"
-                src={`/contributors/${person.login}.png`}
+                src={`/contributors/${person.avatar}`}
                 alt=""
                 width={44}
                 height={44}

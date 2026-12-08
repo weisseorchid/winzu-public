@@ -1,6 +1,7 @@
 export type Contributor = {
   login: string
   name: string
+  avatar: string
   repos: readonly string[]
   contributions: number
 }
@@ -32,9 +33,9 @@ export function assertContributorCopy(): void {
   expect(joinRepos(['a', 'b'], 'y'), 'a y b', 'two repos')
   expect(joinRepos(['a', 'b', 'c'], 'and'), 'a, b and c', 'three repos')
   const ordered = orderedContributors([
-    { login: 'b', name: 'B', repos: ['r'], contributions: 1 },
-    { login: 'a', name: 'A', repos: ['r'], contributions: 5 },
-    { login: 'c', name: 'C', repos: ['r'], contributions: 5 },
+    { login: 'b', name: 'B', avatar: 'b.png', repos: ['r'], contributions: 1 },
+    { login: 'a', name: 'A', avatar: 'a.jpg', repos: ['r'], contributions: 5 },
+    { login: 'c', name: 'C', avatar: 'c.webp', repos: ['r'], contributions: 5 },
   ])
   expect(
     ordered.map((person) => person.login).join(','),

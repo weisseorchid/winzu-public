@@ -38,7 +38,7 @@ export const es: Messages = {
     github: {
       title: 'Abre un issue o un PR',
       before: 'El código es público, en',
-      link: 'GitHub ↗',
+      link: 'insurance-product-data-spain ↗',
       after: '.',
     },
     dataset: {

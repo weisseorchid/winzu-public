@@ -403,6 +403,7 @@ function assertAboutContributors(file, html, locale) {
     html,
     'href="https://github.com/weisseorchid/insurance-product-data-spain"',
   )
+  assertIncludes(file, html, 'insurance-product-data-spain ↗')
   assertIncludes(
     file,
     html,
@@ -415,11 +416,11 @@ function assertAboutContributors(file, html, locale) {
   )
   for (const person of people) {
     assertIncludes(file, html, person.name)
-    assertIncludes(file, html, `src="/contributors/${person.login}.png"`)
+    assertIncludes(file, html, `src="/contributors/${person.avatar}"`)
     assertIncludes(file, html, `alt=""`)
     assertIncludes(file, html, `href="https://github.com/${person.login}"`)
     assertIncludes(file, html, `${roleLead}${joinRepos(person.repos, and)}.`)
-    readFileSync(resolve(dist, `contributors/${person.login}.png`))
+    readFileSync(resolve(dist, `contributors/${person.avatar}`))
   }
 }
 

@@ -36,7 +36,7 @@ export const en = {
     github: {
       title: 'Open an issue or a PR',
       before: 'The code is public, on',
-      link: 'GitHub ↗',
+      link: 'insurance-product-data-spain ↗',
       after: '.',
     },
     dataset: {

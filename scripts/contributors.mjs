@@ -39,6 +39,34 @@ export function avatarDownloadUrl(avatarUrl) {
   return url.toString()
 }
 
+const AVATAR_EXTENSIONS = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/webp': 'webp',
+}
+
+/** Extension for a stored avatar, from the response Content-Type. */
+export function avatarExtension(contentType) {
+  const mime = String(contentType ?? '')
+    .split(';')[0]
+    .trim()
+    .toLowerCase()
+  const ext = AVATAR_EXTENSIONS[mime]
+  if (!ext) {
+    throw new Error(`unsupported avatar type ${contentType ?? 'unknown'}`)
+  }
+  return ext
+}
+
+export function avatarFilename(login, ext) {
+  const filename = `${login}.${ext}`
+  if (!/^[A-Za-z0-9-]+\.(png|jpg|webp)$/.test(filename)) {
+    throw new Error(`unsafe avatar filename: ${filename}`)
+  }
+  return filename
+}
+
 export function displayName(login, name) {
   if (typeof name !== 'string') return login
   const trimmed = name.trim().replace(/\s+/g, ' ')
@@ -149,6 +177,18 @@ function assertContributors() {
   if (!sized.includes('s=96')) {
     throw new Error(`avatar url is missing s=96: ${sized}`)
   }
+  expect(avatarExtension('image/png'), 'png', 'png avatar')
+  expect(avatarExtension('image/jpeg'), 'jpg', 'jpeg avatar')
+  expect(avatarExtension('image/jpeg; charset=binary'), 'jpg', 'jpeg parameter')
+  expect(avatarExtension('image/webp'), 'webp', 'webp avatar')
+  expect(avatarFilename('ada', 'jpg'), 'ada.jpg', 'jpeg filename')
+  let rejected = false
+  try {
+    avatarExtension('image/gif')
+  } catch {
+    rejected = true
+  }
+  if (!rejected) throw new Error('gif avatars must not be stored')
   if (
     !CONTRIBUTOR_DENYLIST.includes('cursoragent') ||
     !CONTRIBUTOR_DENYLIST.includes('frontend-bot')
@@ -206,29 +246,20 @@ async function profileName(login, token) {
   return displayName(login, data?.name)
 }
 
-async function downloadAvatar(avatarUrl) {
+async function downloadAvatar(login, avatarUrl) {
   const response = await fetch(avatarDownloadUrl(avatarUrl), {
     headers: {
-      Accept: 'image/png,image/*',
+      Accept: 'image/png,image/jpeg,image/webp,image/*',
       'User-Agent': 'winzu-public',
     },
   })
   if (!response.ok) {
     throw new Error(`avatar download ${response.status}`)
   }
+  const ext = avatarExtension(response.headers.get('content-type'))
   const bytes = Buffer.from(await response.arrayBuffer())
-  const png =
-    bytes.length > 8 &&
-    bytes[0] === 0x89 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x4e &&
-    bytes[3] === 0x47
-  if (!png) {
-    throw new Error(
-      `avatar was not a PNG (${response.headers.get('content-type') ?? 'unknown'})`,
-    )
-  }
-  return bytes
+  if (bytes.length < 8) throw new Error(`empty avatar for ${login}`)
+  return { filename: avatarFilename(login, ext), bytes }
 }
 
 async function loadFromGitHub(token) {
@@ -246,10 +277,12 @@ async function loadFromGitHub(token) {
     if (!source?.avatar_url) {
       throw new Error(`no avatar for ${person.login}`)
     }
-    avatars.set(person.login, await downloadAvatar(source.avatar_url))
+    const avatar = await downloadAvatar(person.login, source.avatar_url)
+    avatars.set(avatar.filename, avatar.bytes)
     people.push({
       login: person.login,
       name: await profileName(person.login, token),
+      avatar: avatar.filename,
       repos: person.repos,
       contributions: person.contributions,
     })
@@ -266,12 +299,12 @@ function writeSnapshot(people, avatars) {
   renameSync(jsonTemp, snapshotPath)
 
   const keep = new Set()
-  for (const [login, bytes] of avatars) {
-    const file = resolve(avatarDir, `${login}.png`)
+  for (const [filename, bytes] of avatars) {
+    const file = resolve(avatarDir, filename)
     const temp = `${file}.tmp`
     writeFileSync(temp, bytes)
     renameSync(temp, file)
-    keep.add(`${login}.png`)
+    keep.add(filename)
   }
   if (!existsSync(avatarDir)) return
   for (const file of readdirSync(avatarDir)) {
