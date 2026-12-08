@@ -1,9 +1,12 @@
 export type SparkPoint = { x: number; y: number }
 
+export const SPARK_VIEW = { width: 160, height: 48 } as const
+
 export type Sparkline = {
   points: string
   start: SparkPoint
   dot: SparkPoint
+  baseline: { x1: number; x2: number; y: number }
 }
 
 export type WeekBar = {
@@ -16,15 +19,19 @@ export type WeekBar = {
 
 const round = (value: number) => Math.round(value * 10) / 10
 
-/** Step line across 160×48. Fewer than 3 points is not a chart. */
+/** Step line across 160×48. Y uses the full height, inset by half the stroke. */
 export function sparkline(
   history: readonly { date: string; insurers: number }[],
 ): Sparkline | null {
   if (history.length < 3) return null
-  const x0 = 3
-  const x1 = 157
-  const yTop = 3
-  const yBottom = 38
+  const { width, height } = SPARK_VIEW
+  const stroke = 1.5
+  const inset = stroke / 2
+  const dotRadius = 2.5
+  const x0 = inset
+  const x1 = width - dotRadius
+  const yTop = inset
+  const yBottom = height - inset
   const start = Date.parse(`${history[0].date}T00:00:00Z`)
   const end = Date.parse(`${history[history.length - 1].date}T00:00:00Z`)
   const values = history.map((point) => point.insurers)
@@ -56,6 +63,7 @@ export function sparkline(
     points: coords.map(([x, y]) => `${round(x)},${round(y)}`).join(' '),
     start: { x: round(first[0]), y: round(first[1]) },
     dot: { x: round(last[0]), y: round(last[1]) },
+    baseline: { x1: round(x0), x2: round(x1), y: round(yBottom) },
   }
 }
 
@@ -66,7 +74,8 @@ export function weeklyBars(
 ): WeekBar[] | null {
   if (commits.length < 3) return null
   const gap = 3
-  const width = (160 - gap * (commits.length - 1)) / commits.length
+  const inner = 159
+  const width = (inner - gap * (commits.length - 1)) / commits.length
   const max = Math.max(...commits, 1)
   const plot = 30
   const bottom = 32
