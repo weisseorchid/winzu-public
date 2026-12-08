@@ -37,20 +37,27 @@ export function LighthouseAnimation({
   const [reducedMotion, setReducedMotion] = useState(false)
   const [sequenceReady, setSequenceReady] = useState(false)
   const [pausedByUser, setPausedByUser] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const [showControl, setShowControl] = useState(false)
+  const stepRef = useRef({ index: 0, direction: 1 })
   const isPaused = paused || pausedByUser
 
   // Ping-pong: 1→…→end→…→1 (endpoints once each per turn)
   const stepCount = (FRAME_COUNT - 1) * 2
   const fadeSeconds = Math.min(0.7, duration / stepCount / 4)
-  const showSequence = !reducedMotion && sequenceReady
+  const showSequence = !reducedMotion && sequenceReady && !finished
   const displayed = showSequence ? active : 0
 
   useEffect(() => {
     const media = window.matchMedia(REDUCED_MOTION_QUERY)
     const onChange = () => {
       const matches = media.matches
-      if (matches) setActive(0)
+      if (matches) {
+        setActive(0)
+        stepRef.current = { index: 0, direction: 1 }
+      }
       setReducedMotion(matches)
+      setShowControl(!matches)
     }
     onChange()
     media.addEventListener('change', onChange)
@@ -83,28 +90,31 @@ export function LighthouseAnimation({
   }, [isPaused, reducedMotion])
 
   useEffect(() => {
-    if (isPaused || reducedMotion || !sequenceReady) return
+    if (isPaused || reducedMotion || !sequenceReady || finished) return
 
     const slotMs = (duration * 1000) / stepCount
     let cancelled = false
-    let index = 0
-    let direction = 1
 
     const slotTimer = window.setInterval(() => {
       if (cancelled) return
-
-      if (index === FRAME_COUNT - 1) direction = -1
-      else if (index === 0) direction = 1
-
-      index += direction
-      setActive(index)
+      const step = stepRef.current
+      if (step.index === 0 && step.direction === -1) {
+        setActive(0)
+        setFinished(true)
+        return
+      }
+      if (step.index === FRAME_COUNT - 1) step.direction = -1
+      else if (step.index === 0) step.direction = 1
+      step.index += step.direction
+      setActive(step.index)
+      if (step.index === 0 && step.direction === -1) setFinished(true)
     }, slotMs)
 
     return () => {
       cancelled = true
       window.clearInterval(slotTimer)
     }
-  }, [duration, isPaused, reducedMotion, sequenceReady, stepCount])
+  }, [duration, finished, isPaused, reducedMotion, sequenceReady, stepCount])
 
   const frames = showSequence ? FRAMES : FRAMES.slice(0, 1)
 
@@ -133,16 +143,16 @@ export function LighthouseAnimation({
           />
         ))}
       </div>
-      {reducedMotion ? null : (
+      {showControl ? (
         <button
           type="button"
           className="lighthouse-player__pause"
           aria-pressed={isPaused}
           onClick={() => setPausedByUser((value) => !value)}
         >
-          {isPaused ? t('lighthouse.resume') : t('lighthouse.pause')}
+          {t('lighthouse.pause')}
         </button>
-      )}
+      ) : null}
     </div>
   )
 }

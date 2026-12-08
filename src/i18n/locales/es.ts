@@ -7,7 +7,6 @@ export const es: Messages = {
   lighthouse: {
     label: 'Faro con un haz de luz animado',
     pause: 'Pausar animación',
-    resume: 'Reanudar animación',
   },
   home: {
     title: 'Un laboratorio abierto de datos públicos.',

@@ -5,7 +5,6 @@ export const en = {
   lighthouse: {
     label: 'Lighthouse with an animated light beam',
     pause: 'Pause animation',
-    resume: 'Resume animation',
   },
   home: {
     title: 'An open lab for public data.',
