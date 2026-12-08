@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import {
   existsSync,
   mkdirSync,
@@ -276,6 +277,21 @@ function writeSnapshot(people, avatars) {
   for (const file of readdirSync(avatarDir)) {
     if (keep.has(file)) continue
     unlinkSync(resolve(avatarDir, file))
+  }
+  formatSnapshot()
+}
+
+function formatSnapshot() {
+  const bin = resolve(root, 'node_modules/prettier/bin/prettier.cjs')
+  if (!existsSync(bin)) return
+  const result = spawnSync(process.execPath, [bin, '--write', snapshotPath], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+  if (result.status !== 0) {
+    throw new Error(
+      result.stderr?.trim() || 'prettier failed on the contributor snapshot',
+    )
   }
 }
 
