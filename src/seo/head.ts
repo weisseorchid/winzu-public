@@ -120,7 +120,7 @@ function structuredData(
     const data: Record<string, unknown> = {
       '@context': 'https://schema.org',
       '@type': 'Dataset',
-      name: messages[locale].insurers.title,
+      name: messages[locale].insurers.heading,
       description,
       url: canonical,
       creator: {

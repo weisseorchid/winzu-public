@@ -68,9 +68,8 @@ export const en = {
     retry: 'Try again',
     empty: 'No data.',
     breadcrumb: 'Breadcrumb',
-    current: 'Insurance in Spain',
-    code: 'Code on GitHub ↗',
-    title: 'Insurance in Spain · winzu projects',
+    heading: 'Insurance in Spain',
+    code: 'Code on GitHub',
     lede: 'Active entities in the DGSFP register: where they come from, which lines they write, and when they were authorized. These counts are the current register, not a history of the market.',
     kpi: {
       insurers: 'Insurers',

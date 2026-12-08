@@ -218,6 +218,7 @@ function verifyOutput() {
     )
     assertIncludes(target.file, html, 'id="winzu-boot"')
     assertIncludes(target.file, html, 'class="app"')
+    assertNoBrandSuffix(target.file, html)
     if (html.includes('route-fallback')) {
       throw new Error(`${target.file} still has the lazy route fallback`)
     }
@@ -285,6 +286,20 @@ function verifyOutput() {
         target.locale === 'es'
           ? 'Seguros en España · winzu projects'
           : 'Insurance in Spain · winzu projects',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es'
+          ? '>Seguros en España</h1>'
+          : '>Insurance in Spain</h1>',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es'
+          ? '"name":"Seguros en España"'
+          : '"name":"Insurance in Spain"',
       )
       assertIncludes(target.file, html, '"@type":"Dataset"')
       assertIncludes(target.file, html, '"creditText":"DGSFP"')
@@ -366,6 +381,27 @@ function routeIdFor(pathname) {
   if (id === 'not-found')
     throw new Error(`Expected a public route for ${pathname}`)
   return id
+}
+
+function assertNoBrandSuffix(file, html) {
+  for (const match of html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)) {
+    const text = match[1].replace(/<[^>]+>/g, '')
+    if (text.includes('winzu projects')) {
+      throw new Error(`${file} h1 contains the title suffix`)
+    }
+  }
+  for (const match of html.matchAll(
+    /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi,
+  )) {
+    const data = JSON.parse(match[1])
+    if (data['@type'] === 'WebSite') continue
+    if (
+      typeof data.name === 'string' &&
+      data.name.includes('winzu projects')
+    ) {
+      throw new Error(`${file} JSON-LD name contains the title suffix`)
+    }
+  }
 }
 
 function assertIncludes(file, html, needle) {

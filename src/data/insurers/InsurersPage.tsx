@@ -40,12 +40,12 @@ export function InsurersPage() {
               <span className="insurers__crumb-mark" aria-hidden="true">
                 ›
               </span>
-              <span aria-current="page">{t('insurers.current')}</span>
+              <span aria-current="page">{t('insurers.heading')}</span>
             </li>
           </ol>
         </nav>
         <h1 id="page-title" className="insurers__title" tabIndex={-1}>
-          {t('insurers.title')}
+          {t('insurers.heading')}
         </h1>
         <p className="insurers__lede">{t('insurers.lede')}</p>
       </header>
@@ -71,6 +71,7 @@ export function InsurersPage() {
         {t('insurers.source', { pkg: PACKAGE_NAME })}{' '}
         <a href={INSURANCE_CODE_REPO} target="_blank" rel="noopener noreferrer">
           {t('insurers.code')}
+          <span aria-hidden="true"> ↗</span>
         </a>
       </p>
     </article>

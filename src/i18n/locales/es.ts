@@ -70,9 +70,8 @@ export const es: Messages = {
     retry: 'Reintentar',
     empty: 'Sin datos.',
     breadcrumb: 'Ruta',
-    current: 'Seguros en España',
-    code: 'Código en GitHub ↗',
-    title: 'Seguros en España · winzu projects',
+    heading: 'Seguros en España',
+    code: 'Código en GitHub',
     lede: 'Entidades activas en el registro de la DGSFP: de dónde proceden, qué ramos tienen y cuándo se autorizaron. Estas cifras son el registro actual, no la historia del mercado.',
     kpi: {
       insurers: 'Aseguradoras',
