@@ -1,0 +1,96 @@
+{
+  "insurance": {
+    "asOf": "2026-12-01",
+    "insurersTotal": 1068,
+    "insurersWithProducts": 6,
+    "coveragePct": 0.56,
+    "productsTotal": 59,
+    "productsAnalysed": 57,
+    "history": [
+      {
+        "date": "2026-01-27",
+        "insurers": 1
+      },
+      {
+        "date": "2026-02-02",
+        "insurers": 2
+      },
+      {
+        "date": "2026-11-26",
+        "insurers": 4
+      },
+      {
+        "date": "2026-11-30",
+        "insurers": 5
+      },
+      {
+        "date": "2026-12-01",
+        "insurers": 6
+      }
+    ]
+  },
+  "software": {
+    "commitsPerWeek": [
+      {
+        "weekStart": "2026-09-28",
+        "commits": 3
+      },
+      {
+        "weekStart": "2026-10-05",
+        "commits": 0
+      },
+      {
+        "weekStart": "2026-10-12",
+        "commits": 0
+      },
+      {
+        "weekStart": "2026-10-19",
+        "commits": 0
+      },
+      {
+        "weekStart": "2026-10-26",
+        "commits": 0
+      },
+      {
+        "weekStart": "2026-11-02",
+        "commits": 0
+      },
+      {
+        "weekStart": "2026-11-09",
+        "commits": 0
+      },
+      {
+        "weekStart": "2026-11-16",
+        "commits": 20
+      },
+      {
+        "weekStart": "2026-11-23",
+        "commits": 0
+      },
+      {
+        "weekStart": "2026-11-30",
+        "commits": 16
+      },
+      {
+        "weekStart": "2026-12-07",
+        "commits": 27
+      }
+    ],
+    "commitsWindow": 66,
+    "currentWeekPartial": true,
+    "loc": {
+      "total": 8146,
+      "byLanguage": {
+        "JavaScript": 1292,
+        "TypeScript": 5074,
+        "CSS": 1780
+      }
+    },
+    "bundle": {
+      "landingJsGzipBytes": 76208,
+      "landingCssGzipBytes": 3453
+    },
+    "asOf": "2026-12-08"
+  },
+  "generatedAt": "2026-12-08T21:23:16.272Z"
+}

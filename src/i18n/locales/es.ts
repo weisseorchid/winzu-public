@@ -19,34 +19,8 @@ export const es: Messages = {
     lede: 'Cada cifra sale de un proyecto publicado, con su fuente.',
     loading: 'Cargando…',
   },
-  about: {
-    title: 'Un laboratorio abierto.',
-    line: 'Proyectos con datos públicos. Cualquiera puede aportar.',
+  projects: {
     loading: 'Cargando…',
-    projectsTitle: 'Proyectos',
-    kinds: {
-      data: 'Datos',
-      software: 'Software',
-    },
-    projects: {
-      people: 'Colaboradores de {{repo}}',
-      person: '{{name}} en GitHub',
-      contributors: 'Colaboradores',
-    },
-    external: '(GitHub)',
-    contributeTitle: 'Colabora',
-    propose: {
-      title: 'Propón un análisis',
-      body: 'Una pregunta que los datos puedan responder.',
-    },
-    dataset: {
-      title: 'Comparte un conjunto de datos',
-      body: 'Una fuente pública, con licencia clara.',
-    },
-    site: {
-      title: 'Mejora esta web',
-      body: 'El código es público.',
-    },
   },
   legal: {
     terms: 'Condiciones',
@@ -63,7 +37,7 @@ export const es: Messages = {
     label: 'Sitio',
     open: 'Abrir menú',
     close: 'Cerrar menú',
-    about: 'Sobre',
+    projects: 'Proyectos',
     insights: 'Insights',
   },
   insurers: {

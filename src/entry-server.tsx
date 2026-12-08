@@ -22,7 +22,7 @@ export {
 } from './seo/publish'
 export { describeHead }
 export { assertInsightFigures } from './content/verifyInsights'
-export { assertContributorCopy } from './about/contributors'
+export { assertContributorCopy } from './projects/contributors'
 
 export type RenderedPage = {
   appHtml: string

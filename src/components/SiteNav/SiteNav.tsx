@@ -15,7 +15,7 @@ import './SiteNav.css'
 
 const NAV_LABEL = {
   insights: 'nav.insights',
-  about: 'nav.about',
+  projects: 'nav.projects',
 } as const
 
 const NARROW_QUERY = '(max-width: 767px)'

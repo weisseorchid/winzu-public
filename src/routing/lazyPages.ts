@@ -2,16 +2,16 @@ import { lazy, type ComponentType } from 'react'
 import type { RouteId } from './route'
 
 type PageModule = { default: ComponentType }
-type PageId = 'insights' | 'about' | 'legal' | 'insurers' | 'notFound'
+type PageId = 'insights' | 'projects' | 'legal' | 'insurers' | 'notFound'
 
 const loaders: Record<PageId, () => Promise<PageModule>> = {
   insights: () =>
     import('../insights/InsightsPage').then((module) => ({
       default: module.InsightsPage,
     })),
-  about: () =>
-    import('../about/AboutPage').then((module) => ({
-      default: module.AboutPage,
+  projects: () =>
+    import('../projects/ProjectsPage').then((module) => ({
+      default: module.ProjectsPage,
     })),
   legal: () =>
     import('../legal/LegalPage').then((module) => ({
@@ -30,7 +30,7 @@ const loaders: Record<PageId, () => Promise<PageModule>> = {
 const pageByRoute = {
   home: null,
   insights: 'insights',
-  about: 'about',
+  projects: 'projects',
   privacy: 'legal',
   terms: 'legal',
   insurers: 'insurers',
@@ -93,7 +93,7 @@ export function preloadRoute(id: RouteId): Promise<void> {
 }
 
 export const InsightsPage = lazyPage('insights')
-export const AboutPage = lazyPage('about')
+export const ProjectsPage = lazyPage('projects')
 export const LegalPage = lazyPage('legal')
 export const InsurersPage = lazyPage('insurers')
 export const NotFoundPage = lazyPage('notFound')

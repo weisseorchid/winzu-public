@@ -17,7 +17,7 @@ export type ContributorSnapshot = {
 }
 
 /** Avatars drawn on a project row before the +N overflow. */
-export const AVATAR_LIMIT = 5
+export const AVATAR_LIMIT = 4
 
 export function orderedContributors<T extends Contributor>(
   people: readonly T[],
@@ -55,8 +55,8 @@ export function assertContributorCopy(): void {
   expect(String(stack.shown.length), '3', 'short list shows everyone')
   expect(String(stack.extra), '0', 'short list has no overflow')
   const overflow = avatarStack([1, 2, 3, 4, 5, 6, 7])
-  expect(String(overflow.shown.length), '5', 'avatar cap')
-  expect(String(overflow.extra), '2', 'overflow count')
+  expect(String(overflow.shown.length), '4', 'avatar cap')
+  expect(String(overflow.extra), '3', 'overflow count')
 }
 
 function expect(actual: string, expected: string, label: string) {

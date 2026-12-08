@@ -11,7 +11,7 @@ export function HomePage() {
   const { t, locale } = useMessages()
   const action = homeAction(insights)
   const items = homeInsights(insights)
-  const contributeHref = `${routePath('about', locale)}#contribute`
+  const contributeHref = `${routePath('projects', locale)}#contribute`
   const contributeClass =
     action.kind === 'contribute'
       ? 'btn btn--outline'

@@ -87,18 +87,18 @@ export const routes = [
     },
   },
   {
-    id: 'about',
-    path: { es: '/about/', en: '/en/about/' },
-    module: 'src/about/AboutPage.tsx',
+    id: 'projects',
+    path: { es: '/projects/', en: '/en/projects/' },
+    module: 'src/projects/ProjectsPage.tsx',
     lastmod: '2026-12-08',
     head: {
       title: {
-        es: 'Sobre winzu · winzu projects',
-        en: 'About winzu · winzu projects',
+        es: 'Proyectos · winzu projects',
+        en: 'Projects · winzu projects',
       },
       description: {
-        es: 'Sobre winzu, un laboratorio abierto hecho entre varias personas. Quién mantiene los proyectos y cómo proponer un análisis, un cambio o unos datos.',
-        en: 'About winzu, an open lab made by several people. Who maintains the projects, and how to propose an analysis, a change, or a dataset.',
+        es: 'Proyectos de winzu con datos y código públicos. Cada ficha muestra el repositorio, quién colabora y cómo proponer un análisis, un conjunto de datos o un cambio.',
+        en: 'Public data and code from winzu. Each project shows its repository, who contributes, and how to propose an analysis, a dataset, or a change to the site.',
       },
       type: 'website',
       noindex: false,
@@ -187,12 +187,14 @@ export function routeById(id: RouteId): (typeof routes)[number] {
 }
 
 /**
- * Paths with no page yet. They are real files so old links keep working.
- * Each one sends people to the insurers dataset in the same locale.
+ * Paths with no page of their own. They are real files so old links keep
+ * working on GitHub Pages. Each one sends people to a page that exists.
  */
 export const redirects = [
   { from: DATA_SECTION_PATH.es, to: '/insights/' },
   { from: DATA_SECTION_PATH.en, to: '/en/insights/' },
+  { from: '/about/', to: '/projects/' },
+  { from: '/en/about/', to: '/en/projects/' },
   { from: '/datos/', to: INSURERS_PATH.es },
   { from: '/datos/seguros/', to: INSURERS_PATH.es },
 ] as const

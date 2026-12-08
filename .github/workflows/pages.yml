@@ -24,6 +24,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Clone insurance data repo
+        run: git clone --filter=blob:none --no-checkout https://github.com/weisseorchid/insurance-product-data-spain.git "${RUNNER_TEMP}/insurance-data"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -42,6 +46,7 @@ jobs:
         env:
           VITE_CLARITY_PROJECT_ID: ${{ secrets.VITE_CLARITY_PROJECT_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DATA_REPO: ${{ runner.temp }}/insurance-data
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
