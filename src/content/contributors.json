@@ -1,0 +1,30 @@
+{
+  "repos": [
+    {
+      "slug": "weisseorchid/insurance-product-data-spain",
+      "description": "This repo aims to provide a reliable and public source of information of the insurance policy market in Spain.",
+      "issues": true,
+      "contributors": [
+        {
+          "login": "weisseorchid",
+          "name": "Ignacio Masdeu",
+          "avatar": "weisseorchid.png",
+          "contributions": 39
+        }
+      ]
+    },
+    {
+      "slug": "weisseorchid/winzu-public",
+      "description": "static frontend for winzu",
+      "issues": true,
+      "contributors": [
+        {
+          "login": "weisseorchid",
+          "name": "Ignacio Masdeu",
+          "avatar": "weisseorchid.png",
+          "contributions": 40
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react'
+import { ExternalText } from '../../components/ExternalText'
 import { useMessages } from '../../i18n/useMessages'
 import { onInternalLink } from '../../routing/navigate'
 import { routePath } from '../../routing/route'
@@ -70,8 +71,7 @@ export function InsurersPage() {
       <p className="insurers__source">
         {t('insurers.source', { pkg: PACKAGE_NAME })}{' '}
         <a href={INSURANCE_CODE_REPO} target="_blank" rel="noopener noreferrer">
-          {t('insurers.code')}
-          <span aria-hidden="true"> ↗</span>
+          <ExternalText>{t('insurers.code')}</ExternalText>
         </a>
       </p>
     </article>
