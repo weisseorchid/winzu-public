@@ -19,29 +19,31 @@ export const en = {
   },
   about: {
     title: 'An open lab.',
-    line: 'Open to anyone who wants to contribute.',
+    line: 'Public-data projects. Anyone can contribute.',
     loading: 'Loading…',
-    peopleTitle: 'Who makes winzu',
-    contributors: {
-      role: 'Contributes to {{repos}}.',
-      and: 'and',
-      more: 'See every contributor on',
-      moreAfter: '.',
+    projectsTitle: 'Projects',
+    kinds: {
+      data: 'Data',
+      software: 'Software',
     },
+    projects: {
+      people: 'Contributors to {{repo}}',
+      person: '{{name}} on GitHub',
+      contributors: 'Contributors',
+    },
+    external: '(GitHub)',
     contributeTitle: 'Contribute',
     propose: {
       title: 'Propose an analysis',
       body: 'A question the data can answer.',
     },
-    github: {
-      title: 'Open an issue or a PR',
-      before: 'The code is public, on',
-      link: 'insurance-product-data-spain ↗',
-      after: '.',
-    },
     dataset: {
       title: 'Share a dataset',
       body: 'A public source, with a clear license.',
+    },
+    site: {
+      title: 'Improve this site',
+      body: 'The code is public.',
     },
   },
   legal: {

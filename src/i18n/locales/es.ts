@@ -21,29 +21,31 @@ export const es: Messages = {
   },
   about: {
     title: 'Un laboratorio abierto.',
-    line: 'Abierto a quien quiera colaborar.',
+    line: 'Proyectos con datos públicos. Cualquiera puede aportar.',
     loading: 'Cargando…',
-    peopleTitle: 'Quién hace winzu',
-    contributors: {
-      role: 'Contribuye a {{repos}}.',
-      and: 'y',
-      more: 'Ver todos los colaboradores en',
-      moreAfter: '.',
+    projectsTitle: 'Proyectos',
+    kinds: {
+      data: 'Datos',
+      software: 'Software',
     },
+    projects: {
+      people: 'Colaboradores de {{repo}}',
+      person: '{{name}} en GitHub',
+      contributors: 'Colaboradores',
+    },
+    external: '(GitHub)',
     contributeTitle: 'Colabora',
     propose: {
       title: 'Propón un análisis',
       body: 'Una pregunta que los datos puedan responder.',
     },
-    github: {
-      title: 'Abre un issue o un PR',
-      before: 'El código es público, en',
-      link: 'insurance-product-data-spain ↗',
-      after: '.',
-    },
     dataset: {
       title: 'Comparte un conjunto de datos',
       body: 'Una fuente pública, con licencia clara.',
+    },
+    site: {
+      title: 'Mejora esta web',
+      body: 'El código es público.',
     },
   },
   legal: {

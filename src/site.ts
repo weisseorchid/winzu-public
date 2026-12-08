@@ -1,10 +1,22 @@
 export const GITHUB_ORG = 'https://github.com/weisseorchid'
 
-/** Repos whose contributors are shown on the about page. Owner and name. */
+/**
+ * Repos shown on the about page, in display order.
+ * `kind` is the small-caps label key (`about.kinds.*`).
+ */
 export const CONTRIBUTOR_REPOS = [
-  'weisseorchid/insurance-product-data-spain',
-  'weisseorchid/winzu-public',
+  {
+    slug: 'weisseorchid/insurance-product-data-spain',
+    kind: 'data',
+  },
+  {
+    slug: 'weisseorchid/winzu-public',
+    kind: 'software',
+  },
 ] as const
+
+export type ContributorRepo = (typeof CONTRIBUTOR_REPOS)[number]
+export type RepoKind = ContributorRepo['kind']
 
 /**
  * Logins left out even when GitHub does not mark the account as a bot.
@@ -12,10 +24,14 @@ export const CONTRIBUTOR_REPOS = [
  */
 export const CONTRIBUTOR_DENYLIST = ['cursoragent', 'frontend-bot'] as const
 
-export const INSURANCE_CODE_REPO = githubRepoUrl(CONTRIBUTOR_REPOS[0])
+export const INSURANCE_CODE_REPO = githubRepoUrl(CONTRIBUTOR_REPOS[0].slug)
 
 export function githubRepoUrl(repo: string): string {
   return `https://github.com/${repo}`
+}
+
+export function githubIssuesUrl(repo: string): string {
+  return `https://github.com/${repo}/issues/new`
 }
 
 export function githubContributorsUrl(repo: string): string {

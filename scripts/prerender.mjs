@@ -385,49 +385,78 @@ function verifyOutput() {
 }
 
 function assertAboutContributors(file, html, locale) {
-  const people = JSON.parse(
+  const snapshot = JSON.parse(
     readFileSync(resolve(root, 'src/content/contributors.json'), 'utf8'),
   )
-  if (!Array.isArray(people) || people.length === 0) {
-    throw new Error('contributor snapshot is empty')
+  if (!snapshot || !Array.isArray(snapshot.repos)) {
+    throw new Error('contributor snapshot has no repos')
   }
-  const and = locale === 'es' ? 'y' : 'and'
-  const roleLead = locale === 'es' ? 'Contribuye a ' : 'Contributes to '
-  const moreLead =
-    locale === 'es'
-      ? 'Ver todos los colaboradores en'
-      : 'See every contributor on'
-  assertIncludes(file, html, moreLead)
+  const article = html.match(/<article class="shell about">[\s\S]*?<\/article>/)
+  if (!article) throw new Error(`${file} is missing the about article`)
+  if (article[0].includes('target="_blank"')) {
+    throw new Error(`${file} about article opens a new tab`)
+  }
+  if (
+    article[0].includes('Quién hace winzu') ||
+    article[0].includes('Who makes winzu')
+  ) {
+    throw new Error(`${file} still has the people heading`)
+  }
+  assertIncludes(file, html, 'id="contribute"')
+  assertIncludes(file, html, locale === 'es' ? 'Proyectos' : 'Projects')
   assertIncludes(
     file,
     html,
-    'href="https://github.com/weisseorchid/insurance-product-data-spain"',
+    locale === 'es'
+      ? 'Proyectos con datos públicos. Cualquiera puede aportar.'
+      : 'Public-data projects. Anyone can contribute.',
   )
-  assertIncludes(file, html, 'insurance-product-data-spain ↗')
+  assertIncludes(file, html, locale === 'es' ? '>Datos<' : '>Data<')
+  assertIncludes(file, html, '>Software<')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Mejora esta web' : 'Improve this site',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'El código es público.' : 'The code is public.',
+  )
+  assertIncludes(
+    file,
+    html,
+    'href="https://github.com/weisseorchid/insurance-product-data-spain/issues/new"',
+  )
+  assertIncludes(
+    file,
+    html,
+    'href="https://github.com/weisseorchid/winzu-public/issues/new"',
+  )
   assertIncludes(
     file,
     html,
     'href="https://github.com/weisseorchid/insurance-product-data-spain/graphs/contributors"',
   )
-  assertIncludes(
-    file,
-    html,
-    'href="https://github.com/weisseorchid/winzu-public/graphs/contributors"',
-  )
-  for (const person of people) {
-    assertIncludes(file, html, person.name)
-    assertIncludes(file, html, `src="/contributors/${person.avatar}"`)
-    assertIncludes(file, html, `alt=""`)
-    assertIncludes(file, html, `href="https://github.com/${person.login}"`)
-    assertIncludes(file, html, `${roleLead}${joinRepos(person.repos, and)}.`)
-    readFileSync(resolve(dist, `contributors/${person.avatar}`))
+  assertIncludes(file, html, '(GitHub)')
+  const peopleLabel =
+    locale === 'es'
+      ? 'Colaboradores de insurance-product-data-spain'
+      : 'Contributors to insurance-product-data-spain'
+  assertIncludes(file, html, peopleLabel)
+  for (const repo of snapshot.repos) {
+    if (repo.description) assertIncludes(file, html, repo.description)
+    for (const person of repo.contributors) {
+      const label =
+        locale === 'es'
+          ? `${person.name} en GitHub`
+          : `${person.name} on GitHub`
+      assertIncludes(file, html, label)
+      assertIncludes(file, html, `src="/contributors/${person.avatar}"`)
+      assertIncludes(file, html, `href="https://github.com/${person.login}"`)
+      readFileSync(resolve(dist, `contributors/${person.avatar}`))
+    }
   }
-}
-
-function joinRepos(repos, and) {
-  if (repos.length <= 1) return repos[0] ?? ''
-  if (repos.length === 2) return `${repos[0]} ${and} ${repos[1]}`
-  return `${repos.slice(0, -1).join(', ')} ${and} ${repos[repos.length - 1]}`
 }
 
 function assertNoRemoteAvatars() {

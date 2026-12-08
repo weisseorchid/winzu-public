@@ -2,18 +2,22 @@ export type Contributor = {
   login: string
   name: string
   avatar: string
-  repos: readonly string[]
   contributions: number
 }
 
-/** "a", "a y b", or "a, b y c". The conjunction comes from the locale. */
-export function joinRepos(repos: readonly string[], and: string): string {
-  if (repos.length === 0) return ''
-  if (repos.length === 1) return repos[0] ?? ''
-  if (repos.length === 2) return `${repos[0]} ${and} ${repos[1]}`
-  const head = repos.slice(0, -1).join(', ')
-  return `${head} ${and} ${repos[repos.length - 1]}`
+export type RepoSnapshot = {
+  slug: string
+  description: string
+  issues: boolean
+  contributors: readonly Contributor[]
 }
+
+export type ContributorSnapshot = {
+  repos: readonly RepoSnapshot[]
+}
+
+/** Avatars drawn on a project row before the +N overflow. */
+export const AVATAR_LIMIT = 5
 
 export function orderedContributors<T extends Contributor>(
   people: readonly T[],
@@ -28,20 +32,31 @@ export function orderedContributors<T extends Contributor>(
   })
 }
 
+export function avatarStack<T>(people: readonly T[]): {
+  shown: T[]
+  extra: number
+} {
+  const shown = people.slice(0, AVATAR_LIMIT)
+  return { shown, extra: Math.max(0, people.length - AVATAR_LIMIT) }
+}
+
 export function assertContributorCopy(): void {
-  expect(joinRepos(['only'], 'and'), 'only', 'one repo')
-  expect(joinRepos(['a', 'b'], 'y'), 'a y b', 'two repos')
-  expect(joinRepos(['a', 'b', 'c'], 'and'), 'a, b and c', 'three repos')
   const ordered = orderedContributors([
-    { login: 'b', name: 'B', avatar: 'b.png', repos: ['r'], contributions: 1 },
-    { login: 'a', name: 'A', avatar: 'a.jpg', repos: ['r'], contributions: 5 },
-    { login: 'c', name: 'C', avatar: 'c.webp', repos: ['r'], contributions: 5 },
+    { login: 'b', name: 'B', avatar: 'b.png', contributions: 1 },
+    { login: 'a', name: 'A', avatar: 'a.jpg', contributions: 5 },
+    { login: 'c', name: 'C', avatar: 'c.webp', contributions: 5 },
   ])
   expect(
     ordered.map((person) => person.login).join(','),
     'a,c,b',
     'contribution order',
   )
+  const stack = avatarStack(ordered)
+  expect(String(stack.shown.length), '3', 'short list shows everyone')
+  expect(String(stack.extra), '0', 'short list has no overflow')
+  const overflow = avatarStack([1, 2, 3, 4, 5, 6, 7])
+  expect(String(overflow.shown.length), '5', 'avatar cap')
+  expect(String(overflow.extra), '2', 'overflow count')
 }
 
 function expect(actual: string, expected: string, label: string) {

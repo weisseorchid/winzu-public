@@ -18,10 +18,7 @@ const avatarDir = resolve(root, 'public/contributors')
 const api = 'https://api.github.com'
 const loginPattern = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/
 
-const repoNames = CONTRIBUTOR_REPOS.map((repo) => {
-  const slash = repo.lastIndexOf('/')
-  return slash === -1 ? repo : repo.slice(slash + 1)
-})
+const repoSlugs = CONTRIBUTOR_REPOS.map((repo) => repo.slug)
 
 export function githubHeaders(token) {
   const headers = {
@@ -81,86 +78,91 @@ export function isAutomation(person, denylist) {
   return denied.has(person.login.toLowerCase())
 }
 
-/**
- * @param {Array<{ repo: string, people: Array<{ login?: string, contributions?: number, type?: string }> }>} batches
- * @param {readonly string[]} denylist
- */
-export function mergeContributors(batches, denylist) {
-  /** @type {Map<string, { login: string, contributions: number, repos: Set<string> }>} */
+/** People kept for one repo, highest contributions first. */
+export function visibleContributors(people, denylist) {
+  /** @type {Map<string, { login: string, contributions: number }>} */
   const byLogin = new Map()
-  for (const batch of batches) {
-    const slash = batch.repo.lastIndexOf('/')
-    const repoName = slash === -1 ? batch.repo : batch.repo.slice(slash + 1)
-    for (const person of batch.people) {
-      if (isAutomation(person, denylist)) continue
-      if (!loginPattern.test(person.login)) {
-        throw new Error(`unsafe contributor login: ${person.login}`)
-      }
-      if (!Number.isFinite(person.contributions)) {
-        throw new Error(`missing contributions for ${person.login}`)
-      }
-      let row = byLogin.get(person.login)
-      if (!row) {
-        row = { login: person.login, contributions: 0, repos: new Set() }
-        byLogin.set(person.login, row)
-      }
-      row.contributions += person.contributions
-      row.repos.add(repoName)
+  for (const person of people) {
+    if (isAutomation(person, denylist)) continue
+    if (!loginPattern.test(person.login)) {
+      throw new Error(`unsafe contributor login: ${person.login}`)
     }
-  }
-
-  return [...byLogin.values()]
-    .map((row) => ({
-      login: row.login,
-      contributions: row.contributions,
-      repos: repoNames.filter((name) => row.repos.has(name)),
-    }))
-    .sort((a, b) => {
-      if (a.contributions !== b.contributions) {
-        return b.contributions - a.contributions
-      }
-      if (a.login < b.login) return -1
-      if (a.login > b.login) return 1
-      return 0
+    if (!Number.isFinite(person.contributions)) {
+      throw new Error(`missing contributions for ${person.login}`)
+    }
+    const prev = byLogin.get(person.login)
+    byLogin.set(person.login, {
+      login: person.login,
+      contributions: (prev?.contributions ?? 0) + person.contributions,
     })
+  }
+  return [...byLogin.values()].sort((a, b) => {
+    if (a.contributions !== b.contributions) {
+      return b.contributions - a.contributions
+    }
+    if (a.login < b.login) return -1
+    if (a.login > b.login) return 1
+    return 0
+  })
+}
+
+/** Description and issues flag from a GitHub repo payload. */
+export function repoDetails(data) {
+  const description =
+    typeof data?.description === 'string' ? data.description.trim() : ''
+  return { description, issues: data?.has_issues === true }
 }
 
 function assertContributors() {
   const denylist = ['cursoragent', 'frontend-bot']
-  const merged = mergeContributors(
+  const insurance = visibleContributors(
     [
-      {
-        repo: 'weisseorchid/insurance-product-data-spain',
-        people: [
-          { login: 'weisseorchid', contributions: 39, type: 'User' },
-          { login: 'cursoragent', contributions: 24, type: 'User' },
-          { login: 'dep[bot]', contributions: 3, type: 'Bot' },
-          { login: 'renamed[bot]', contributions: 1, type: 'User' },
-        ],
-      },
-      {
-        repo: 'weisseorchid/winzu-public',
-        people: [
-          { login: 'weisseorchid', contributions: 40, type: 'User' },
-          { login: 'frontend-bot', contributions: 1, type: 'User' },
-          { login: 'ada', contributions: 2, type: 'User' },
-        ],
-      },
+      { login: 'weisseorchid', contributions: 39, type: 'User' },
+      { login: 'cursoragent', contributions: 24, type: 'User' },
+      { login: 'dep[bot]', contributions: 3, type: 'Bot' },
+      { login: 'renamed[bot]', contributions: 1, type: 'User' },
+    ],
+    denylist,
+  )
+  const site = visibleContributors(
+    [
+      { login: 'ada', contributions: 2, type: 'User' },
+      { login: 'weisseorchid', contributions: 40, type: 'User' },
+      { login: 'frontend-bot', contributions: 1, type: 'User' },
     ],
     denylist,
   )
   expect(
-    merged.map((person) => person.login).join(','),
-    'weisseorchid,ada',
-    'excluded accounts stay out and order follows contributions',
+    insurance.map((person) => person.login).join(','),
+    'weisseorchid',
+    'bots stay out of a repo',
   )
-  expect(String(merged[0].contributions), '79', 'contributions are summed')
   expect(
-    merged[0].repos.join(','),
-    'insurance-product-data-spain,winzu-public',
-    'repos follow the site list',
+    String(insurance[0].contributions),
+    '39',
+    'repo contributions are kept',
   )
-  expect(merged[1].repos.join(','), 'winzu-public', 'single repo')
+  expect(
+    site.map((person) => person.login).join(','),
+    'weisseorchid,ada',
+    'each repo is ordered on its own',
+  )
+  const described = repoDetails({
+    description: '  static frontend for winzu  ',
+    has_issues: true,
+  })
+  expect(
+    described.description,
+    'static frontend for winzu',
+    'description is trimmed',
+  )
+  expect(String(described.issues), 'true', 'issues enabled')
+  expect(
+    String(repoDetails({ description: null, has_issues: false }).issues),
+    'false',
+    'issues disabled',
+  )
+  expect(repoDetails({}).description, '', 'missing description')
   expect(displayName('ada', null), 'ada', 'missing name')
   expect(displayName('ada', '  '), 'ada', 'blank name')
   expect(displayName('ada', 'Ada Lovelace'), 'Ada Lovelace', 'display name')
@@ -262,42 +264,85 @@ async function downloadAvatar(login, avatarUrl) {
   return { filename: avatarFilename(login, ext), bytes }
 }
 
-async function loadFromGitHub(token) {
-  const batches = []
-  for (const repo of CONTRIBUTOR_REPOS) {
-    batches.push({ repo, people: await contributorsFor(repo, token) })
-  }
-  const merged = mergeContributors(batches, CONTRIBUTOR_DENYLIST)
-  const avatars = new Map()
-  const people = []
-  for (const person of merged) {
-    const source = batches
-      .flatMap((batch) => batch.people)
-      .find((entry) => entry.login === person.login)
-    if (!source?.avatar_url) {
-      throw new Error(`no avatar for ${person.login}`)
-    }
-    const avatar = await downloadAvatar(person.login, source.avatar_url)
-    avatars.set(avatar.filename, avatar.bytes)
-    people.push({
-      login: person.login,
-      name: await profileName(person.login, token),
-      avatar: avatar.filename,
-      repos: person.repos,
-      contributions: person.contributions,
-    })
-  }
-  return { people, avatars }
+async function repoPayload(slug, token) {
+  const { data } = await githubJson(`${api}/repos/${slug}`, token)
+  return repoDetails(data)
 }
 
-function writeSnapshot(people, avatars) {
-  mkdirSync(avatarDir, { recursive: true })
-  const json = `${JSON.stringify(people, null, 2)}\n`
+async function loadFromGitHub(token) {
+  const batches = []
+  for (const slug of repoSlugs) {
+    batches.push({
+      slug,
+      details: await repoPayload(slug, token),
+      people: await contributorsFor(slug, token),
+    })
+  }
+
+  /** @type {Map<string, string>} */
+  const avatarUrls = new Map()
+  const visible = batches.map((batch) => {
+    const people = visibleContributors(batch.people, CONTRIBUTOR_DENYLIST)
+    for (const person of people) {
+      const source = batch.people.find((entry) => entry.login === person.login)
+      if (!source?.avatar_url) {
+        throw new Error(`no avatar for ${person.login}`)
+      }
+      if (!avatarUrls.has(person.login)) {
+        avatarUrls.set(person.login, source.avatar_url)
+      }
+    }
+    return { ...batch, people }
+  })
+
+  const avatars = new Map()
+  const filenames = new Map()
+  const names = new Map()
+  for (const [login, url] of avatarUrls) {
+    const avatar = await downloadAvatar(login, url)
+    avatars.set(avatar.filename, avatar.bytes)
+    filenames.set(login, avatar.filename)
+    names.set(login, await profileName(login, token))
+  }
+
+  const snapshot = {
+    repos: visible.map((batch) => ({
+      slug: batch.slug,
+      description: batch.details.description,
+      issues: batch.details.issues,
+      contributors: batch.people.map((person) => ({
+        login: person.login,
+        name: names.get(person.login) ?? person.login,
+        avatar: filenames.get(person.login),
+        contributions: person.contributions,
+      })),
+    })),
+  }
+  return { snapshot, avatars }
+}
+
+function emptySnapshot() {
+  return {
+    repos: repoSlugs.map((slug) => ({
+      slug,
+      description: '',
+      issues: false,
+      contributors: [],
+    })),
+  }
+}
+
+function writeSnapshot(snapshot, avatars, options = {}) {
+  const writeAvatars = options.avatars !== false
+  const json = `${JSON.stringify(snapshot, null, 2)}\n`
   const jsonTemp = `${snapshotPath}.tmp`
   mkdirSync(dirname(snapshotPath), { recursive: true })
   writeFileSync(jsonTemp, json)
   renameSync(jsonTemp, snapshotPath)
+  formatSnapshot()
+  if (!writeAvatars) return
 
+  mkdirSync(avatarDir, { recursive: true })
   const keep = new Set()
   for (const [filename, bytes] of avatars) {
     const file = resolve(avatarDir, filename)
@@ -306,12 +351,19 @@ function writeSnapshot(people, avatars) {
     renameSync(temp, file)
     keep.add(filename)
   }
-  if (!existsSync(avatarDir)) return
   for (const file of readdirSync(avatarDir)) {
     if (keep.has(file)) continue
     unlinkSync(resolve(avatarDir, file))
   }
-  formatSnapshot()
+}
+
+function snapshotUsable(text) {
+  try {
+    const data = JSON.parse(text)
+    return Boolean(data && Array.isArray(data.repos))
+  } catch {
+    return false
+  }
 }
 
 function formatSnapshot() {
@@ -332,26 +384,32 @@ async function main() {
   const fallback = process.argv.includes('--fallback')
   const token = process.env.GITHUB_TOKEN
   try {
-    const { people, avatars } = await loadFromGitHub(token)
-    writeSnapshot(people, avatars)
-    console.log(
-      `refreshed ${people.length} contributor${people.length === 1 ? '' : 's'}`,
-    )
+    const { snapshot, avatars } = await loadFromGitHub(token)
+    writeSnapshot(snapshot, avatars)
+    for (const repo of snapshot.repos) {
+      console.log(
+        `${repo.slug} issues=${repo.issues} contributors=${repo.contributors.length}`,
+      )
+    }
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error)
-    if (!fallback || !existsSync(snapshotPath)) {
+    if (!fallback) {
       console.error(`failed to refresh contributors: ${reason}`)
       process.exitCode = 1
       return
     }
-    const snapshot = readFileSync(snapshotPath, 'utf8')
-    if (!snapshot.trim().startsWith('[')) {
-      console.error('contributor snapshot is not a JSON list')
-      process.exitCode = 1
+    const current = existsSync(snapshotPath)
+      ? readFileSync(snapshotPath, 'utf8')
+      : ''
+    if (snapshotUsable(current)) {
+      console.warn(
+        `warning: could not refresh GitHub contributors (${reason}). Building from the snapshot.`,
+      )
       return
     }
+    writeSnapshot(emptySnapshot(), new Map(), { avatars: false })
     console.warn(
-      `warning: could not refresh GitHub contributors (${reason}). Building from the snapshot.`,
+      `warning: could not refresh GitHub contributors (${reason}). Building without avatars.`,
     )
   }
 }
