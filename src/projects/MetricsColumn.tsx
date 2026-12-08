@@ -89,7 +89,10 @@ function InsuranceColumn({
     line && history.length >= 3
       ? {
           points: line.points,
+          start: line.start,
           dot: line.dot,
+          first: formatInt(history[0].insurers, locale),
+          last: formatInt(history[history.length - 1].insurers, locale),
           label: text.insurersCaption,
           range: `${formatDay(history[0].date, locale, false)} → ${formatDay(history[history.length - 1].date, locale, false)}`,
           aria: text.sparkAria(
@@ -130,28 +133,53 @@ function InsuranceColumn({
       chart={
         chart ? (
           <figure className="pj-fig">
-            <svg
-              className="pj-spark"
-              viewBox="0 0 160 48"
-              role="img"
-              aria-label={chart.aria}
-              focusable="false"
-            >
-              <line
-                x1="3"
-                x2="157"
-                y1="45"
-                y2="45"
-                className="pj-spark__base"
-              />
-              <polyline points={chart.points} className="pj-spark__line" />
-              <circle
-                cx={chart.dot.x}
-                cy={chart.dot.y}
-                r="2.5"
+            <div className="pj-plot">
+              <svg
+                className="pj-spark pj-spark--line"
+                viewBox="0 0 160 48"
+                preserveAspectRatio="none"
+                role="img"
+                aria-label={chart.aria}
+                focusable="false"
+              >
+                <line
+                  x1="3"
+                  x2="157"
+                  y1="45"
+                  y2="45"
+                  className="pj-spark__base"
+                />
+                <polyline points={chart.points} className="pj-spark__line" />
+              </svg>
+              <span
                 className="pj-spark__dot"
+                style={{
+                  left: `${(chart.dot.x / 160) * 100}%`,
+                  top: `${(chart.dot.y / 48) * 100}%`,
+                }}
+                aria-hidden="true"
               />
-            </svg>
+              <span
+                className="pj-spark__val"
+                style={{
+                  left: `${(chart.start.x / 160) * 100}%`,
+                  top: `${(chart.start.y / 48) * 100}%`,
+                }}
+                aria-hidden="true"
+              >
+                {chart.first}
+              </span>
+              <span
+                className="pj-spark__val pj-spark__val--end"
+                style={{
+                  left: `${(chart.dot.x / 160) * 100}%`,
+                  top: `${(chart.dot.y / 48) * 100}%`,
+                }}
+                aria-hidden="true"
+              >
+                {chart.last}
+              </span>
+            </div>
             <figcaption className="pj-figcap">
               <span>{chart.label}</span>
               <span>{chart.range}</span>
@@ -190,7 +218,7 @@ function SoftwareColumn({
   const lines = isNumber(data.loc?.total)
     ? {
         value: formatInt(data.loc.total, locale),
-        label: text.lines(data.loc.total === 1),
+        label: text.lines(),
       }
     : null
   const bundle = isNumber(data.bundle?.landingJsGzipBytes)
@@ -247,8 +275,9 @@ function SoftwareColumn({
         chart ? (
           <figure className="pj-fig">
             <svg
-              className="pj-spark"
+              className="pj-spark pj-spark--bars"
               viewBox="0 0 160 32"
+              preserveAspectRatio="none"
               role="img"
               aria-label={chart.aria}
               focusable="false"

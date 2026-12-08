@@ -74,7 +74,7 @@ type Copy = {
   site: string
   coverage: (count: string, total: string, one: boolean) => string
   products: (one: boolean) => string
-  lines: (one: boolean) => string
+  lines: () => string
   commits: (weeks: number) => string
   bundle: string
   insurersCaption: string
@@ -105,10 +105,10 @@ const es: Copy = {
       ? `${count} de las ${total} aseguradoras activas tiene productos analizados.`
       : `${count} de las ${total} aseguradoras activas tienen productos analizados.`,
   products: (one) => (one ? 'producto analizado' : 'productos analizados'),
-  lines: (one) => (one ? 'línea de código' : 'líneas de código'),
+  lines: () => 'líneas de código',
   commits: (weeks) =>
-    weeks === 1 ? 'commits en 1 semana' : `commits en ${weeks} semanas`,
-  bundle: 'de JavaScript al abrir la web (gzip)',
+    `commits · ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}`,
+  bundle: 'JS inicial (gzip)',
   insurersCaption: 'Aseguradoras con productos',
   commitsCaption: 'Commits por semana',
   asOf: (date) => `Datos a ${date}`,
@@ -135,10 +135,9 @@ const en: Copy = {
       ? `${count} of the ${total} active insurers has analysed products.`
       : `${count} of the ${total} active insurers have analysed products.`,
   products: (one) => (one ? 'product analysed' : 'products analysed'),
-  lines: (one) => (one ? 'line of code' : 'lines of code'),
-  commits: (weeks) =>
-    weeks === 1 ? 'commits in 1 week' : `commits in ${weeks} weeks`,
-  bundle: 'of JavaScript when opening the site (gzip)',
+  lines: () => 'lines of code',
+  commits: (weeks) => `commits · ${weeks} ${weeks === 1 ? 'week' : 'weeks'}`,
+  bundle: 'initial JS (gzip)',
   insurersCaption: 'Insurers with products',
   commitsCaption: 'Commits per week',
   asOf: (date) => `Data as of ${date}`,

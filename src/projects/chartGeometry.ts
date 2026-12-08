@@ -1,6 +1,9 @@
+export type SparkPoint = { x: number; y: number }
+
 export type Sparkline = {
   points: string
-  dot: { x: number; y: number }
+  start: SparkPoint
+  dot: SparkPoint
 }
 
 export type WeekBar = {
@@ -47,9 +50,11 @@ export function sparkline(
     coords.push([x, coords[coords.length - 1][1]])
     coords.push([x, y])
   })
+  const first = coords[0]
   const last = coords[coords.length - 1]
   return {
     points: coords.map(([x, y]) => `${round(x)},${round(y)}`).join(' '),
+    start: { x: round(first[0]), y: round(first[1]) },
     dot: { x: round(last[0]), y: round(last[1]) },
   }
 }

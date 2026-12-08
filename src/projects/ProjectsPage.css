@@ -122,9 +122,9 @@
 
 .pj-prog {
   display: block;
+  width: 100%;
   height: 4px;
   margin-top: var(--space-4);
-  max-width: 16rem;
   background: var(--border);
 }
 
@@ -136,15 +136,39 @@
 }
 
 .pj-fig {
+  width: 100%;
   margin: 0;
-  max-width: 22rem;
+}
+
+.pj-plot {
+  position: relative;
+  width: 100%;
 }
 
 .pj-spark {
   display: block;
   width: 100%;
-  height: auto;
-  overflow: visible;
+}
+
+.pj-spark--line {
+  height: 48px;
+}
+
+.pj-spark--bars {
+  height: 32px;
+}
+
+.pj-spark__val {
+  position: absolute;
+  font: 400 var(--step--1) / 1 var(--font-sans);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  transform: translate(0, -100%);
+  pointer-events: none;
+}
+
+.pj-spark__val--end {
+  transform: translate(calc(-100% - var(--space-1)), -50%);
 }
 
 .pj-spark__base {
@@ -162,7 +186,13 @@
 }
 
 .pj-spark__dot {
-  fill: var(--action-ink);
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--action-ink);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .pj-bar--on {
@@ -182,6 +212,7 @@
 
 .pj-figcap {
   display: flex;
+  width: 100%;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 var(--space-3);
@@ -209,8 +240,15 @@
 }
 
 .pj-m--row {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
   gap: var(--space-4);
+  width: 100%;
+}
+
+.pj-m--row .pj-stat {
+  flex: 0 0 auto;
 }
 
 .pj-m--row .pj-n {
@@ -219,6 +257,13 @@
 
 .pj-m--row .pj-l {
   max-width: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .pj-m--row {
+    gap: var(--space-3);
+  }
 }
 
 .pj__who {
@@ -237,11 +282,13 @@
 
 .pj__who img {
   display: block;
+  box-sizing: border-box;
   width: 24px;
   height: 24px;
   flex: none;
   object-fit: cover;
   background: var(--paper);
+  border: 1px solid var(--border);
   border-radius: var(--radius-full);
 }
 
