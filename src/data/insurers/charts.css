@@ -25,7 +25,7 @@
   margin-top: var(--space-4);
   padding: var(--space-4);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
 }
 
@@ -76,7 +76,7 @@
 }
 
 .chart__details summary:focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -108,7 +108,7 @@
   top: 0;
   background: var(--surface);
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -143,7 +143,7 @@
 .series__tick,
 .series__year {
   fill: var(--text-secondary);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .series__bar {
@@ -174,7 +174,7 @@
   padding: 0;
   list-style: none;
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: 13px;
 }
 
 .chart-legend__swatch {

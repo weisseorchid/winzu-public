@@ -63,6 +63,9 @@ function App() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#page-title">
+        {t('a11y.skip')}
+      </a>
       <DocumentHead />
       <SiteHeader route={route} locale={locale} />
 
@@ -140,8 +143,13 @@ function App() {
 }
 
 function Home() {
+  const { t } = useMessages()
+
   return (
     <div className="shell main__inner">
+      <h1 id="page-title" className="visually-hidden" tabIndex={-1}>
+        {t('brand.name')}
+      </h1>
       <div className="lighthouse">
         <LighthouseAnimation duration={14} />
       </div>
@@ -173,10 +181,7 @@ function SiteHeader({ route, locale }: { route: RouteId; locale: Locale }) {
         {route === 'home' ? (
           <div className="winzu-logo">
             {mark}
-            <h1 className="winzu-logo__title">
-              <span className="winzu-logo__name">winzu</span>
-              <span className="winzu-logo__tag">{t('brand.tag')}</span>
-            </h1>
+            {title}
           </div>
         ) : (
           <a
