@@ -28,11 +28,32 @@ export function CookieBanner({
     if (!open) return
     const node = bannerRef.current
     if (!node) return
-    const apply = () => {
-      document.body.style.paddingBottom = `${node.getBoundingClientRect().height}px`
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    const scrollByHeight = (delta: number) => {
+      if (delta === 0) return
+      window.scrollBy({ top: delta, behavior: reduced ? 'auto' : 'smooth' })
     }
-    apply()
-    const observer = new ResizeObserver(apply)
+    const distanceFromBottom = () => {
+      const max =
+        document.documentElement.scrollHeight - window.innerHeight
+      return max - window.scrollY
+    }
+    const height = node.getBoundingClientRect().height
+    const atBottom = distanceFromBottom() <= 2
+    document.body.style.paddingBottom = `${height}px`
+    if (atBottom) scrollByHeight(height)
+    let applied = height
+    const observer = new ResizeObserver(() => {
+      const next = node.getBoundingClientRect().height
+      if (next === applied) return
+      const follow = distanceFromBottom() <= 2
+      const delta = next - applied
+      document.body.style.paddingBottom = `${next}px`
+      applied = next
+      if (follow) scrollByHeight(delta)
+    })
     observer.observe(node)
     return () => {
       observer.disconnect()
