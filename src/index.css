@@ -199,6 +199,8 @@ a.skip-link:focus {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
   margin: 0;
   padding-block: var(--space-4);
   color: var(--text-secondary);
@@ -209,12 +211,6 @@ a.skip-link:focus {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-}
-
-.site-footer__row > :not(:first-child)::before {
-  content: '·';
-  margin-inline: var(--space-3);
-  color: var(--text-muted);
 }
 
 .site-footer__cookies {
@@ -390,14 +386,16 @@ a.btn--outline:hover {
   }
 }
 
-a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn) {
+a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(.lang) {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
-a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):hover {
+a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
+    .lang
+  ):hover {
   color: var(--link-hover);
   text-decoration-thickness: 2px;
 }

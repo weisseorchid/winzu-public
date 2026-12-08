@@ -12,15 +12,17 @@
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   font: inherit;
   line-height: 1;
   text-decoration: none;
   cursor: pointer;
 }
 
-.lang:hover {
+.lang:hover,
+.lang:focus {
   color: var(--action-ink);
+  text-decoration: none;
 }
 
 .lang:focus-visible {
