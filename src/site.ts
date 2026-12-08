@@ -1,13 +1,11 @@
 export const GITHUB_ORG = 'https://github.com/weisseorchid'
 
-/**
- * Repos shown on the about page, in display order.
- * `kind` is the small-caps label key (`about.kinds.*`).
- */
+/** Repos on the projects page, in display order. */
 export const CONTRIBUTOR_REPOS = [
   {
     slug: 'weisseorchid/insurance-product-data-spain',
     kind: 'data',
+    projectRoute: 'insurers',
     description: {
       es: 'Datos públicos sobre el mercado de seguros en España.',
       en: 'Public data on the insurance market in Spain.',

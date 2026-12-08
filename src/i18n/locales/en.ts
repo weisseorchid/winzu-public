@@ -17,34 +17,8 @@ export const en = {
     lede: 'Each figure comes from a published project, with its source.',
     loading: 'Loading…',
   },
-  about: {
-    title: 'An open lab.',
-    line: 'Public-data projects. Anyone can contribute.',
+  projects: {
     loading: 'Loading…',
-    projectsTitle: 'Projects',
-    kinds: {
-      data: 'Data',
-      software: 'Software',
-    },
-    projects: {
-      people: 'Contributors to {{repo}}',
-      person: '{{name}} on GitHub',
-      contributors: 'Contributors',
-    },
-    external: '(GitHub)',
-    contributeTitle: 'Contribute',
-    propose: {
-      title: 'Propose an analysis',
-      body: 'A question the data can answer.',
-    },
-    dataset: {
-      title: 'Share a dataset',
-      body: 'A public source, with a clear license.',
-    },
-    site: {
-      title: 'Improve this site',
-      body: 'The code is public.',
-    },
   },
   legal: {
     terms: 'Terms',
@@ -61,7 +35,7 @@ export const en = {
     label: 'Site',
     open: 'Open menu',
     close: 'Close menu',
-    about: 'About',
+    projects: 'Projects',
     insights: 'Insights',
   },
   insurers: {

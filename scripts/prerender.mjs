@@ -6,8 +6,8 @@ import {
   rmSync,
 } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
-import { gzipSync } from 'node:zlib'
 import { pathToFileURL } from 'node:url'
+import { landingGzip } from './landing-gzip.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const dist = resolve(root, 'dist')
@@ -129,10 +129,14 @@ function assertRouting() {
     ['/insights/', 'insights', '/insights/', 'es'],
     ['/en/insights', 'insights', '/en/insights/', 'en'],
     ['/en/insights/', 'insights', '/en/insights/', 'en'],
-    ['/about', 'about', '/about/', 'es'],
-    ['/about/', 'about', '/about/', 'es'],
-    ['/en/about', 'about', '/en/about/', 'en'],
-    ['/en/about/', 'about', '/en/about/', 'en'],
+    ['/projects', 'projects', '/projects/', 'es'],
+    ['/projects/', 'projects', '/projects/', 'es'],
+    ['/en/projects', 'projects', '/en/projects/', 'en'],
+    ['/en/projects/', 'projects', '/en/projects/', 'en'],
+    ['/about', 'projects', '/projects/', 'es'],
+    ['/about/', 'projects', '/projects/', 'es'],
+    ['/en/about', 'projects', '/en/projects/', 'en'],
+    ['/en/about/', 'projects', '/en/projects/', 'en'],
     ['/privacy/', 'privacy', '/privacy/', 'es'],
     ['/en/privacy/', 'privacy', '/en/privacy/', 'en'],
     ['/terms/', 'terms', '/terms/', 'es'],
@@ -188,19 +192,12 @@ function verifyOutput() {
         html,
         english ? 'Redirecting to…' : 'Redirigiendo a…',
       )
-      const insightsTarget =
-        target.target === '/insights/' || target.target === '/en/insights/'
       assertIncludes(
         target.file,
         html,
-        insightsTarget
-          ? english
-            ? 'Go to insights'
-            : 'Ir a insights'
-          : english
-            ? 'Go to insurance data'
-            : 'Ir a datos de seguros',
+        redirectLinkText(target.target, english),
       )
+      assertIncludes(target.file, html, `content="0;url=${target.target}"`)
       if (html.includes('id="root"') || html.includes('id="winzu-boot"')) {
         throw new Error(
           `${target.file} should be a static redirect, not the app`,
@@ -284,6 +281,13 @@ function verifyOutput() {
           ? 'class="lang__code">ES<'
           : 'class="lang__code">EN<',
       )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es'
+          ? 'href="/projects/#contribute"'
+          : 'href="/en/projects/#contribute"',
+      )
     }
     if (target.pathname.includes('/data/insurance/')) {
       assertIncludes(target.file, html, 'insurers__title')
@@ -326,9 +330,11 @@ function verifyOutput() {
         'https://github.com/weisseorchid/insurance-product-data-spain',
       )
     }
-    if (target.pathname === '/about/' || target.pathname === '/en/about/') {
-      assertIncludes(target.file, html, 'id="contribute"')
-      assertAboutContributors(target.file, html, target.locale)
+    if (
+      target.pathname === '/projects/' ||
+      target.pathname === '/en/projects/'
+    ) {
+      assertProjects(target.file, html, target.locale)
     }
     if (target.pathname === '/privacy/' || target.pathname === '/en/privacy/') {
       assertIncludes(target.file, html, 'legal-body')
@@ -376,7 +382,11 @@ function verifyOutput() {
       )
     }
   }
-  if (sitemap.includes('/datos/') || sitemap.includes('/data/</loc>')) {
+  if (
+    sitemap.includes('/datos/') ||
+    sitemap.includes('/data/</loc>') ||
+    sitemap.includes('/about/')
+  ) {
     throw new Error('sitemap includes a non-indexable URL')
   }
   console.log('prerendered html:')
@@ -384,32 +394,54 @@ function verifyOutput() {
   assertNoRemoteAvatars()
 }
 
-function assertAboutContributors(file, html, locale) {
+function redirectLinkText(target, english) {
+  if (target === '/insights/' || target === '/en/insights/') {
+    return english ? 'Go to insights' : 'Ir a insights'
+  }
+  if (target === '/projects/' || target === '/en/projects/') {
+    return english ? 'Go to projects' : 'Ir a proyectos'
+  }
+  return english ? 'Go to insurance data' : 'Ir a datos de seguros'
+}
+
+function assertProjects(file, html, locale) {
   const snapshot = JSON.parse(
     readFileSync(resolve(root, 'src/content/contributors.json'), 'utf8'),
   )
   if (!snapshot || !Array.isArray(snapshot.repos)) {
     throw new Error('contributor snapshot has no repos')
   }
-  const article = html.match(/<article class="shell about">[\s\S]*?<\/article>/)
-  if (!article) throw new Error(`${file} is missing the about article`)
-  if (article[0].includes('target="_blank"')) {
-    throw new Error(`${file} about article opens a new tab`)
+  const start = html.indexOf('<article class="shell pj-page"')
+  const end = html.indexOf('</main>')
+  if (start < 0 || end < start)
+    throw new Error(`${file} is missing the projects page`)
+  const page = html.slice(start, end)
+  if (page.includes('target="_blank"')) {
+    throw new Error(`${file} projects page opens a new tab`)
+  }
+  if (page.includes('Cargando') || page.includes('Loading…')) {
+    throw new Error(`${file} shows the lazy route fallback`)
   }
   if (
-    article[0].includes('Quién hace winzu') ||
-    article[0].includes('Who makes winzu')
+    page.includes('51 %') ||
+    page.includes('de las 1.068 aseguradoras activas vienen')
   ) {
-    throw new Error(`${file} still has the people heading`)
+    throw new Error(`${file} still shows the home insight figure`)
   }
+  assertIncludes(file, html, 'rel="modulepreload"')
   assertIncludes(file, html, 'id="contribute"')
-  assertIncludes(file, html, locale === 'es' ? 'Proyectos' : 'Projects')
+  assertIncludes(file, html, 'class="pj-list"')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? '>Proyectos</h1>' : '>Projects</h1>',
+  )
   assertIncludes(
     file,
     html,
     locale === 'es'
-      ? 'Proyectos con datos públicos. Cualquiera puede aportar.'
-      : 'Public-data projects. Anyone can contribute.',
+      ? 'Datos y código públicos. Cualquiera puede aportar.'
+      : 'Public data and code. Anyone can contribute.',
   )
   assertIncludes(file, html, locale === 'es' ? '>Datos<' : '>Data<')
   assertIncludes(file, html, '>Software<')
@@ -417,11 +449,6 @@ function assertAboutContributors(file, html, locale) {
     file,
     html,
     locale === 'es' ? 'Mejora esta web' : 'Improve this site',
-  )
-  assertIncludes(
-    file,
-    html,
-    locale === 'es' ? 'El código es público.' : 'The code is public.',
   )
   assertIncludes(
     file,
@@ -438,12 +465,18 @@ function assertAboutContributors(file, html, locale) {
     html,
     'href="https://github.com/weisseorchid/insurance-product-data-spain/graphs/contributors"',
   )
-  assertIncludes(file, html, '(GitHub)')
-  const peopleLabel =
+  assertIncludes(
+    file,
+    html,
     locale === 'es'
-      ? 'Colaboradores de insurance-product-data-spain'
-      : 'Contributors to insurance-product-data-spain'
-  assertIncludes(file, html, peopleLabel)
+      ? 'Colaboradores de insurance-product-data-spain en GitHub'
+      : 'Contributors to insurance-product-data-spain on GitHub',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'href="/data/insurance/"' : 'href="/en/data/insurance/"',
+  )
   assertIncludes(
     file,
     html,
@@ -456,6 +489,26 @@ function assertAboutContributors(file, html, locale) {
     html,
     locale === 'es' ? 'El código de esta web.' : 'The code behind this site.',
   )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'href="/projects/"' : 'href="/en/projects/"',
+  )
+  assertIncludes(file, html, 'aria-current="page"')
+  assertLangLink(
+    file,
+    html,
+    locale === 'es' ? '/en/projects/' : '/projects/',
+    locale === 'es' ? 'en' : 'es',
+  )
+  if (
+    page.includes('Una pregunta que los datos puedan responder.') ||
+    page.includes('A question the data can answer.') ||
+    page.includes('El código es público.') ||
+    page.includes('The code is public.')
+  ) {
+    throw new Error(`${file} still has the old contribute descriptions`)
+  }
   if (
     html.includes('static frontend for winzu') ||
     html.includes(
@@ -464,15 +517,38 @@ function assertAboutContributors(file, html, locale) {
   ) {
     throw new Error(`${file} is showing the GitHub description`)
   }
+  const metrics = JSON.parse(
+    readFileSync(resolve(root, 'src/content/project-metrics.json'), 'utf8'),
+  )
+  if (metrics.insurance?.coveragePct != null) {
+    assertIncludes(file, html, 'pj-stat--main')
+    assertIncludes(file, html, 'pj-prog')
+    assertIncludes(
+      file,
+      html,
+      locale === 'es' ? 'productos analizados' : 'analysed products',
+    )
+  }
+  if ((metrics.insurance?.history?.length ?? 0) >= 3) {
+    assertIncludes(
+      file,
+      html,
+      locale === 'es' ? 'Aseguradoras con productos' : 'Insurers with products',
+    )
+  }
+  if (metrics.software?.loc?.total != null) {
+    assertIncludes(
+      file,
+      html,
+      locale === 'es' ? 'líneas de código' : 'lines of code',
+    )
+  }
+  if (metrics.software?.asOf) {
+    assertIncludes(file, html, locale === 'es' ? 'Datos a ' : 'Data as of ')
+  }
   for (const repo of snapshot.repos) {
     for (const person of repo.contributors) {
-      const label =
-        locale === 'es'
-          ? `${person.name} en GitHub`
-          : `${person.name} on GitHub`
-      assertIncludes(file, html, label)
       assertIncludes(file, html, `src="/contributors/${person.avatar}"`)
-      assertIncludes(file, html, `href="https://github.com/${person.login}"`)
       readFileSync(resolve(dist, `contributors/${person.avatar}`))
     }
   }
@@ -547,11 +623,26 @@ function assertLangLink(file, html, href, hreflang) {
 }
 
 function reportLandingScript() {
-  const html = readFileSync(resolve(dist, 'index.html'), 'utf8')
-  const match = html.match(/src="(\/assets\/index-[^"]+\.js)"/)
-  if (!match) throw new Error('dist/index.html has no landing script')
-  const file = resolve(dist, match[1].slice(1))
-  const gzip = gzipSync(readFileSync(file)).length
-  const fromRoot = relative(root, file)
-  console.log(`landing script ${fromRoot} gzip ${gzip} bytes`)
+  const gzip = landingGzip(dist)
+  console.log(
+    `landing script dist${gzip.jsPath} gzip ${gzip.landingJsGzipBytes} bytes`,
+  )
+  const metrics = JSON.parse(
+    readFileSync(resolve(root, 'src/content/project-metrics.json'), 'utf8'),
+  )
+  const recorded = metrics.software?.bundle
+  if (!recorded) return
+  if (recorded.landingJsGzipBytes !== gzip.landingJsGzipBytes) {
+    throw new Error(
+      `landing script gzip is ${gzip.landingJsGzipBytes}, metrics recorded ${recorded.landingJsGzipBytes}`,
+    )
+  }
+  if (
+    recorded.landingCssGzipBytes != null &&
+    recorded.landingCssGzipBytes !== gzip.landingCssGzipBytes
+  ) {
+    throw new Error(
+      `landing css gzip is ${gzip.landingCssGzipBytes}, metrics recorded ${recorded.landingCssGzipBytes}`,
+    )
+  }
 }

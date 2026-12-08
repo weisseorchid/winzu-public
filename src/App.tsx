@@ -22,11 +22,11 @@ import {
 import { HomePage } from './home/HomePage'
 import { useMessages } from './i18n/useMessages'
 import {
-  AboutPage,
   InsightsPage,
   InsurersPage,
   LegalPage,
   NotFoundPage,
+  ProjectsPage,
 } from './routing/lazyPages'
 import { navigate, onInternalLink } from './routing/navigate'
 import { LazyRoute } from './routing/LazyRoute'
@@ -37,7 +37,7 @@ import { GITHUB_ORG } from './site'
 
 const DOCUMENT_ROUTES = new Set<RouteId>([
   'insights',
-  'about',
+  'projects',
   'privacy',
   'terms',
   'insurers',
@@ -104,9 +104,9 @@ function App() {
             <InsightsPage />
           </PageRoute>
         ) : null}
-        {route === 'about' ? (
-          <PageRoute locale={locale} label={t('about.loading')}>
-            <AboutPage />
+        {route === 'projects' ? (
+          <PageRoute locale={locale} label={t('projects.loading')}>
+            <ProjectsPage />
           </PageRoute>
         ) : null}
         {route === 'privacy' || route === 'terms' ? (

@@ -29,9 +29,9 @@ export function homeAction(insights: readonly InsightRef[]): HomeAction {
 /** Insights leads the nav only once two verified insights exist. */
 export function navEntries(
   insights: readonly { verified: boolean }[],
-): Array<'insights' | 'about'> {
-  if (verifiedOnly(insights).length >= 2) return ['insights', 'about']
-  return ['about']
+): Array<'insights' | 'projects'> {
+  if (verifiedOnly(insights).length >= 2) return ['insights', 'projects']
+  return ['projects']
 }
 
 /** Newest verified insights, capped for the home list. */
@@ -54,14 +54,14 @@ export function assertInsightState(): void {
 
   expect(homeAction([]).kind, 'contribute', 'no insights')
   expect(homeAction([hidden]).kind, 'contribute', 'only unverified')
-  expect(navEntries([]).join(','), 'about', 'empty nav')
+  expect(navEntries([]).join(','), 'projects', 'empty nav')
   expect(String(homeInsights([]).length), '0', 'empty home list')
 
   const single = homeAction([newest])
   if (single.kind !== 'project' || single.projectRoute !== 'newest-route') {
     throw new Error('one verified insight must link its project')
   }
-  expect(navEntries([newest, hidden]).join(','), 'about', 'one insight nav')
+  expect(navEntries([newest, hidden]).join(','), 'projects', 'one insight nav')
   expect(
     homeInsights([newest, hidden])
       .map((item) => item.id)
@@ -73,7 +73,7 @@ export function assertInsightState(): void {
   expect(homeAction([older, newest]).kind, 'insights', 'two insights')
   expect(
     navEntries([older, summer]).join(','),
-    'insights,about',
+    'insights,projects',
     'insights leads the nav',
   )
   expect(
