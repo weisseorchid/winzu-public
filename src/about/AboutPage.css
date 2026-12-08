@@ -147,15 +147,15 @@ a.faces__link {
 }
 
 a.contribute__row {
-  display: grid;
-  box-sizing: border-box;
-  width: 100%;
+  display: block;
+  width: auto;
   padding-inline: var(--space-3);
   margin-inline: calc(-1 * var(--space-3));
   border-radius: calc(var(--radius-sm) + var(--radius-xs));
 }
 
-.contribute__row {
+.contribute__layout {
+  display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     'title dest'
@@ -311,7 +311,7 @@ a.faces__link:hover {
 }
 
 @media (max-width: 390px) {
-  .contribute__row {
+  .contribute__layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'title'

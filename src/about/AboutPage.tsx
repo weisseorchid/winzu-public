@@ -164,12 +164,14 @@ export function AboutPage() {
               return (
                 <li key={row.title}>
                   <a className="contribute__row" href={href}>
-                    <span className="contribute__title">{row.title}</span>
-                    <span className="contribute__body">{row.body}</span>
-                    <span className="contribute__dest">
-                      <ExternalText note={t('about.external')}>
-                        {githubRepoName(row.slug)}
-                      </ExternalText>
+                    <span className="contribute__layout">
+                      <span className="contribute__title">{row.title}</span>
+                      <span className="contribute__body">{row.body}</span>
+                      <span className="contribute__dest">
+                        <ExternalText note={t('about.external')}>
+                          {githubRepoName(row.slug)}
+                        </ExternalText>
+                      </span>
                     </span>
                   </a>
                 </li>
