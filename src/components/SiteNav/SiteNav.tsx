@@ -1,13 +1,15 @@
 import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
+import { navEntries } from '../../content/insightState'
+import { insights } from '../../content/insights'
 import { useMessages } from '../../i18n/useMessages'
 import { onInternalLink } from '../../routing/navigate'
-import {
-  dataSectionPath,
-  routePath,
-  type Locale,
-  type RouteId,
-} from '../../routing/route'
+import { routePath, type Locale, type RouteId } from '../../routing/route'
 import './SiteNav.css'
+
+const NAV_LABEL = {
+  insights: 'nav.insights',
+  about: 'nav.about',
+} as const
 
 export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
   const { t } = useMessages()
@@ -15,6 +17,7 @@ export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
   const rootRef = useRef<HTMLElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
+  const entries = navEntries(insights)
 
   useEffect(() => {
     if (!open) return
@@ -35,8 +38,6 @@ export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
     const onFocusOut = (event: FocusEvent) => {
       const next = event.relatedTarget
       if (next instanceof Node && root.contains(next)) return
-      // A press on a link moves focus before click. Leave it mounted so the
-      // activation still runs; outside presses are handled above.
       if (root.contains(document.activeElement)) return
       setOpen(false)
     }
@@ -76,27 +77,18 @@ export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
       {open ? (
         <div id={menuId} className="site-nav__menu">
           <ul className="site-nav__list">
-            <li>
-              <a
-                className="site-nav__link"
-                href={dataSectionPath(locale)}
-                onClick={onNavigate}
-              >
-                {t('nav.data')}
-              </a>
-              <ul className="site-nav__sub">
-                <li>
-                  <a
-                    className="site-nav__link"
-                    href={routePath('insurers', locale)}
-                    aria-current={route === 'insurers' ? 'page' : undefined}
-                    onClick={onNavigate}
-                  >
-                    {t('insurers.nav')}
-                  </a>
-                </li>
-              </ul>
-            </li>
+            {entries.map((id) => (
+              <li key={id}>
+                <a
+                  className="site-nav__link"
+                  href={routePath(id, locale)}
+                  aria-current={route === id ? 'page' : undefined}
+                  onClick={onNavigate}
+                >
+                  {t(NAV_LABEL[id])}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       ) : null}

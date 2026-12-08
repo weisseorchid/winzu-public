@@ -21,6 +21,7 @@ export {
   sitemapXml,
 } from './seo/publish'
 export { describeHead }
+export { assertInsightFigures } from './content/verifyInsights'
 
 export type RenderedPage = {
   appHtml: string

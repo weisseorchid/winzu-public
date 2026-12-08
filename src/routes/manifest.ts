@@ -41,19 +41,95 @@ const DATA_SECTION_PATH = {
   en: '/en/data/',
 } as const
 
+const HOME_TITLE = {
+  es: 'winzu projects · laboratorio abierto de datos públicos',
+  en: 'winzu projects · open lab for public data',
+} as const
+
+const HOME_DESCRIPTION = {
+  es: 'Un laboratorio abierto de datos públicos. Cada proyecto publica sus fuentes y su código.',
+  en: 'An open lab for public data. Every project publishes its sources and its code.',
+} as const
+
 export const routes = [
   {
     id: 'home',
     path: { es: '/', en: '/en/' },
-    lastmod: '2026-12-01',
+    lastmod: '2026-12-08',
+    head: {
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+      type: 'website',
+      noindex: false,
+    },
+  },
+  {
+    id: 'insights',
+    path: { es: '/insights/', en: '/en/insights/' },
+    module: 'src/insights/InsightsPage.tsx',
+    lastmod: '2026-12-08',
     head: {
       title: {
-        es: 'Laboratorio abierto · winzu projects',
-        en: 'Open lab · winzu projects',
+        es: 'Insights · winzu projects',
+        en: 'Insights · winzu projects',
       },
       description: {
-        es: 'winzu es un laboratorio abierto, hecho entre varias personas. Publicamos proyectos, datos y ensayos a partir de registros públicos, con las fuentes a la vista.',
-        en: 'winzu is an open lab, made by several people. We publish projects, data and essays drawn from public records, always with the sources and their limits in view.',
+        es: 'Cifras comprobadas con los datos públicos de winzu. Cada insight enseña el recuento, la fuente y el proyecto del que sale.',
+        en: 'Figures checked against winzu public data. Each insight shows the count, the source, and the project it comes from, not market share.',
+      },
+      type: 'website',
+      noindex: false,
+    },
+  },
+  {
+    id: 'about',
+    path: { es: '/about/', en: '/en/about/' },
+    module: 'src/about/AboutPage.tsx',
+    lastmod: '2026-12-08',
+    head: {
+      title: {
+        es: 'Sobre winzu · winzu projects',
+        en: 'About winzu · winzu projects',
+      },
+      description: {
+        es: 'Sobre winzu, un laboratorio abierto hecho entre varias personas. Quién mantiene los proyectos y cómo proponer un análisis, un cambio o unos datos.',
+        en: 'About winzu, an open lab made by several people. Who maintains the projects, and how to propose an analysis, a change, or a dataset.',
+      },
+      type: 'website',
+      noindex: false,
+    },
+  },
+  {
+    id: 'privacy',
+    path: { es: '/privacy/', en: '/en/privacy/' },
+    module: 'src/legal/LegalPage.tsx',
+    lastmod: '2026-12-08',
+    head: {
+      title: {
+        es: 'Privacidad · winzu projects',
+        en: 'Privacy · winzu projects',
+      },
+      description: {
+        es: 'Política de privacidad de winzu.es: responsable del tratamiento, finalidades, bases legales, conservación de los datos y derechos de las personas usuarias.',
+        en: 'Privacy policy for winzu.es: who controls the data, why it is processed, the legal bases, how long it is kept, and the rights of people using this site.',
+      },
+      type: 'website',
+      noindex: false,
+    },
+  },
+  {
+    id: 'terms',
+    path: { es: '/terms/', en: '/en/terms/' },
+    module: 'src/legal/LegalPage.tsx',
+    lastmod: '2026-12-08',
+    head: {
+      title: {
+        es: 'Condiciones · winzu projects',
+        en: 'Terms · winzu projects',
+      },
+      description: {
+        es: 'Condiciones de uso de winzu.es: qué cubre el sitio, cómo se usan los contenidos publicados y qué límites tienen los proyectos, datos y textos.',
+        en: 'Terms of use for winzu.es: what this site covers, how published material may be used, and the limits of the projects, data, and writing from this lab.',
       },
       type: 'website',
       noindex: false,
@@ -63,7 +139,7 @@ export const routes = [
     id: 'insurers',
     path: INSURERS_PATH,
     module: 'src/data/insurers/InsurersPage.tsx',
-    lastmod: '2026-12-01',
+    lastmod: '2026-12-08',
     head: {
       title: {
         es: 'Datos de seguros · winzu projects',
@@ -113,15 +189,11 @@ export function routeById(id: RouteId): (typeof routes)[number] {
  * Each one sends people to the insurers dataset in the same locale.
  */
 export const redirects = [
-  { from: DATA_SECTION_PATH.es, to: INSURERS_PATH.es },
-  { from: DATA_SECTION_PATH.en, to: INSURERS_PATH.en },
+  { from: DATA_SECTION_PATH.es, to: '/insights/' },
+  { from: DATA_SECTION_PATH.en, to: '/en/insights/' },
   { from: '/datos/', to: INSURERS_PATH.es },
   { from: '/datos/seguros/', to: INSURERS_PATH.es },
 ] as const
-
-export function dataSectionPath(locale: Locale): string {
-  return DATA_SECTION_PATH[locale]
-}
 
 export function assertHeadCopy(): void {
   const descriptions = new Set<string>()
@@ -130,15 +202,27 @@ export function assertHeadCopy(): void {
       const title = route.head.title[locale]
       const description = route.head.description[locale]
       const label = `${route.id}/${locale}`
-      if (title.length > 60 || !title.endsWith('· winzu projects')) {
-        throw new Error(
-          `${label} title must end with "· winzu projects" and be <= 60 chars (${title.length})`,
-        )
+      if (title.length > 60) {
+        throw new Error(`${label} title must be <= 60 chars (${title.length})`)
       }
-      if (description.length < 120 || description.length > 160) {
-        throw new Error(
-          `${label} description must be 120–160 chars (${description.length})`,
-        )
+      if (route.id === 'home') {
+        if (title !== HOME_TITLE[locale]) {
+          throw new Error(`${label} title does not match the home headline`)
+        }
+        if (description !== HOME_DESCRIPTION[locale]) {
+          throw new Error(
+            `${label} description must be the headline plus the subtitle`,
+          )
+        }
+      } else {
+        if (!title.endsWith('· winzu projects')) {
+          throw new Error(`${label} title must end with "· winzu projects"`)
+        }
+        if (description.length < 120 || description.length > 160) {
+          throw new Error(
+            `${label} description must be 120–160 chars (${description.length})`,
+          )
+        }
       }
       if (descriptions.has(description)) {
         throw new Error(`${label} description is duplicated`)

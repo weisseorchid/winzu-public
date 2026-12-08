@@ -1,37 +1,66 @@
 import type { Messages } from './en'
 
 export const es: Messages = {
-  brand: {
-    name: 'winzu proyectos',
-    tag: 'proyectos',
-  },
   a11y: {
     skip: 'Saltar al contenido',
   },
   lighthouse: {
     label: 'Faro con un haz de luz animado',
+    pause: 'Pausar animación',
+    resume: 'Reanudar animación',
   },
-  language: {
-    label: 'Idioma',
-    english: 'English',
-    spanish: 'Español',
+  home: {
+    title: 'Un laboratorio abierto de datos públicos.',
+    subtitle: 'Cada proyecto publica sus fuentes y su código.',
+    contribute: 'Cómo colaborar',
+    seeInsights: 'Ver los insights',
+  },
+  insights: {
+    title: 'Insights',
+    lede: 'Cada cifra sale de un proyecto publicado, con su fuente.',
+    loading: 'Cargando…',
+  },
+  about: {
+    title: 'Un laboratorio abierto.',
+    line: 'Hecho entre varias personas.',
+    loading: 'Cargando…',
+    peopleTitle: 'Quién hace winzu',
+    person: {
+      name: 'Ignacio Masdeu',
+      role: 'Mantiene insurance-product-data-spain, winzu-public y el paquete npm.',
+    },
+    contributeTitle: 'Colabora',
+    propose: {
+      title: 'Propón un análisis',
+      body: 'Una pregunta que los datos puedan responder.',
+    },
+    github: {
+      title: 'Abre un issue o un PR',
+      before: 'El código es público, en',
+      link: 'GitHub ↗',
+      after: '.',
+    },
+    dataset: {
+      title: 'Comparte un conjunto de datos',
+      body: 'Una fuente pública, con licencia clara.',
+    },
   },
   legal: {
     terms: 'Condiciones',
     privacy: 'Privacidad',
-    close: 'Cerrar',
-    contents: 'Contenido',
     updated: 'Actualizado',
     loading: 'Cargando…',
-    docsNav: 'Documentos legales',
   },
   footer: {
-    nav: 'Pie de página',
+    copyright: '© 2026 winzu',
+    github: 'GitHub ↗',
+    cookies: 'Cookies',
   },
   nav: {
     label: 'Sitio',
     menu: 'Menú',
-    data: 'Datos',
+    about: 'Sobre',
+    insights: 'Insights',
   },
   insurers: {
     nav: 'Seguros',
@@ -40,6 +69,8 @@ export const es: Messages = {
     error: 'No se han podido cargar los datos de aseguradoras.',
     retry: 'Reintentar',
     empty: 'Sin datos.',
+    breadcrumb: 'Ruta',
+    code: 'Código en GitHub ↗',
     title: 'Aseguradoras en España',
     lede: 'Entidades activas en el registro de la DGSFP: de dónde proceden, qué ramos tienen y cuándo se autorizaron. Estas cifras son el registro actual, no la historia del mercado.',
     kpi: {

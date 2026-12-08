@@ -1,35 +1,64 @@
 export const en = {
-  brand: {
-    name: 'winzu projects',
-    tag: 'projects',
-  },
   a11y: {
     skip: 'Skip to content',
   },
   lighthouse: {
     label: 'Lighthouse with an animated light beam',
+    pause: 'Pause animation',
+    resume: 'Resume animation',
   },
-  language: {
-    label: 'Language',
-    english: 'English',
-    spanish: 'Español',
+  home: {
+    title: 'An open lab for public data.',
+    subtitle: 'Every project publishes its sources and its code.',
+    contribute: 'How to contribute',
+    seeInsights: 'See the insights',
+  },
+  insights: {
+    title: 'Insights',
+    lede: 'Each figure comes from a published project, with its source.',
+    loading: 'Loading…',
+  },
+  about: {
+    title: 'An open lab.',
+    line: 'Made by several people.',
+    loading: 'Loading…',
+    peopleTitle: 'Who makes winzu',
+    person: {
+      name: 'Ignacio Masdeu',
+      role: 'Maintains insurance-product-data-spain, winzu-public and the npm package.',
+    },
+    contributeTitle: 'Contribute',
+    propose: {
+      title: 'Propose an analysis',
+      body: 'A question the data can answer.',
+    },
+    github: {
+      title: 'Open an issue or a PR',
+      before: 'The code is public, on',
+      link: 'GitHub ↗',
+      after: '.',
+    },
+    dataset: {
+      title: 'Share a dataset',
+      body: 'A public source, with a clear license.',
+    },
   },
   legal: {
     terms: 'Terms',
     privacy: 'Privacy',
-    close: 'Close',
-    contents: 'Contents',
     updated: 'Updated',
     loading: 'Loading…',
-    docsNav: 'Legal documents',
   },
   footer: {
-    nav: 'Footer',
+    copyright: '© 2026 winzu',
+    github: 'GitHub ↗',
+    cookies: 'Cookies',
   },
   nav: {
     label: 'Site',
     menu: 'Menu',
-    data: 'Data',
+    about: 'About',
+    insights: 'Insights',
   },
   insurers: {
     nav: 'Insurance',
@@ -38,6 +67,8 @@ export const en = {
     error: 'Insurer data could not be loaded.',
     retry: 'Try again',
     empty: 'No data.',
+    breadcrumb: 'Breadcrumb',
+    code: 'Code on GitHub ↗',
     title: 'Insurers in Spain',
     lede: 'Active entities in the DGSFP register: where they come from, which lines they write, and when they were authorized. These counts are the current register, not a history of the market.',
     kpi: {

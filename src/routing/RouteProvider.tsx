@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState, type ReactNode } from 'react'
+import { scrollToLocationHash } from './navigate'
 import { RouteContext } from './context'
 import {
   canonicalPathname,
@@ -27,9 +28,18 @@ export function RouteProvider({
       setState((current) => (sameRoute(current, location) ? current : location))
     }
 
-    sync()
-    window.addEventListener('popstate', sync)
-    return () => window.removeEventListener('popstate', sync)
+    let first = true
+    const follow = () => {
+      sync()
+      const hash = window.location.hash
+      if (!first && hash.length <= 1) window.scrollTo(0, 0)
+      first = false
+      if (hash.length > 1) scrollToLocationHash()
+    }
+
+    follow()
+    window.addEventListener('popstate', follow)
+    return () => window.removeEventListener('popstate', follow)
   }, [])
 
   return <RouteContext.Provider value={state}>{children}</RouteContext.Provider>

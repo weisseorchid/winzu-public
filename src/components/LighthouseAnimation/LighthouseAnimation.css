@@ -22,6 +22,25 @@
   z-index: 1;
 }
 
+.lighthouse-player__pause {
+  appearance: none;
+  margin-top: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lighthouse-player__pause:hover {
+  border-color: var(--ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lighthouse-animation__frame {
     transition: none;

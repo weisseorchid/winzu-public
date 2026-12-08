@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { useMessages } from '../../i18n/useMessages'
-import { openLegal } from '../../legal/legalHash'
+import { onInternalLink } from '../../routing/navigate'
+import { routePath } from '../../routing/route'
 import './CookieBanner.css'
 
 type CookieBannerProps = {
@@ -10,7 +11,7 @@ type CookieBannerProps = {
 }
 
 export function CookieBanner({ open, onAccept, onReject }: CookieBannerProps) {
-  const { t } = useMessages()
+  const { t, locale } = useMessages()
   const titleId = useId()
   const bodyId = useId()
 
@@ -31,13 +32,13 @@ export function CookieBanner({ open, onAccept, onReject }: CookieBannerProps) {
           </p>
           <p className="cookie-banner__body" id={bodyId}>
             {t('cookies.body')}{' '}
-            <button
-              type="button"
+            <a
               className="cookie-banner__privacy"
-              onClick={() => openLegal('privacy')}
+              href={routePath('privacy', locale)}
+              onClick={onInternalLink}
             >
               {t('cookies.privacyLink')}
-            </button>
+            </a>
           </p>
         </div>
         <div className="cookie-banner__actions">

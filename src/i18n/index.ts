@@ -4,11 +4,6 @@ import type { Locale } from '../routes/manifest'
 import { en } from './locales/en'
 import { es } from './locales/es'
 
-export const locales = [
-  { code: 'en', label: 'ENG', nameKey: 'language.english' },
-  { code: 'es', label: 'SPA', nameKey: 'language.spanish' },
-] as const
-
 export type { Locale }
 
 const supportedLngs: Locale[] = ['es', 'en']

@@ -69,16 +69,10 @@
   }
 }
 
-.site-nav__list,
-.site-nav__sub {
+.site-nav__list {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.site-nav__sub {
-  margin-inline-start: var(--space-3);
-  border-inline-start: 1px solid var(--border);
 }
 
 .site-nav__link {

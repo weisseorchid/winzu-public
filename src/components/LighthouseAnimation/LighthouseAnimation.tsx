@@ -36,6 +36,8 @@ export function LighthouseAnimation({
   const [active, setActive] = useState(0)
   const [reducedMotion, setReducedMotion] = useState(false)
   const [sequenceReady, setSequenceReady] = useState(false)
+  const [pausedByUser, setPausedByUser] = useState(false)
+  const isPaused = paused || pausedByUser
 
   // Ping-pong: 1→…→end→…→1 (endpoints once each per turn)
   const stepCount = (FRAME_COUNT - 1) * 2
@@ -50,12 +52,13 @@ export function LighthouseAnimation({
       if (matches) setActive(0)
       setReducedMotion(matches)
     }
+    onChange()
     media.addEventListener('change', onChange)
     return () => media.removeEventListener('change', onChange)
   }, [])
 
   useEffect(() => {
-    if (reducedMotion || paused) return
+    if (reducedMotion || isPaused) return
 
     const image = heroRef.current
     if (!image) return
@@ -77,10 +80,10 @@ export function LighthouseAnimation({
       cancelled = true
       image.removeEventListener('load', start)
     }
-  }, [paused, reducedMotion])
+  }, [isPaused, reducedMotion])
 
   useEffect(() => {
-    if (paused || reducedMotion || !sequenceReady) return
+    if (isPaused || reducedMotion || !sequenceReady) return
 
     const slotMs = (duration * 1000) / stepCount
     let cancelled = false
@@ -101,33 +104,45 @@ export function LighthouseAnimation({
       cancelled = true
       window.clearInterval(slotTimer)
     }
-  }, [duration, paused, reducedMotion, sequenceReady, stepCount])
+  }, [duration, isPaused, reducedMotion, sequenceReady, stepCount])
 
   const frames = showSequence ? FRAMES : FRAMES.slice(0, 1)
 
   return (
-    <div
-      className={`lighthouse-animation${paused ? ' paused' : ''}`}
-      style={{ '--fade': `${fadeSeconds}s` } as CSSProperties}
-      role="img"
-      aria-label={t('lighthouse.label')}
-    >
-      {frames.map((src, index) => (
-        <img
-          key={src}
-          ref={index === 0 ? heroRef : undefined}
-          className={`lighthouse-animation__frame${
-            index === displayed ? ' is-active' : ''
-          }`}
-          src={src}
-          alt=""
-          width={FRAME_WIDTH}
-          height={FRAME_HEIGHT}
-          draggable={false}
-          decoding={index === 0 ? 'auto' : 'async'}
-          fetchPriority={index === 0 ? 'high' : 'low'}
-        />
-      ))}
+    <div className="lighthouse-player">
+      <div
+        className={`lighthouse-animation${isPaused ? ' paused' : ''}`}
+        style={{ '--fade': `${fadeSeconds}s` } as CSSProperties}
+        role="img"
+        aria-label={t('lighthouse.label')}
+      >
+        {frames.map((src, index) => (
+          <img
+            key={src}
+            ref={index === 0 ? heroRef : undefined}
+            className={`lighthouse-animation__frame${
+              index === displayed ? ' is-active' : ''
+            }`}
+            src={src}
+            alt=""
+            width={FRAME_WIDTH}
+            height={FRAME_HEIGHT}
+            draggable={false}
+            decoding={index === 0 ? 'auto' : 'async'}
+            fetchPriority={index === 0 ? 'high' : 'low'}
+          />
+        ))}
+      </div>
+      {reducedMotion ? null : (
+        <button
+          type="button"
+          className="lighthouse-player__pause"
+          aria-pressed={isPaused}
+          onClick={() => setPausedByUser((value) => !value)}
+        >
+          {isPaused ? t('lighthouse.resume') : t('lighthouse.pause')}
+        </button>
+      )}
     </div>
   )
 }
