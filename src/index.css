@@ -316,14 +316,14 @@ a.winzu-logo:focus-visible {
   }
 }
 
-a:not(.winzu-logo):not(.site-nav__link):not(.skip-link) {
+a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.lang) {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
-a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):hover {
+a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.lang):hover {
   color: var(--link-hover);
   text-decoration-thickness: 2px;
 }

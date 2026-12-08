@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useMessages } from '../../i18n/useMessages'
 import {
   ChartFigure,
   HorizontalBarChart,
@@ -20,7 +20,7 @@ type LoadState =
   | { status: 'ready'; view: InsurerView }
 
 export function InsurersPage() {
-  const { t } = useTranslation()
+  const { t } = useMessages()
   const { state, retry } = useInsurerView()
 
   return (
@@ -81,8 +81,7 @@ function useInsurerView() {
 }
 
 function InsurerCharts({ view }: { view: InsurerView }) {
-  const { t, i18n } = useTranslation()
-  const language = i18n.resolvedLanguage ?? 'en'
+  const { t, locale: language } = useMessages()
   const format = useMemo(() => {
     const number = new Intl.NumberFormat(language, { useGrouping: true })
     return (value: number) => number.format(value)
@@ -161,7 +160,7 @@ function CountryChart({
   format: (value: number) => string
   language: string
 }) {
-  const { t } = useTranslation()
+  const { t } = useMessages()
   const titleId = useId()
   const named = view.countries.filter((country) => country.key)
   const top = named.slice(0, COUNTRY_TOP_N)
@@ -229,7 +228,7 @@ function LineChart({
   format: (value: number) => string
   language: string
 }) {
-  const { t } = useTranslation()
+  const { t } = useMessages()
   const titleId = useId()
   const lifeId = useId()
   const nonLifeId = useId()
@@ -312,7 +311,7 @@ function ProvinceChart({
   view: InsurerView
   format: (value: number) => string
 }) {
-  const { t } = useTranslation()
+  const { t } = useMessages()
   const titleId = useId()
   const rows: BarRow[] = view.provinces.map((province) => ({
     id: province.name,
@@ -375,7 +374,7 @@ function YearChart({
   points: YearPoint[]
   format: (value: number) => string
 }) {
-  const { t } = useTranslation()
+  const { t } = useMessages()
   const titleId = useId()
 
   return (

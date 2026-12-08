@@ -26,7 +26,7 @@ export async function loadLegal(
   id: LegalId,
 ): Promise<ParsedLegal> {
   const preferred = modules[moduleKey(locale, id)]
-  const fallback = modules[moduleKey('en', id)]
+  const fallback = modules[moduleKey('es', id)]
   const loader = preferred ?? fallback
   if (!loader) {
     throw new Error(`Missing legal document: ${id}`)

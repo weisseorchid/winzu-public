@@ -1,9 +1,6 @@
 import type { Messages } from './en'
 
 export const es: Messages = {
-  meta: {
-    title: 'winzu proyectos',
-  },
   brand: {
     name: 'winzu proyectos',
     tag: 'proyectos',
@@ -43,9 +40,6 @@ export const es: Messages = {
     error: 'No se han podido cargar los datos de aseguradoras.',
     retry: 'Reintentar',
     empty: 'Sin datos.',
-    meta: {
-      title: 'Seguros · winzu',
-    },
     title: 'Aseguradoras en España',
     lede: 'Entidades activas en el registro de la DGSFP: de dónde proceden, qué ramos tienen y cuándo se autorizaron. Estas cifras son el registro actual, no la historia del mercado.',
     kpi: {
@@ -110,9 +104,6 @@ export const es: Messages = {
       'Fuente: registro público de la DGSFP, empaquetado en {{pkg}}. No es una publicación oficial de la DGSFP.',
   },
   notFound: {
-    meta: {
-      title: 'Página no encontrada · winzu',
-    },
     title: 'Esta página no existe.',
     alt: '404 pintado en tinta sobre papel, con un sello rojo de un faro',
     home: 'Volver al inicio',

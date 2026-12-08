@@ -1,24 +1,21 @@
-import { useEffect, useState } from 'react'
-import { canonicalPathname, resolveRoute, type RouteId } from './route'
+import { useContext } from 'react'
+import { RouteContext } from './context'
+import type { Locale, RouteId, RouteState } from './route'
+
+export function useRouteState(): RouteState {
+  const state = useContext(RouteContext)
+  if (!state) throw new Error('RouteProvider is missing')
+  return state
+}
 
 export function useRoute(): RouteId {
-  const [route, setRoute] = useState<RouteId>(() =>
-    resolveRoute(window.location.pathname),
-  )
+  return useRouteState().id
+}
 
-  useEffect(() => {
-    const sync = () => {
-      setRoute(resolveRoute(window.location.pathname))
-      const canonical = canonicalPathname(window.location.pathname)
-      if (!canonical || canonical === window.location.pathname) return
-      const url = `${canonical}${window.location.search}${window.location.hash}`
-      window.history.replaceState(null, '', url)
-    }
+export function useLocale(): Locale {
+  return useRouteState().locale
+}
 
-    sync()
-    window.addEventListener('popstate', sync)
-    return () => window.removeEventListener('popstate', sync)
-  }, [])
-
-  return route
+export function usePathname(): string {
+  return useRouteState().pathname
 }

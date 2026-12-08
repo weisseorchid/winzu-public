@@ -39,9 +39,7 @@ class LegalDialogBoundary extends Component<
  * forward keep the existing hash handling.
  */
 export function LegalDialogGate() {
-  const [enabled, setEnabled] = useState(
-    () => typeof window !== 'undefined' && hashLegalId() !== null,
-  )
+  const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
     if (enabled) return
@@ -50,6 +48,7 @@ export function LegalDialogGate() {
       if (hashLegalId()) setEnabled(true)
     }
 
+    sync()
     window.addEventListener('hashchange', sync)
     window.addEventListener('popstate', sync)
     return () => {

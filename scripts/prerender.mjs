@@ -1,0 +1,330 @@
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { dirname, relative, resolve } from 'node:path'
+import { gzipSync } from 'node:zlib'
+import { pathToFileURL } from 'node:url'
+
+const root = resolve(import.meta.dirname, '..')
+const dist = resolve(root, 'dist')
+const manifestPath = resolve(dist, '.vite/manifest.json')
+
+const server = await import(
+  pathToFileURL(resolve(root, 'build/ssr/entry-server.js')).href
+)
+
+server.assertHeadCopy()
+assertRouting()
+
+const template = readFileSync(resolve(dist, 'index.html'), 'utf8')
+const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+
+for (const target of server.publishTargets()) {
+  if (target.kind === 'redirect') {
+    writeDist(target.file, server.redirectDocument(target.target))
+    continue
+  }
+  const rendered = await server.render(target.pathname)
+  const page = composeDocument(template, manifest, rendered)
+  writeDist(target.file, page)
+}
+
+writeDist('robots.txt', server.robotsTxt())
+writeDist('sitemap.xml', server.sitemapXml())
+
+const cname = readFileSync(resolve(dist, 'CNAME'), 'utf8').trim()
+if (cname !== 'winzu.es') {
+  throw new Error(`dist/CNAME is ${JSON.stringify(cname)}, expected winzu.es`)
+}
+
+rmSync(resolve(dist, '.vite'), { recursive: true, force: true })
+
+verifyOutput()
+reportLandingScript()
+
+function composeDocument(shell, manifest, rendered) {
+  let html = shell
+  html = html.replace(/<html\s+lang="[^"]*"/, `<html lang="${rendered.lang}"`)
+  html = html.replace(/\s*<title>[\s\S]*?<\/title>/, '')
+  if (rendered.route !== 'home') {
+    html = html.replace(
+      /\s*<link\s+rel="preload"\s+as="image"[\s\S]*?\/>\s*/i,
+      '\n    ',
+    )
+  }
+  const assets = assetLinks(manifest, rendered.route)
+  const head = [assets, rendered.headHtml].filter(Boolean).join('\n')
+  html = html.replace(
+    '</head>',
+    `${head
+      .split('\n')
+      .filter((line) => line.trim())
+      .map((line) => `    ${line.trim()}`)
+      .join('\n')}\n  </head>`,
+  )
+  const boot = JSON.stringify(rendered.boot).replaceAll('<', '\\u003c')
+  const rootHtml = `<div id="root">${rendered.appHtml}</div>\n    <script type="application/json" id="winzu-boot">${boot}</script>`
+  if (!html.includes('<div id="root"></div>')) {
+    throw new Error('Client template is missing <div id="root"></div>')
+  }
+  html = html.replace('<div id="root"></div>', rootHtml)
+  return html
+}
+
+function assetLinks(manifest, routeId) {
+  const route = server.routes.find((entry) => entry.id === routeId)
+  if (!route?.module) return ''
+  const entry = findManifestEntry(manifest, route.module)
+  if (!entry) {
+    throw new Error(`Client manifest has no entry for ${route.module}`)
+  }
+  const links = []
+  if (entry.file) {
+    links.push(`<link rel="modulepreload" crossorigin href="/${entry.file}">`)
+  }
+  for (const file of entry.css ?? []) {
+    links.push(`<link rel="stylesheet" crossorigin href="/${file}">`)
+  }
+  return links.join('\n    ')
+}
+
+function findManifestEntry(manifest, src) {
+  if (manifest[src]) return manifest[src]
+  return Object.values(manifest).find((entry) => entry.src === src) ?? null
+}
+
+function writeDist(file, contents) {
+  const target = resolve(dist, file)
+  mkdirSync(dirname(target), { recursive: true })
+  writeFileSync(target, contents)
+}
+
+function assertRouting() {
+  const cases = [
+    ['/', 'home', '/', 'es'],
+    ['/index.html', 'home', '/', 'es'],
+    ['/en', 'home', '/en/', 'en'],
+    ['/en/', 'home', '/en/', 'en'],
+    ['/en/index.html', 'home', '/en/', 'en'],
+    ['/data/insurance', 'insurers', '/data/insurance/', 'es'],
+    ['/data/insurance/', 'insurers', '/data/insurance/', 'es'],
+    ['/en/data/insurance', 'insurers', '/en/data/insurance/', 'en'],
+    ['/en/data/insurance/', 'insurers', '/en/data/insurance/', 'en'],
+    ['/data', 'insurers', '/data/insurance/', 'es'],
+    ['/data/', 'insurers', '/data/insurance/', 'es'],
+    ['/en/data', 'insurers', '/en/data/insurance/', 'en'],
+    ['/en/data/', 'insurers', '/en/data/insurance/', 'en'],
+    ['/datos', 'insurers', '/data/insurance/', 'es'],
+    ['/datos/', 'insurers', '/data/insurance/', 'es'],
+    ['/datos/seguros', 'insurers', '/data/insurance/', 'es'],
+    ['/datos/seguros/', 'insurers', '/data/insurance/', 'es'],
+    ['/missing', 'not-found', null, 'es'],
+    ['/en/missing', 'not-found', null, 'en'],
+    ['/enterprise/', 'not-found', null, 'es'],
+  ]
+  for (const [pathname, id, canonical, locale] of cases) {
+    const location = server.readLocation(pathname)
+    const got = [
+      server.resolveRoute(pathname),
+      server.canonicalPathname(pathname),
+      location.locale,
+    ]
+    const expected = [id, canonical, locale]
+    if (got.some((value, index) => value !== expected[index])) {
+      throw new Error(
+        `${pathname} resolved to ${JSON.stringify(got)}, expected ${JSON.stringify(expected)}`,
+      )
+    }
+  }
+}
+
+function verifyOutput() {
+  const htmlFiles = []
+  for (const target of server.publishTargets()) {
+    const file = resolve(dist, target.file)
+    const html = readFileSync(file, 'utf8')
+    htmlFiles.push(target.file)
+    if (target.kind === 'redirect') {
+      const english = target.target.startsWith('/en/')
+      assertIncludes(target.file, html, `lang="${english ? 'en' : 'es'}"`)
+      assertIncludes(target.file, html, 'rel="canonical"')
+      assertIncludes(
+        target.file,
+        html,
+        `https://winzu.es${target.target === '/' ? '' : target.target}`,
+      )
+      assertIncludes(target.file, html, 'content="noindex"')
+      assertIncludes(target.file, html, 'http-equiv="refresh"')
+      assertIncludes(target.file, html, 'location.replace(')
+      assertIncludes(
+        target.file,
+        html,
+        english ? 'Redirecting to…' : 'Redirigiendo a…',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        english ? 'Go to insurance data' : 'Ir a datos de seguros',
+      )
+      if (html.includes('id="root"') || html.includes('id="winzu-boot"')) {
+        throw new Error(
+          `${target.file} should be a static redirect, not the app`,
+        )
+      }
+      continue
+    }
+
+    const head = server.describeHead(
+      target.file === '404.html' ? 'not-found' : routeIdFor(target.pathname),
+      target.locale,
+    )
+    assertIncludes(target.file, html, `<html lang="${target.locale}"`)
+    assertIncludes(target.file, html, `<title>${head.title}</title>`)
+    assertIncludes(target.file, html, 'name="description"')
+    assertIncludes(target.file, html, 'name="theme-color" content="#F6F3EC"')
+    assertIncludes(target.file, html, 'name="twitter:card" content="summary"')
+    assertIncludes(
+      target.file,
+      html,
+      'property="og:site_name" content="winzu projects"',
+    )
+    assertIncludes(target.file, html, 'id="winzu-boot"')
+    assertIncludes(target.file, html, 'class="app"')
+    if (html.includes('route-fallback')) {
+      throw new Error(`${target.file} still has the lazy route fallback`)
+    }
+    if (target.file === '404.html') {
+      assertIncludes(target.file, html, 'content="noindex"')
+      assertIncludes(target.file, html, 'Esta página no existe.')
+      assertIncludes(target.file, html, 'not-found__title')
+      if (html.includes('rel="canonical"')) {
+        throw new Error('404.html must not declare a canonical URL')
+      }
+      assertLangLink(target.file, html, '/en/', 'en')
+      continue
+    }
+    assertIncludes(target.file, html, 'rel="canonical"')
+    assertIncludes(target.file, html, `hreflang="es"`)
+    assertIncludes(target.file, html, `hreflang="en"`)
+    assertIncludes(target.file, html, `hreflang="x-default"`)
+    if (target.pathname === '/' || target.pathname === '/en/') {
+      assertIncludes(target.file, html, 'lighthouse-animation')
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es' ? '>proyectos<' : '>projects<',
+      )
+      assertLangLink(
+        target.file,
+        html,
+        target.locale === 'es' ? '/en/' : '/',
+        target.locale === 'es' ? 'en' : 'es',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es'
+          ? ', idioma español. Cambiar a <span lang="en">English</span>'
+          : ', English. Switch to <span lang="es">Español</span>',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es'
+          ? 'class="lang__code">ES<'
+          : 'class="lang__code">EN<',
+      )
+    }
+    if (target.pathname.includes('/data/insurance/')) {
+      assertIncludes(target.file, html, 'insurers__title')
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es' ? 'Aseguradoras en España' : 'Insurers in Spain',
+      )
+      assertIncludes(target.file, html, '"@type":"Dataset"')
+      assertIncludes(target.file, html, '"creditText":"DGSFP"')
+      assertIncludes(
+        target.file,
+        html,
+        '"license":"https://www.apache.org/licenses/LICENSE-2.0"',
+      )
+    }
+    if (target.pathname === '/' || target.pathname === '/en/') {
+      if (html.includes('"license":')) {
+        throw new Error(`${target.file} must not declare a site license`)
+      }
+    }
+    if (target.pathname === '/' || target.pathname === '/en/') {
+      assertIncludes(target.file, html, '"@type":"WebSite"')
+    }
+  }
+
+  const robots = readFileSync(resolve(dist, 'robots.txt'), 'utf8')
+  assertIncludes('robots.txt', robots, 'User-agent: *')
+  assertIncludes('robots.txt', robots, 'Allow: /')
+  assertIncludes('robots.txt', robots, 'Sitemap: https://winzu.es/sitemap.xml')
+
+  const sitemap = readFileSync(resolve(dist, 'sitemap.xml'), 'utf8')
+  for (const url of [
+    'https://winzu.es/',
+    'https://winzu.es/en/',
+    'https://winzu.es/data/insurance/',
+    'https://winzu.es/en/data/insurance/',
+  ]) {
+    assertIncludes('sitemap.xml', sitemap, `<loc>${url}</loc>`)
+    assertIncludes('sitemap.xml', sitemap, '<lastmod>2026-12-01</lastmod>')
+  }
+  assertIncludes(
+    'sitemap.xml',
+    sitemap,
+    'hreflang="x-default" href="https://winzu.es/"',
+  )
+  assertIncludes(
+    'sitemap.xml',
+    sitemap,
+    'hreflang="x-default" href="https://winzu.es/data/insurance/"',
+  )
+  if (sitemap.includes('/datos/') || sitemap.includes('/data/</loc>')) {
+    throw new Error('sitemap includes a non-indexable URL')
+  }
+  console.log('prerendered html:')
+  for (const file of htmlFiles) console.log(`  ${file}`)
+}
+
+function routeIdFor(pathname) {
+  const id = server.resolveRoute(pathname)
+  if (id === 'not-found')
+    throw new Error(`Expected a public route for ${pathname}`)
+  return id
+}
+
+function assertIncludes(file, html, needle) {
+  if (!html.includes(needle)) {
+    throw new Error(`${file} is missing ${JSON.stringify(needle)}`)
+  }
+}
+
+function assertLangLink(file, html, href, hreflang) {
+  const tag = html.match(/<a class="lang"[\s\S]*?>/)
+  if (!tag) throw new Error(`${file} is missing the language link`)
+  if (!tag[0].includes(`href="${href}"`)) {
+    throw new Error(`${file} language link should point at ${href}`)
+  }
+  const langAttr = tag[0].includes(`hreflang="${hreflang}"`)
+    ? `hreflang="${hreflang}"`
+    : tag[0].includes(`hrefLang="${hreflang}"`)
+      ? `hrefLang="${hreflang}"`
+      : ''
+  if (!langAttr) {
+    throw new Error(`${file} language link should use hreflang ${hreflang}`)
+  }
+}
+
+function reportLandingScript() {
+  const html = readFileSync(resolve(dist, 'index.html'), 'utf8')
+  const match = html.match(/src="(\/assets\/index-[^"]+\.js)"/)
+  if (!match) throw new Error('dist/index.html has no landing script')
+  const file = resolve(dist, match[1].slice(1))
+  const gzip = gzipSync(readFileSync(file)).length
+  const fromRoot = relative(root, file)
+  console.log(`landing script ${fromRoot} gzip ${gzip} bytes`)
+}

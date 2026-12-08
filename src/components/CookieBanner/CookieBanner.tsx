@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useMessages } from '../../i18n/useMessages'
 import { openLegal } from '../../legal/legalHash'
 import './CookieBanner.css'
 
@@ -10,7 +10,7 @@ type CookieBannerProps = {
 }
 
 export function CookieBanner({ open, onAccept, onReject }: CookieBannerProps) {
-  const { t } = useTranslation()
+  const { t } = useMessages()
   const titleId = useId()
   const bodyId = useId()
 

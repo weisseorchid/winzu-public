@@ -1,5 +1,4 @@
-import { lazy, useEffect, useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { lazy, useEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { CookieBanner } from './components/CookieBanner/CookieBanner'
 import { LanguageSwitch } from './components/LanguageSwitch/LanguageSwitch'
 import { SiteNav } from './components/SiteNav/SiteNav'
@@ -7,20 +6,22 @@ import { LighthouseAnimation } from './components/LighthouseAnimation/Lighthouse
 import {
   applyConsentPreferences,
   denyAllOptionalConsent,
-  getConsentPreferences,
+  getConsentServerSnapshot,
+  getConsentSnapshot,
   grantAllOptionalConsent,
   hasAnsweredConsent,
   registerBuiltInProviders,
   setConsentPreferences,
-  type ConsentPreferences,
+  subscribeConsent,
 } from './consent'
-import { LocaleDocument } from './i18n/LocaleDocument'
+import { useMessages } from './i18n/useMessages'
 import { LegalDialogGate } from './legal/LegalDialogGate'
 import { openLegal } from './legal/legalHash'
 import { onInternalLink } from './routing/navigate'
 import { LazyRoute } from './routing/LazyRoute'
-import type { RouteId } from './routing/route'
-import { useRoute } from './routing/useRoute'
+import { routePath, type Locale, type RouteId } from './routing/route'
+import { useRouteState } from './routing/useRoute'
+import { DocumentHead } from './seo/DocumentHead'
 
 const InsurersPage = lazy(() =>
   import('./data/insurers/InsurersPage').then((module) => ({
@@ -37,35 +38,36 @@ const NotFoundPage = lazy(() =>
 registerBuiltInProviders()
 
 function App() {
-  const { t } = useTranslation()
-  const route = useRoute()
-  const [prefs, setPrefs] = useState<ConsentPreferences | null>(() =>
-    getConsentPreferences(),
+  const { t, locale } = useMessages()
+  const { id: route } = useRouteState()
+  const consent = useSyncExternalStore(
+    subscribeConsent,
+    getConsentSnapshot,
+    getConsentServerSnapshot,
   )
+  const consentKnown = consent.status === 'known'
+  const prefs = consentKnown ? consent.prefs : null
 
   useEffect(() => {
+    if (!consentKnown) return
     applyConsentPreferences(prefs)
-  }, [prefs])
+  }, [consentKnown, prefs])
 
   function handleAccept() {
-    const next = grantAllOptionalConsent()
-    setConsentPreferences(next)
-    setPrefs(next)
+    setConsentPreferences(grantAllOptionalConsent())
   }
 
   function handleReject() {
-    const next = denyAllOptionalConsent()
-    setConsentPreferences(next)
-    setPrefs(next)
+    setConsentPreferences(denyAllOptionalConsent())
   }
 
   return (
     <div className="app">
+      <DocumentHead />
       <a className="skip-link" href="#page-title">
         {t('a11y.skip')}
       </a>
-      <LocaleDocument route={route} />
-      <SiteHeader route={route} />
+      <SiteHeader route={route} locale={locale} />
 
       <main className={route === 'insurers' ? 'main main--document' : 'main'}>
         {route === 'home' ? <Home /> : null}
@@ -75,7 +77,11 @@ function App() {
             error={
               <RouteMessage
                 message={t('insurers.error')}
-                action={<a href="/">{t('notFound.home')}</a>}
+                action={
+                  <a href={routePath('home', locale)} onClick={onInternalLink}>
+                    {t('notFound.home')}
+                  </a>
+                }
               />
             }
           >
@@ -88,7 +94,11 @@ function App() {
             error={
               <RouteMessage
                 message={t('notFound.error')}
-                action={<a href="/">{t('notFound.home')}</a>}
+                action={
+                  <a href={routePath('home', locale)} onClick={onInternalLink}>
+                    {t('notFound.home')}
+                  </a>
+                }
               />
             }
           >
@@ -123,7 +133,7 @@ function App() {
       </footer>
 
       <CookieBanner
-        open={!hasAnsweredConsent(prefs)}
+        open={consentKnown && !hasAnsweredConsent(prefs)}
         onAccept={handleAccept}
         onReject={handleReject}
       />
@@ -133,7 +143,7 @@ function App() {
 }
 
 function Home() {
-  const { t } = useTranslation()
+  const { t } = useMessages()
 
   return (
     <div className="shell main__inner">
@@ -147,13 +157,17 @@ function Home() {
   )
 }
 
-function SiteHeader({ route }: { route: RouteId }) {
-  const { t } = useTranslation()
+function SiteHeader({ route, locale }: { route: RouteId; locale: Locale }) {
+  const { t } = useMessages()
 
   return (
     <header className="header">
       <div className="shell header__inner">
-        <a className="winzu-logo" href="/" onClick={onInternalLink}>
+        <a
+          className="winzu-logo"
+          href={routePath('home', locale)}
+          onClick={onInternalLink}
+        >
           <img
             className="winzu-logo__mark"
             src="/icons/winzu_logo.svg"
@@ -169,7 +183,7 @@ function SiteHeader({ route }: { route: RouteId }) {
         </a>
         <div className="header__actions">
           <LanguageSwitch />
-          <SiteNav route={route} />
+          <SiteNav route={route} locale={locale} />
         </div>
       </div>
     </header>
