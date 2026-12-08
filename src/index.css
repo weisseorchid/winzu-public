@@ -190,6 +190,15 @@ a.skip-link:focus {
   padding-block: var(--space-6) var(--space-7);
 }
 
+.ext-keep {
+  white-space: nowrap;
+}
+
+.ext-arrow {
+  display: inline-block;
+  margin-inline-start: 0.15em;
+}
+
 .site-footer {
   flex: none;
   border-top: 1px solid var(--border);

@@ -8,10 +8,18 @@ export const CONTRIBUTOR_REPOS = [
   {
     slug: 'weisseorchid/insurance-product-data-spain',
     kind: 'data',
+    description: {
+      es: 'Datos públicos sobre el mercado de seguros en España.',
+      en: 'Public data on the insurance market in Spain.',
+    },
   },
   {
     slug: 'weisseorchid/winzu-public',
     kind: 'software',
+    description: {
+      es: 'El código de esta web.',
+      en: 'The code behind this site.',
+    },
   },
 ] as const
 

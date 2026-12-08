@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from 'react'
 import { CookieBanner } from './components/CookieBanner/CookieBanner'
+import { ExternalText } from './components/ExternalText'
 import { LanguageSwitch } from './components/LanguageSwitch/LanguageSwitch'
 import { SiteNav } from './components/SiteNav/SiteNav'
 import {
@@ -158,8 +159,7 @@ function App() {
           <p className="site-footer__row">
             <span>{t('footer.copyright')}</span>
             <a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">
-              {t('footer.github')}
-              <span aria-hidden="true"> ↗</span>
+              <ExternalText>{t('footer.github')}</ExternalText>
             </a>
             <a href={routePath('privacy', locale)} onClick={onInternalLink}>
               {t('legal.privacy')}

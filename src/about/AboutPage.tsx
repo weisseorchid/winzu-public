@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { ExternalText } from '../components/ExternalText'
 import snapshot from '../content/contributors.json'
 import { useMessages } from '../i18n/useMessages'
 import {
@@ -21,7 +22,7 @@ const KIND_LABEL: Record<
 }
 
 export function AboutPage() {
-  const { t } = useMessages()
+  const { t, locale } = useMessages()
 
   useEffect(() => {
     if (window.location.hash !== '#contribute') return
@@ -70,25 +71,25 @@ export function AboutPage() {
               const record = snapshot.repos.find(
                 (item) => item.slug === repo.slug,
               )
-              const description = record?.description.trim() ?? ''
+              const description = (
+                repo.description[locale] ??
+                record?.description ??
+                ''
+              ).trim()
               const people = orderedContributors(record?.contributors ?? [])
               const faces = avatarStack(people)
               const name = githubRepoName(repo.slug)
               return (
                 <li className="project" key={repo.slug}>
-                  <div className="project__main">
-                    <p className="project__kind">{t(KIND_LABEL[repo.kind])}</p>
-                    <a
-                      className="project__name"
-                      href={githubRepoUrl(repo.slug)}
-                    >
+                  <p className="project__kind">{t(KIND_LABEL[repo.kind])}</p>
+                  <a className="project__name" href={githubRepoUrl(repo.slug)}>
+                    <ExternalText note={t('about.external')}>
                       {name}
-                      <ExternalMark />
-                    </a>
-                    {description ? (
-                      <p className="project__desc">{description}</p>
-                    ) : null}
-                  </div>
+                    </ExternalText>
+                  </a>
+                  {description ? (
+                    <p className="project__desc">{description}</p>
+                  ) : null}
                   <div className="project__side">
                     {faces.shown.length > 0 ? (
                       <ul
@@ -125,8 +126,9 @@ export function AboutPage() {
                       className="project__all"
                       href={githubContributorsUrl(repo.slug)}
                     >
-                      {t('about.projects.contributors')}
-                      <ExternalMark />
+                      <ExternalText note={t('about.external')}>
+                        {t('about.projects.contributors')}
+                      </ExternalText>
                     </a>
                   </div>
                 </li>
@@ -160,8 +162,9 @@ export function AboutPage() {
                     <span className="contribute__title">{row.title}</span>
                     <span className="contribute__body">{row.body}</span>
                     <span className="contribute__dest">
-                      {githubRepoName(row.slug)}
-                      <ExternalMark />
+                      <ExternalText note={t('about.external')}>
+                        {githubRepoName(row.slug)}
+                      </ExternalText>
                     </span>
                   </a>
                 </li>
@@ -171,18 +174,5 @@ export function AboutPage() {
         </div>
       </section>
     </article>
-  )
-}
-
-function ExternalMark() {
-  const { t } = useMessages()
-  return (
-    <>
-      <span className="about__arrow" aria-hidden="true">
-        {' '}
-        ↗
-      </span>
-      <span className="visually-hidden"> {t('about.external')}</span>
-    </>
   )
 }

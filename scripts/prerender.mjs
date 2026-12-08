@@ -444,8 +444,27 @@ function assertAboutContributors(file, html, locale) {
       ? 'Colaboradores de insurance-product-data-spain'
       : 'Contributors to insurance-product-data-spain'
   assertIncludes(file, html, peopleLabel)
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'Datos públicos sobre el mercado de seguros en España.'
+      : 'Public data on the insurance market in Spain.',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'El código de esta web.' : 'The code behind this site.',
+  )
+  if (
+    html.includes('static frontend for winzu') ||
+    html.includes(
+      'This repo aims to provide a reliable and public source of information of the insurance policy market in Spain.',
+    )
+  ) {
+    throw new Error(`${file} is showing the GitHub description`)
+  }
   for (const repo of snapshot.repos) {
-    if (repo.description) assertIncludes(file, html, repo.description)
     for (const person of repo.contributors) {
       const label =
         locale === 'es'
