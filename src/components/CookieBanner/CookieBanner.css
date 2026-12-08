@@ -29,6 +29,11 @@
   color: var(--text);
 }
 
+.cookie-banner__title:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .cookie-banner__body {
   margin: 0;
   font-size: 0.875rem;

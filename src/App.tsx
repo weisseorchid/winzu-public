@@ -157,19 +157,16 @@ function App() {
         <div className="shell">
           <p className="site-footer__row">
             <span>{t('footer.copyright')}</span>
-            <FooterDot />
             <a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">
               {t('footer.github')}
+              <span aria-hidden="true"> ↗</span>
             </a>
-            <FooterDot />
             <a href={routePath('privacy', locale)} onClick={onInternalLink}>
               {t('legal.privacy')}
             </a>
-            <FooterDot />
             <a href={routePath('terms', locale)} onClick={onInternalLink}>
               {t('legal.terms')}
             </a>
-            <FooterDot />
             <button
               type="button"
               className="site-footer__cookies"
@@ -183,18 +180,11 @@ function App() {
 
       <CookieBanner
         open={bannerOpen}
+        moveFocus={cookiesForced}
         onAccept={handleAccept}
         onReject={handleReject}
       />
     </div>
-  )
-}
-
-function FooterDot() {
-  return (
-    <span className="site-footer__dot" aria-hidden="true">
-      ·
-    </span>
   )
 }
 

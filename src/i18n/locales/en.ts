@@ -50,7 +50,7 @@ export const en = {
   },
   footer: {
     copyright: '© 2026 winzu',
-    github: 'GitHub ↗',
+    github: 'GitHub',
     cookies: 'Cookies',
   },
   nav: {

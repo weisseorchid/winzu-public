@@ -52,7 +52,7 @@ export const es: Messages = {
   },
   footer: {
     copyright: '© 2026 winzu',
-    github: 'GitHub ↗',
+    github: 'GitHub',
     cookies: 'Cookies',
   },
   nav: {
