@@ -1,5 +1,6 @@
 .site-nav {
-  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .site-nav__trigger {
@@ -16,10 +17,6 @@
   color: var(--text);
   cursor: pointer;
   outline: none;
-}
-
-.site-nav.is-ready .site-nav__trigger {
-  display: grid;
 }
 
 .site-nav__trigger:hover,
@@ -64,21 +61,17 @@
 }
 
 .site-nav__menu {
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  right: 0;
-  z-index: 30;
-  min-width: 168px;
-  max-width: calc(100vw - (2 * var(--shell-pad)));
+  position: static;
+  min-width: 0;
   margin: 0;
   padding: 0;
-  background: var(--paper);
-  border-block: 1px solid var(--border);
-  border-radius: var(--radius-none);
+  background: transparent;
+  border: 0;
   box-shadow: none;
 }
 
 .site-nav__list {
+  display: flex;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -89,16 +82,12 @@
   align-items: center;
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius-none);
   color: var(--text);
   font-size: 0.875rem;
   line-height: 1.2;
   text-decoration: none;
-}
-
-.site-nav__list li:last-child .site-nav__link {
-  border-bottom: 0;
 }
 
 .site-nav__link:hover {
@@ -108,31 +97,49 @@
 
 .site-nav__link[aria-current='page'] {
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--ink);
+  box-shadow: inset 2px 0 0 var(--action-ink);
 }
 
 .site-nav__link:focus-visible {
   outline-offset: 2px;
 }
 
-@media (min-width: 768px) {
-  .site-nav.is-ready .site-nav__trigger {
+@media (max-width: 767px) {
+  .js .site-nav__trigger {
+    display: grid;
+  }
+
+  .js .site-nav__menu {
     display: none;
   }
 
-  .site-nav__menu {
-    position: static;
-    min-width: 0;
+  .js .site-nav__menu.is-open {
+    display: block;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 30;
+    width: auto;
     max-width: none;
-    background: transparent;
-    border: 0;
+    margin: 0;
+    background: var(--paper);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    border-inline: 0;
+    border-radius: var(--radius-none);
+    box-shadow: none;
   }
 
-  .site-nav__list {
-    display: flex;
+  .js .site-nav__menu.is-open .site-nav__list {
+    display: block;
   }
 
-  .site-nav__link {
+  .js .site-nav__menu.is-open .site-nav__link {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .js .site-nav__menu.is-open .site-nav__list li:last-child .site-nav__link {
     border-bottom: 0;
   }
 }

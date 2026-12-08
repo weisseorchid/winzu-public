@@ -124,6 +124,7 @@ a.skip-link:focus {
 }
 
 .header {
+  position: relative;
   flex: none;
   background: var(--surface);
   border-bottom: 1px solid var(--border);

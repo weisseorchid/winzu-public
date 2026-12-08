@@ -95,7 +95,7 @@ export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
 
   return (
     <nav
-      className={ready ? 'site-nav is-ready' : 'site-nav'}
+      className="site-nav"
       aria-label={t('nav.label')}
       ref={rootRef}
     >
@@ -110,7 +110,11 @@ export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
       >
         <HamburgerIcon open={open} />
       </button>
-      <div id={menuId} className="site-nav__menu" hidden={collapsed}>
+      <div
+        id={menuId}
+        className={open ? 'site-nav__menu is-open' : 'site-nav__menu'}
+        hidden={collapsed}
+      >
         <ul className="site-nav__list">
           {entries.map((id) => (
             <li key={id}>
