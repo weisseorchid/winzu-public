@@ -148,7 +148,16 @@ export function LighthouseAnimation({
           type="button"
           className="lighthouse-player__pause"
           aria-pressed={isPaused}
-          onClick={() => setPausedByUser((value) => !value)}
+          onClick={() => {
+            if (finished) {
+              stepRef.current = { index: 0, direction: 1 }
+              setActive(0)
+              setPausedByUser(false)
+              setFinished(false)
+              return
+            }
+            setPausedByUser((value) => !value)
+          }}
         >
           {t('lighthouse.pause')}
         </button>
