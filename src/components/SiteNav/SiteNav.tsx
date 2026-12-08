@@ -11,13 +11,26 @@ const NAV_LABEL = {
   about: 'nav.about',
 } as const
 
+const NARROW_QUERY = '(max-width: 767px)'
+
 export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
   const { t } = useMessages()
   const [open, setOpen] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [narrow, setNarrow] = useState(false)
   const rootRef = useRef<HTMLElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
   const entries = navEntries(insights)
+
+  useEffect(() => {
+    const media = window.matchMedia(NARROW_QUERY)
+    const sync = () => setNarrow(media.matches)
+    sync()
+    setReady(true)
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -61,51 +74,56 @@ export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
     if (event.defaultPrevented) setOpen(false)
   }
 
+  const collapsed = ready && narrow && !open
+
   return (
-    <nav className="site-nav" aria-label={t('nav.label')} ref={rootRef}>
+    <nav
+      className={ready ? 'site-nav is-ready' : 'site-nav'}
+      aria-label={t('nav.label')}
+      ref={rootRef}
+    >
       <button
         ref={buttonRef}
         type="button"
         className="site-nav__trigger"
-        aria-label={t('nav.menu')}
+        aria-label={open ? t('nav.close') : t('nav.open')}
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
       >
-        <HamburgerIcon />
+        <HamburgerIcon open={open} />
       </button>
-      {open ? (
-        <div id={menuId} className="site-nav__menu">
-          <ul className="site-nav__list">
-            {entries.map((id) => (
-              <li key={id}>
-                <a
-                  className="site-nav__link"
-                  href={routePath(id, locale)}
-                  aria-current={route === id ? 'page' : undefined}
-                  onClick={onNavigate}
-                >
-                  {t(NAV_LABEL[id])}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <div id={menuId} className="site-nav__menu" hidden={collapsed}>
+        <ul className="site-nav__list">
+          {entries.map((id) => (
+            <li key={id}>
+              <a
+                className="site-nav__link"
+                href={routePath(id, locale)}
+                aria-current={route === id ? 'page' : undefined}
+                onClick={onNavigate}
+              >
+                {t(NAV_LABEL[id])}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   )
 }
 
-function HamburgerIcon() {
+function HamburgerIcon({ open }: { open: boolean }) {
   return (
-    <svg className="site-nav__icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M4 7h16M4 12h16M4 17h16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
+    <svg
+      className="site-nav__icon"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      data-open={open ? 'true' : 'false'}
+    >
+      <path d="M4 7h16" />
+      <path d="M4 12h16" />
+      <path d="M4 17h16" />
     </svg>
   )
 }

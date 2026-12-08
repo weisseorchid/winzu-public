@@ -58,7 +58,8 @@ export const es: Messages = {
   },
   nav: {
     label: 'Sitio',
-    menu: 'Menú',
+    open: 'Abrir menú',
+    close: 'Cerrar menú',
     about: 'Sobre',
     insights: 'Insights',
   },

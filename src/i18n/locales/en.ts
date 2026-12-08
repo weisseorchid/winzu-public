@@ -56,7 +56,8 @@ export const en = {
   },
   nav: {
     label: 'Site',
-    menu: 'Menu',
+    open: 'Open menu',
+    close: 'Close menu',
     about: 'About',
     insights: 'Insights',
   },
