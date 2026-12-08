@@ -36,18 +36,21 @@
 }
 
 .not-found__home {
-  color: var(--text);
+  color: var(--link);
   font-size: 0.875rem;
-  text-underline-offset: 3px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
   border-radius: var(--radius-xs);
 }
 
 .not-found__home:hover {
-  color: var(--accent);
+  color: var(--link-hover);
+  text-decoration-thickness: 2px;
 }
 
 .not-found__home:focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 

@@ -5,7 +5,11 @@ export const es: Messages = {
     title: 'winzu proyectos',
   },
   brand: {
+    name: 'winzu proyectos',
     tag: 'proyectos',
+  },
+  a11y: {
+    skip: 'Saltar al contenido',
   },
   lighthouse: {
     label: 'Faro con un haz de luz animado',

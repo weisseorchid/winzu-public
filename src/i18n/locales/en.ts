@@ -3,7 +3,11 @@ export const en = {
     title: 'winzu projects',
   },
   brand: {
+    name: 'winzu projects',
     tag: 'projects',
+  },
+  a11y: {
+    skip: 'Skip to content',
   },
   lighthouse: {
     label: 'Lighthouse with an animated light beam',

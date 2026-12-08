@@ -43,14 +43,14 @@ export function CookieBanner({ open, onAccept, onReject }: CookieBannerProps) {
         <div className="cookie-banner__actions">
           <button
             type="button"
-            className="cookie-banner__btn cookie-banner__btn--reject"
+            className="cookie-banner__btn"
             onClick={onReject}
           >
             {t('cookies.reject')}
           </button>
           <button
             type="button"
-            className="cookie-banner__btn cookie-banner__btn--accept"
+            className="cookie-banner__btn"
             onClick={onAccept}
           >
             {t('cookies.accept')}
