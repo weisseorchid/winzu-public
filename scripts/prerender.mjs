@@ -12,6 +12,16 @@ const server = await import(
 )
 
 server.assertHeadCopy()
+const companies = JSON.parse(
+  readFileSync(
+    resolve(
+      root,
+      'node_modules/@winzu/insurance-product-data-spain/dist/companies.json',
+    ),
+    'utf8',
+  ),
+)
+server.assertInsightFigures(companies)
 assertRouting()
 
 const template = readFileSync(resolve(dist, 'index.html'), 'utf8')
@@ -108,10 +118,22 @@ function assertRouting() {
     ['/data/insurance/', 'insurers', '/data/insurance/', 'es'],
     ['/en/data/insurance', 'insurers', '/en/data/insurance/', 'en'],
     ['/en/data/insurance/', 'insurers', '/en/data/insurance/', 'en'],
-    ['/data', 'insurers', '/data/insurance/', 'es'],
-    ['/data/', 'insurers', '/data/insurance/', 'es'],
-    ['/en/data', 'insurers', '/en/data/insurance/', 'en'],
-    ['/en/data/', 'insurers', '/en/data/insurance/', 'en'],
+    ['/insights', 'insights', '/insights/', 'es'],
+    ['/insights/', 'insights', '/insights/', 'es'],
+    ['/en/insights', 'insights', '/en/insights/', 'en'],
+    ['/en/insights/', 'insights', '/en/insights/', 'en'],
+    ['/about', 'about', '/about/', 'es'],
+    ['/about/', 'about', '/about/', 'es'],
+    ['/en/about', 'about', '/en/about/', 'en'],
+    ['/en/about/', 'about', '/en/about/', 'en'],
+    ['/privacy/', 'privacy', '/privacy/', 'es'],
+    ['/en/privacy/', 'privacy', '/en/privacy/', 'en'],
+    ['/terms/', 'terms', '/terms/', 'es'],
+    ['/en/terms/', 'terms', '/en/terms/', 'en'],
+    ['/data', 'insights', '/insights/', 'es'],
+    ['/data/', 'insights', '/insights/', 'es'],
+    ['/en/data', 'insights', '/en/insights/', 'en'],
+    ['/en/data/', 'insights', '/en/insights/', 'en'],
     ['/datos', 'insurers', '/data/insurance/', 'es'],
     ['/datos/', 'insurers', '/data/insurance/', 'es'],
     ['/datos/seguros', 'insurers', '/data/insurance/', 'es'],
@@ -159,10 +181,18 @@ function verifyOutput() {
         html,
         english ? 'Redirecting to…' : 'Redirigiendo a…',
       )
+      const insightsTarget =
+        target.target === '/insights/' || target.target === '/en/insights/'
       assertIncludes(
         target.file,
         html,
-        english ? 'Go to insurance data' : 'Ir a datos de seguros',
+        insightsTarget
+          ? english
+            ? 'Go to insights'
+            : 'Ir a insights'
+          : english
+            ? 'Go to insurance data'
+            : 'Ir a datos de seguros',
       )
       if (html.includes('id="root"') || html.includes('id="winzu-boot"')) {
         throw new Error(
@@ -188,6 +218,7 @@ function verifyOutput() {
     )
     assertIncludes(target.file, html, 'id="winzu-boot"')
     assertIncludes(target.file, html, 'class="app"')
+    assertNoBrandSuffix(target.file, html)
     if (html.includes('route-fallback')) {
       throw new Error(`${target.file} still has the lazy route fallback`)
     }
@@ -207,11 +238,25 @@ function verifyOutput() {
     assertIncludes(target.file, html, `hreflang="x-default"`)
     if (target.pathname === '/' || target.pathname === '/en/') {
       assertIncludes(target.file, html, 'lighthouse-animation')
+      assertIncludes(target.file, html, '>winzu projects<')
       assertIncludes(
         target.file,
         html,
-        target.locale === 'es' ? '>proyectos<' : '>projects<',
+        target.locale === 'es'
+          ? 'Un laboratorio abierto de datos públicos.'
+          : 'An open lab for public data.',
       )
+      assertIncludes(target.file, html, 'ul class="insights"')
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es'
+          ? 'de las 1.068 aseguradoras activas vienen de solo cuatro países.'
+          : 'of the 1,068 active insurers come from just four countries.',
+      )
+      if (html.includes('href="#"')) {
+        throw new Error(`${target.file} contains an empty hash link`)
+      }
       assertLangLink(
         target.file,
         html,
@@ -238,7 +283,23 @@ function verifyOutput() {
       assertIncludes(
         target.file,
         html,
-        target.locale === 'es' ? 'Aseguradoras en España' : 'Insurers in Spain',
+        target.locale === 'es'
+          ? 'Seguros en España · winzu projects'
+          : 'Insurance in Spain · winzu projects',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es'
+          ? '>Seguros en España</h1>'
+          : '>Insurance in Spain</h1>',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es'
+          ? '"name":"Seguros en España"'
+          : '"name":"Insurance in Spain"',
       )
       assertIncludes(target.file, html, '"@type":"Dataset"')
       assertIncludes(target.file, html, '"creditText":"DGSFP"')
@@ -247,6 +308,32 @@ function verifyOutput() {
         html,
         '"license":"https://www.apache.org/licenses/LICENSE-2.0"',
       )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es' ? 'href="/insights/"' : 'href="/en/insights/"',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        'https://github.com/weisseorchid/insurance-product-data-spain',
+      )
+    }
+    if (target.pathname === '/about/' || target.pathname === '/en/about/') {
+      assertIncludes(target.file, html, 'id="contribute"')
+      assertIncludes(target.file, html, 'Ignacio Masdeu')
+    }
+    if (target.pathname === '/privacy/' || target.pathname === '/en/privacy/') {
+      assertIncludes(target.file, html, 'legal-body')
+    }
+    if (
+      target.pathname === '/insights/' ||
+      target.pathname === '/en/insights/'
+    ) {
+      assertIncludes(target.file, html, 'ul class="insights"')
+    }
+    if (html.includes('href="#"')) {
+      throw new Error(`${target.file} contains an empty hash link`)
     }
     if (target.pathname === '/' || target.pathname === '/en/') {
       if (html.includes('"license":')) {
@@ -264,25 +351,24 @@ function verifyOutput() {
   assertIncludes('robots.txt', robots, 'Sitemap: https://winzu.es/sitemap.xml')
 
   const sitemap = readFileSync(resolve(dist, 'sitemap.xml'), 'utf8')
-  for (const url of [
-    'https://winzu.es/',
-    'https://winzu.es/en/',
-    'https://winzu.es/data/insurance/',
-    'https://winzu.es/en/data/insurance/',
-  ]) {
-    assertIncludes('sitemap.xml', sitemap, `<loc>${url}</loc>`)
-    assertIncludes('sitemap.xml', sitemap, '<lastmod>2026-12-01</lastmod>')
+  for (const route of server.routes) {
+    if (!route.path || route.head.noindex || !route.lastmod) continue
+    for (const locale of ['es', 'en']) {
+      const path = route.path[locale]
+      const url = path === '/' ? 'https://winzu.es/' : `https://winzu.es${path}`
+      assertIncludes('sitemap.xml', sitemap, `<loc>${url}</loc>`)
+      assertIncludes(
+        'sitemap.xml',
+        sitemap,
+        `<lastmod>${route.lastmod}</lastmod>`,
+      )
+      assertIncludes(
+        'sitemap.xml',
+        sitemap,
+        `hreflang="x-default" href="https://winzu.es${route.path.es === '/' ? '/' : route.path.es}"`,
+      )
+    }
   }
-  assertIncludes(
-    'sitemap.xml',
-    sitemap,
-    'hreflang="x-default" href="https://winzu.es/"',
-  )
-  assertIncludes(
-    'sitemap.xml',
-    sitemap,
-    'hreflang="x-default" href="https://winzu.es/data/insurance/"',
-  )
   if (sitemap.includes('/datos/') || sitemap.includes('/data/</loc>')) {
     throw new Error('sitemap includes a non-indexable URL')
   }
@@ -295,6 +381,24 @@ function routeIdFor(pathname) {
   if (id === 'not-found')
     throw new Error(`Expected a public route for ${pathname}`)
   return id
+}
+
+function assertNoBrandSuffix(file, html) {
+  for (const match of html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)) {
+    const text = match[1].replace(/<[^>]+>/g, '')
+    if (text.includes('winzu projects')) {
+      throw new Error(`${file} h1 contains the title suffix`)
+    }
+  }
+  for (const match of html.matchAll(
+    /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi,
+  )) {
+    const data = JSON.parse(match[1])
+    if (data['@type'] === 'WebSite') continue
+    if (typeof data.name === 'string' && data.name.includes('winzu projects')) {
+      throw new Error(`${file} JSON-LD name contains the title suffix`)
+    }
+  }
 }
 
 function assertIncludes(file, html, needle) {

@@ -1,8 +1,13 @@
-import { lazy, useEffect, useSyncExternalStore, type ReactNode } from 'react'
+import {
+  lazy,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
 import { CookieBanner } from './components/CookieBanner/CookieBanner'
 import { LanguageSwitch } from './components/LanguageSwitch/LanguageSwitch'
 import { SiteNav } from './components/SiteNav/SiteNav'
-import { LighthouseAnimation } from './components/LighthouseAnimation/LighthouseAnimation'
 import {
   applyConsentPreferences,
   denyAllOptionalConsent,
@@ -14,18 +19,36 @@ import {
   setConsentPreferences,
   subscribeConsent,
 } from './consent'
+import { HomePage } from './home/HomePage'
 import { useMessages } from './i18n/useMessages'
-import { LegalDialogGate } from './legal/LegalDialogGate'
-import { openLegal } from './legal/legalHash'
-import { onInternalLink } from './routing/navigate'
+import { navigate, onInternalLink } from './routing/navigate'
 import { LazyRoute } from './routing/LazyRoute'
 import { routePath, type Locale, type RouteId } from './routing/route'
 import { useRouteState } from './routing/useRoute'
 import { DocumentHead } from './seo/DocumentHead'
+import { GITHUB_ORG } from './site'
 
 const InsurersPage = lazy(() =>
   import('./data/insurers/InsurersPage').then((module) => ({
     default: module.InsurersPage,
+  })),
+)
+
+const InsightsPage = lazy(() =>
+  import('./insights/InsightsPage').then((module) => ({
+    default: module.InsightsPage,
+  })),
+)
+
+const AboutPage = lazy(() =>
+  import('./about/AboutPage').then((module) => ({
+    default: module.AboutPage,
+  })),
+)
+
+const LegalPage = lazy(() =>
+  import('./legal/LegalPage').then((module) => ({
+    default: module.LegalPage,
   })),
 )
 
@@ -35,11 +58,21 @@ const NotFoundPage = lazy(() =>
   })),
 )
 
+const DOCUMENT_ROUTES = new Set<RouteId>([
+  'insights',
+  'about',
+  'privacy',
+  'terms',
+  'insurers',
+  'not-found',
+])
+
 registerBuiltInProviders()
 
 function App() {
   const { t, locale } = useMessages()
   const { id: route } = useRouteState()
+  const [cookiesForced, setCookiesForced] = useState(false)
   const consent = useSyncExternalStore(
     subscribeConsent,
     getConsentSnapshot,
@@ -53,119 +86,116 @@ function App() {
     applyConsentPreferences(prefs)
   }, [consentKnown, prefs])
 
+  useEffect(() => {
+    const redirectLegalHash = () => {
+      const id = window.location.hash.replace(/^#/, '')
+      if (id !== 'privacy' && id !== 'terms') return
+      navigate(routePath(id, locale))
+    }
+    redirectLegalHash()
+    window.addEventListener('hashchange', redirectLegalHash)
+    return () => window.removeEventListener('hashchange', redirectLegalHash)
+  }, [locale])
+
   function handleAccept() {
     setConsentPreferences(grantAllOptionalConsent())
+    setCookiesForced(false)
   }
 
   function handleReject() {
     setConsentPreferences(denyAllOptionalConsent())
+    setCookiesForced(false)
   }
+
+  const bannerOpen =
+    cookiesForced || (consentKnown && !hasAnsweredConsent(prefs))
 
   return (
     <div className="app">
-      <DocumentHead />
       <a className="skip-link" href="#page-title">
         {t('a11y.skip')}
       </a>
+      <DocumentHead />
       <SiteHeader route={route} locale={locale} />
 
-      <main className={route === 'insurers' ? 'main main--document' : 'main'}>
-        {route === 'home' ? <Home /> : null}
+      <main
+        className={DOCUMENT_ROUTES.has(route) ? 'main main--document' : 'main'}
+      >
+        {route === 'home' ? <HomePage /> : null}
+        {route === 'insights' ? (
+          <PageRoute locale={locale} label={t('insights.loading')}>
+            <InsightsPage />
+          </PageRoute>
+        ) : null}
+        {route === 'about' ? (
+          <PageRoute locale={locale} label={t('about.loading')}>
+            <AboutPage />
+          </PageRoute>
+        ) : null}
+        {route === 'privacy' || route === 'terms' ? (
+          <PageRoute locale={locale} label={t('legal.loading')}>
+            <LegalPage />
+          </PageRoute>
+        ) : null}
         {route === 'insurers' ? (
-          <LazyRoute
-            fallback={<RouteStatus message={t('insurers.loading')} />}
-            error={
-              <RouteMessage
-                message={t('insurers.error')}
-                action={
-                  <a href={routePath('home', locale)} onClick={onInternalLink}>
-                    {t('notFound.home')}
-                  </a>
-                }
-              />
-            }
-          >
+          <PageRoute locale={locale} label={t('insurers.loading')}>
             <InsurersPage />
-          </LazyRoute>
+          </PageRoute>
         ) : null}
         {route === 'not-found' ? (
-          <LazyRoute
-            fallback={<RouteStatus message={t('insurers.loading')} />}
-            error={
-              <RouteMessage
-                message={t('notFound.error')}
-                action={
-                  <a href={routePath('home', locale)} onClick={onInternalLink}>
-                    {t('notFound.home')}
-                  </a>
-                }
-              />
-            }
+          <PageRoute
+            locale={locale}
+            label={t('insurers.loading')}
+            error={t('notFound.error')}
           >
             <NotFoundPage />
-          </LazyRoute>
+          </PageRoute>
         ) : null}
       </main>
 
-      <footer
-        className={
-          route === 'home' ? 'site-footer' : 'site-footer site-footer--flow'
-        }
-      >
-        <div className="shell site-footer__inner">
-          <nav className="site-footer__nav" aria-label={t('footer.nav')}>
-            <button
-              type="button"
-              className="ghost-link"
-              onClick={() => openLegal('privacy')}
-            >
+      <footer className="site-footer">
+        <div className="shell">
+          <p className="site-footer__row">
+            <span>{t('footer.copyright')}</span>
+            <a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">
+              {t('footer.github')}
+              <span aria-hidden="true"> ↗</span>
+            </a>
+            <a href={routePath('privacy', locale)} onClick={onInternalLink}>
               {t('legal.privacy')}
-            </button>
+            </a>
+            <a href={routePath('terms', locale)} onClick={onInternalLink}>
+              {t('legal.terms')}
+            </a>
             <button
               type="button"
-              className="ghost-link"
-              onClick={() => openLegal('terms')}
+              className="site-footer__cookies"
+              onClick={() => setCookiesForced(true)}
             >
-              {t('legal.terms')}
+              {t('footer.cookies')}
             </button>
-          </nav>
+          </p>
         </div>
       </footer>
 
       <CookieBanner
-        open={consentKnown && !hasAnsweredConsent(prefs)}
+        open={bannerOpen}
+        moveFocus={cookiesForced}
         onAccept={handleAccept}
         onReject={handleReject}
       />
-      <LegalDialogGate />
-    </div>
-  )
-}
-
-function Home() {
-  const { t } = useMessages()
-
-  return (
-    <div className="shell main__inner">
-      <h1 id="page-title" className="visually-hidden" tabIndex={-1}>
-        {t('brand.name')}
-      </h1>
-      <div className="lighthouse">
-        <LighthouseAnimation duration={14} />
-      </div>
     </div>
   )
 }
 
 function SiteHeader({ route, locale }: { route: RouteId; locale: Locale }) {
-  const { t } = useMessages()
-
   return (
     <header className="header">
       <div className="shell header__inner">
         <a
           className="winzu-logo"
           href={routePath('home', locale)}
+          aria-current={route === 'home' ? 'page' : undefined}
           onClick={onInternalLink}
         >
           <img
@@ -175,11 +205,7 @@ function SiteHeader({ route, locale }: { route: RouteId; locale: Locale }) {
             width={26}
             height={44}
           />
-          <span className="winzu-logo__title">
-            <span className="winzu-logo__name">winzu</span>
-            <br />
-            <span className="winzu-logo__tag">{t('brand.tag')}</span>
-          </span>
+          <span className="winzu-logo__name">winzu projects</span>
         </a>
         <div className="header__actions">
           <LanguageSwitch />
@@ -187,6 +213,37 @@ function SiteHeader({ route, locale }: { route: RouteId; locale: Locale }) {
         </div>
       </div>
     </header>
+  )
+}
+
+function PageRoute({
+  children,
+  locale,
+  label,
+  error,
+}: {
+  children: ReactNode
+  locale: Locale
+  label: string
+  error?: string
+}) {
+  const { t } = useMessages()
+  return (
+    <LazyRoute
+      fallback={<RouteStatus message={label} />}
+      error={
+        <RouteMessage
+          message={error ?? label}
+          action={
+            <a href={routePath('home', locale)} onClick={onInternalLink}>
+              {t('notFound.home')}
+            </a>
+          }
+        />
+      }
+    >
+      {children}
+    </LazyRoute>
   )
 }
 

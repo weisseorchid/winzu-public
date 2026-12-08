@@ -6,6 +6,32 @@
   max-width: 42rem;
 }
 
+.insurers__crumb {
+  margin: 0 0 var(--space-3);
+  font-size: 0.875rem;
+}
+
+.insurers__crumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insurers__crumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+.insurers__crumb-mark {
+  color: var(--text-muted);
+}
+
 .insurers__title {
   margin: 0;
   font-size: 1.75rem;

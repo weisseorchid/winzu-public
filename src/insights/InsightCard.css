@@ -1,0 +1,144 @@
+.insights {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insight {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.insight__copy,
+.insight__chart {
+  min-width: 0;
+}
+
+.insight__meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.insight__figure {
+  margin: var(--space-3) 0 0;
+  font-size: 3rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.insight__figure em {
+  color: var(--text-mark);
+  font-style: normal;
+}
+
+.insight__sentence {
+  margin: var(--space-3) 0 0;
+  max-width: 36rem;
+  color: var(--text);
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.insight__chart-label {
+  margin: 0 0 var(--space-3);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.insight__bar {
+  display: flex;
+  width: 100%;
+  height: var(--space-3);
+}
+
+.insight__seg {
+  flex-basis: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.insight__seg--highlight {
+  background: var(--accent);
+}
+
+.insight__seg--base {
+  background: var(--border-strong);
+}
+
+.insight__seg--rest {
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+}
+
+.insight__legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.insight__legend li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.insight__swatch {
+  width: var(--space-2);
+  height: var(--space-2);
+  margin-top: 0.35em;
+  box-sizing: border-box;
+  flex: none;
+}
+
+.insight__swatch--highlight {
+  background: var(--accent);
+}
+
+.insight__swatch--base {
+  background: var(--border-strong);
+}
+
+.insight__swatch--rest {
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+}
+
+.insight__count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.insight__source {
+  margin: var(--space-4) 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 768px) {
+  .insight {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+}

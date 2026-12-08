@@ -6,6 +6,9 @@
   --ink: #1c1b19;
   --text: #1a1a1a;
   --text-secondary: #4a4741;
+  /* #5c5852 is 7.06:1 on white and 6.31:1 on --bg. */
+  --text-muted: #5c5852;
+  --text-mark: #b23a00;
   --border: #e0dfdc;
   /* #8c877d is 3.19:1 on --bg. #7b776e is the same warm grey at 3.99:1. */
   --border-strong: #7b776e;
@@ -14,7 +17,8 @@
   --accent-fill-hover: #b23a00;
   --accent-fill-active: #8a2e00;
   --on-accent: #ffffff;
-  --link: #2f4b6e;
+  --action-ink: #2f4b6e;
+  --link: var(--action-ink);
   --link-hover: #253b57;
   --link-hover-bg: #d1dded;
 
@@ -67,6 +71,18 @@ body {
   background: var(--bg);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .app {
   min-height: 100vh;
   display: flex;
@@ -101,18 +117,6 @@ a.skip-link:focus {
   color: var(--paper);
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
 .shell {
   width: min(100%, var(--shell-max));
   margin-inline: auto;
@@ -120,6 +124,7 @@ a.skip-link:focus {
 }
 
 .header {
+  position: relative;
   flex: none;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -168,6 +173,7 @@ a.skip-link:focus {
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.03em;
+  white-space: nowrap;
 }
 
 .winzu-logo__tag {
@@ -184,44 +190,48 @@ a.skip-link:focus {
   padding-block: var(--space-6) var(--space-7);
 }
 
-.main__inner {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.lighthouse {
-  width: min(100%, 480px);
-}
-
 .site-footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 20;
   flex: none;
-  background: transparent;
-  pointer-events: none;
+  border-top: 1px solid var(--border);
 }
 
-.site-footer__inner {
-  display: flex;
-  justify-content: center;
-  padding-block: var(--space-4) var(--space-5);
-}
-
-.site-footer--flow {
-  position: static;
-  pointer-events: auto;
-}
-
-.site-footer__nav {
+.site-footer__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  pointer-events: auto;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+  margin: 0;
+  padding-block: var(--space-4);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.site-footer__row > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.site-footer__cookies {
+  appearance: none;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.site-footer__cookies:hover {
+  color: var(--link-hover);
+  text-decoration-thickness: 2px;
 }
 
 .route-fallback {
@@ -273,28 +283,84 @@ a.winzu-logo:focus-visible {
   padding-block: 0;
 }
 
-.ghost-link {
-  appearance: none;
+.doc-header {
+  max-width: 42rem;
+}
+
+.doc-title {
   margin: 0;
-  padding: var(--space-1) var(--space-2);
-  border: 0;
-  border-radius: var(--radius-xs);
-  background: transparent;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.doc-lede {
+  margin: var(--space-3) 0 0;
   color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: calc(var(--radius-sm) + var(--radius-xs));
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
-.ghost-link:hover {
-  color: var(--text);
+a.btn--cta,
+a.btn--cta:hover,
+a.btn--cta:active {
+  border: 1px solid var(--accent-fill);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  text-decoration: none;
 }
 
-.ghost-link:focus-visible {
-  color: var(--text);
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+a.btn--cta:hover {
+  border-color: var(--accent-fill-hover);
+  background: var(--accent-fill-hover);
+}
+
+a.btn--cta:active {
+  border-color: var(--accent-fill-active);
+  background: var(--accent-fill-active);
+}
+
+a.btn--outline {
+  border: 1px solid var(--link);
+  background: transparent;
+  color: var(--link);
+  text-decoration: none;
+}
+
+a.btn--outline:hover {
+  border-color: var(--link-hover);
+  background: var(--link-hover-bg);
+  color: var(--link-hover);
+  text-decoration: none;
+}
+
+.btn--link-arrow {
+  gap: var(--space-1);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
 }
 
 @media (max-width: 640px) {
@@ -311,19 +377,25 @@ a.winzu-logo:focus-visible {
     padding-block: var(--space-5) var(--space-6);
   }
 
-  .site-footer__inner {
-    padding-block: var(--space-3) var(--space-4);
+  .doc-title {
+    font-size: 1.5rem;
+  }
+
+  .site-footer__row {
+    padding-block: var(--space-3);
   }
 }
 
-a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.lang) {
+a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(.lang) {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
-a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.lang):hover {
+a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
+    .lang
+  ):hover {
   color: var(--link-hover);
   text-decoration-thickness: 2px;
 }

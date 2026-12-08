@@ -1,5 +1,8 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { useMessages } from '../../i18n/useMessages'
+import { onInternalLink } from '../../routing/navigate'
+import { routePath } from '../../routing/route'
+import { INSURANCE_CODE_REPO } from '../../site'
 import {
   ChartFigure,
   HorizontalBarChart,
@@ -20,14 +23,29 @@ type LoadState =
   | { status: 'ready'; view: InsurerView }
 
 export function InsurersPage() {
-  const { t } = useMessages()
+  const { t, locale } = useMessages()
   const { state, retry } = useInsurerView()
 
   return (
     <article className="shell insurers">
       <header className="insurers__header">
+        <nav className="insurers__crumb" aria-label={t('insurers.breadcrumb')}>
+          <ol>
+            <li>
+              <a href={routePath('insights', locale)} onClick={onInternalLink}>
+                {t('nav.insights')}
+              </a>
+            </li>
+            <li>
+              <span className="insurers__crumb-mark" aria-hidden="true">
+                ›
+              </span>
+              <span aria-current="page">{t('insurers.heading')}</span>
+            </li>
+          </ol>
+        </nav>
         <h1 id="page-title" className="insurers__title" tabIndex={-1}>
-          {t('insurers.title')}
+          {t('insurers.heading')}
         </h1>
         <p className="insurers__lede">{t('insurers.lede')}</p>
       </header>
@@ -48,6 +66,14 @@ export function InsurersPage() {
       ) : null}
 
       {state.status === 'ready' ? <InsurerCharts view={state.view} /> : null}
+
+      <p className="insurers__source">
+        {t('insurers.source', { pkg: PACKAGE_NAME })}{' '}
+        <a href={INSURANCE_CODE_REPO} target="_blank" rel="noopener noreferrer">
+          {t('insurers.code')}
+          <span aria-hidden="true"> ↗</span>
+        </a>
+      </p>
     </article>
   )
 }
@@ -143,10 +169,6 @@ function InsurerCharts({ view }: { view: InsurerView }) {
         </h2>
         <p className="insurers-next__body">{t('insurers.distributors.body')}</p>
       </section>
-
-      <p className="insurers__source">
-        {t('insurers.source', { pkg: PACKAGE_NAME })}
-      </p>
     </>
   )
 }

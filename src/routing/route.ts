@@ -7,7 +7,7 @@ import {
 } from '../routes/manifest'
 
 export type { Locale, RouteId } from '../routes/manifest'
-export { dataSectionPath, isLocale, isRouteId } from '../routes/manifest'
+export { isLocale, isRouteId } from '../routes/manifest'
 
 export type RouteState = {
   id: RouteId
