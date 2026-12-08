@@ -30,9 +30,19 @@ export function InsurersPage() {
     <article className="shell insurers">
       <header className="insurers__header">
         <nav className="insurers__crumb" aria-label={t('insurers.breadcrumb')}>
-          <a href={routePath('insights', locale)} onClick={onInternalLink}>
-            {t('nav.insights')}
-          </a>
+          <ol>
+            <li>
+              <a href={routePath('insights', locale)} onClick={onInternalLink}>
+                {t('nav.insights')}
+              </a>
+            </li>
+            <li>
+              <span className="insurers__crumb-mark" aria-hidden="true">
+                ›
+              </span>
+              <span aria-current="page">{t('insurers.current')}</span>
+            </li>
+          </ol>
         </nav>
         <h1 id="page-title" className="insurers__title" tabIndex={-1}>
           {t('insurers.title')}

@@ -51,6 +51,11 @@ const HOME_DESCRIPTION = {
   en: 'An open lab for public data. Every project publishes its sources and its code.',
 } as const
 
+const INSURERS_TITLE = {
+  es: 'Seguros en España · winzu projects',
+  en: 'Insurance in Spain · winzu projects',
+} as const
+
 export const routes = [
   {
     id: 'home',
@@ -141,10 +146,7 @@ export const routes = [
     module: 'src/data/insurers/InsurersPage.tsx',
     lastmod: '2026-12-08',
     head: {
-      title: {
-        es: 'Datos de seguros · winzu projects',
-        en: 'Insurance data · winzu projects',
-      },
+      title: INSURERS_TITLE,
       description: {
         es: 'Entidades activas en el registro de la DGSFP: país de origen, ramos autorizados y año de autorización. Cifras del censo actual, no una historia del mercado.',
         en: 'Active entities in the Spanish DGSFP register: country of origin, authorized lines and year of authorization. Current census counts, not a market history.',
@@ -215,6 +217,9 @@ export function assertHeadCopy(): void {
           )
         }
       } else {
+        if (route.id === 'insurers' && title !== INSURERS_TITLE[locale]) {
+          throw new Error(`${label} title must name the insurance page`)
+        }
         if (!title.endsWith('· winzu projects')) {
           throw new Error(`${label} title must end with "· winzu projects"`)
         }

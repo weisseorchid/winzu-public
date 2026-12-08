@@ -282,7 +282,9 @@ function verifyOutput() {
       assertIncludes(
         target.file,
         html,
-        target.locale === 'es' ? 'Aseguradoras en España' : 'Insurers in Spain',
+        target.locale === 'es'
+          ? 'Seguros en España · winzu projects'
+          : 'Insurance in Spain · winzu projects',
       )
       assertIncludes(target.file, html, '"@type":"Dataset"')
       assertIncludes(target.file, html, '"creditText":"DGSFP"')
