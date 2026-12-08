@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { initI18n } from './i18n'
 import { isLocale, isRouteId } from './routes/manifest'
+import { preloadRoute } from './routing/lazyPages'
 import {
   readLocation,
   type Locale,
@@ -23,7 +24,12 @@ if (!rootEl) throw new Error('Missing #root')
 
 const initial = initialRoute()
 
-void initI18n(initial.locale).then(() => {
+// The lazy page must already be in the module map. Otherwise hydrateRoot
+// suspends inside the prerendered Suspense boundary and commits the fallback.
+void Promise.all([
+  initI18n(initial.locale),
+  preloadRoute(initial.id).catch(() => undefined),
+]).then(() => {
   const tree = (
     <StrictMode>
       <RouteProvider initial={initial}>

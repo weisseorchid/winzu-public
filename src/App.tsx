@@ -1,5 +1,4 @@
 import {
-  lazy,
   useEffect,
   useState,
   useSyncExternalStore,
@@ -22,42 +21,19 @@ import {
 } from './consent'
 import { HomePage } from './home/HomePage'
 import { useMessages } from './i18n/useMessages'
+import {
+  AboutPage,
+  InsightsPage,
+  InsurersPage,
+  LegalPage,
+  NotFoundPage,
+} from './routing/lazyPages'
 import { navigate, onInternalLink } from './routing/navigate'
 import { LazyRoute } from './routing/LazyRoute'
 import { routePath, type Locale, type RouteId } from './routing/route'
 import { useRouteState } from './routing/useRoute'
 import { DocumentHead } from './seo/DocumentHead'
 import { GITHUB_ORG } from './site'
-
-const InsurersPage = lazy(() =>
-  import('./data/insurers/InsurersPage').then((module) => ({
-    default: module.InsurersPage,
-  })),
-)
-
-const InsightsPage = lazy(() =>
-  import('./insights/InsightsPage').then((module) => ({
-    default: module.InsightsPage,
-  })),
-)
-
-const AboutPage = lazy(() =>
-  import('./about/AboutPage').then((module) => ({
-    default: module.AboutPage,
-  })),
-)
-
-const LegalPage = lazy(() =>
-  import('./legal/LegalPage').then((module) => ({
-    default: module.LegalPage,
-  })),
-)
-
-const NotFoundPage = lazy(() =>
-  import('./not-found/NotFoundPage').then((module) => ({
-    default: module.NotFoundPage,
-  })),
-)
 
 const DOCUMENT_ROUTES = new Set<RouteId>([
   'insights',
