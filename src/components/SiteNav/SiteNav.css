@@ -105,6 +105,21 @@
 }
 
 @media (max-width: 767px) {
+  .js .header__inner {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 0;
+  }
+
+  .js .header__actions,
+  .js .site-nav {
+    display: contents;
+  }
+
+  .js .lang {
+    margin-left: auto;
+  }
+
   .js .site-nav__trigger {
     display: grid;
   }
@@ -115,14 +130,11 @@
 
   .js .site-nav__menu.is-open {
     display: block;
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    z-index: 30;
-    width: auto;
+    position: static;
+    flex: 1 0 100%;
+    width: calc(100% + (2 * var(--shell-pad)));
     max-width: none;
-    margin: 0;
+    margin-inline: calc(var(--shell-pad) * -1);
     background: var(--paper);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
