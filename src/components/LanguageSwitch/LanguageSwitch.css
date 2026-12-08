@@ -20,11 +20,11 @@
 }
 
 .lang:hover {
-  color: var(--action-ink, #1c1b19);
+  color: var(--action-ink, var(--ink));
 }
 
 .lang:focus-visible {
-  outline: 2px solid #1c1b19;
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 

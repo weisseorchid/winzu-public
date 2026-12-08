@@ -26,7 +26,9 @@ export function InsurersPage() {
   return (
     <article className="shell insurers">
       <header className="insurers__header">
-        <h1 className="insurers__title">{t('insurers.title')}</h1>
+        <h1 id="page-title" className="insurers__title" tabIndex={-1}>
+          {t('insurers.title')}
+        </h1>
         <p className="insurers__lede">{t('insurers.lede')}</p>
       </header>
 

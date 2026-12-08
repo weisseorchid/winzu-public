@@ -41,7 +41,9 @@ export function NotFoundPage() {
             decoding="async"
           />
         </picture>
-        <h1 className="not-found__title">{t('notFound.title')}</h1>
+        <h1 id="page-title" className="not-found__title" tabIndex={-1}>
+          {t('notFound.title')}
+        </h1>
         <a
           className="not-found__home"
           href={routePath('home', locale)}
