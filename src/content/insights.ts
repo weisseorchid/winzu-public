@@ -2,10 +2,12 @@ import type { Locale } from '../routes/manifest'
 
 type Copy = { readonly es: string; readonly en: string }
 
+export type SegmentKind = 'highlight' | 'base' | 'rest'
+
 export type ProportionValue = {
   id: 'cluster' | 'spain' | 'rest'
   value: number
-  highlight?: boolean
+  kind: SegmentKind
   label: Copy
 }
 
@@ -46,7 +48,7 @@ export const insights = [
         {
           id: 'cluster',
           value: 546,
-          highlight: true,
+          kind: 'highlight',
           label: {
             es: 'Alemania, Francia, Irlanda y Luxemburgo',
             en: 'Germany, France, Ireland and Luxembourg',
@@ -55,12 +57,14 @@ export const insights = [
         {
           id: 'spain',
           value: 163,
+          kind: 'base',
           label: { es: 'España', en: 'Spain' },
         },
         {
           id: 'rest',
           value: 359,
-          label: { es: 'Resto', en: 'Rest' },
+          kind: 'rest',
+          label: { es: 'Resto', en: 'Other countries' },
         },
       ],
       aria: {

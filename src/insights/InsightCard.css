@@ -24,7 +24,7 @@
 .insight__meta {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   line-height: 1.4;
@@ -63,17 +63,25 @@
   display: flex;
   width: 100%;
   height: var(--space-3);
-  overflow: hidden;
-  background: var(--border);
 }
 
 .insight__seg {
   flex-basis: 0;
-  background: var(--border-strong);
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .insight__seg--highlight {
   background: var(--accent);
+}
+
+.insight__seg--base {
+  background: var(--border-strong);
+}
+
+.insight__seg--rest {
+  background: transparent;
+  border: 1px dashed var(--border-strong);
 }
 
 .insight__legend {
@@ -98,12 +106,21 @@
   width: var(--space-2);
   height: var(--space-2);
   margin-top: 0.35em;
-  background: var(--border-strong);
+  box-sizing: border-box;
   flex: none;
 }
 
 .insight__swatch--highlight {
   background: var(--accent);
+}
+
+.insight__swatch--base {
+  background: var(--border-strong);
+}
+
+.insight__swatch--rest {
+  background: transparent;
+  border: 1px dashed var(--border-strong);
 }
 
 .insight__count {
@@ -114,7 +131,7 @@
 .insight__source {
   margin: var(--space-4) 0 0;
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 

@@ -45,11 +45,7 @@ export function InsightCard({
           {insight.chart.values.map((value) => (
             <span
               key={value.id}
-              className={
-                value.highlight
-                  ? 'insight__seg insight__seg--highlight'
-                  : 'insight__seg'
-              }
+              className={`insight__seg insight__seg--${value.kind}`}
               style={{ flexGrow: value.value }}
             />
           ))}
@@ -58,11 +54,7 @@ export function InsightCard({
           {insight.chart.values.map((value) => (
             <li key={value.id}>
               <span
-                className={
-                  value.highlight
-                    ? 'insight__swatch insight__swatch--highlight'
-                    : 'insight__swatch'
-                }
+                className={`insight__swatch insight__swatch--${value.kind}`}
                 aria-hidden="true"
               />
               <span className="insight__count">{value.value}</span>{' '}
