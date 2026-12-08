@@ -81,15 +81,20 @@ export function AboutPage() {
               const name = githubRepoName(repo.slug)
               return (
                 <li className="project" key={repo.slug}>
-                  <p className="project__kind">{t(KIND_LABEL[repo.kind])}</p>
-                  <a className="project__name" href={githubRepoUrl(repo.slug)}>
-                    <ExternalText note={t('about.external')}>
-                      {name}
-                    </ExternalText>
-                  </a>
-                  {description ? (
-                    <p className="project__desc">{description}</p>
-                  ) : null}
+                  <div className="project__text">
+                    <p className="project__kind">{t(KIND_LABEL[repo.kind])}</p>
+                    <a
+                      className="project__name"
+                      href={githubRepoUrl(repo.slug)}
+                    >
+                      <ExternalText note={t('about.external')}>
+                        {name}
+                      </ExternalText>
+                    </a>
+                    {description ? (
+                      <p className="project__desc">{description}</p>
+                    ) : null}
+                  </div>
                   <div className="project__side">
                     {faces.shown.length > 0 ? (
                       <ul
