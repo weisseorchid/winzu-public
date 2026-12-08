@@ -395,10 +395,7 @@ function assertNoBrandSuffix(file, html) {
   )) {
     const data = JSON.parse(match[1])
     if (data['@type'] === 'WebSite') continue
-    if (
-      typeof data.name === 'string' &&
-      data.name.includes('winzu projects')
-    ) {
+    if (typeof data.name === 'string' && data.name.includes('winzu projects')) {
       throw new Error(`${file} JSON-LD name contains the title suffix`)
     }
   }

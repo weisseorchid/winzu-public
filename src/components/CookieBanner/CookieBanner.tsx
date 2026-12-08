@@ -36,8 +36,7 @@ export function CookieBanner({
       window.scrollBy({ top: delta, behavior: reduced ? 'auto' : 'smooth' })
     }
     const distanceFromBottom = () => {
-      const max =
-        document.documentElement.scrollHeight - window.innerHeight
+      const max = document.documentElement.scrollHeight - window.innerHeight
       return max - window.scrollY
     }
     const height = node.getBoundingClientRect().height

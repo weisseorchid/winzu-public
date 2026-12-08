@@ -94,11 +94,7 @@ export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
   const collapsed = ready && narrow && !open
 
   return (
-    <nav
-      className="site-nav"
-      aria-label={t('nav.label')}
-      ref={rootRef}
-    >
+    <nav className="site-nav" aria-label={t('nav.label')} ref={rootRef}>
       <button
         ref={buttonRef}
         type="button"
