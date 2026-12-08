@@ -15,7 +15,7 @@ export function HomePage() {
   const contributeClass =
     action.kind === 'contribute'
       ? 'btn btn--outline'
-      : 'btn btn--outline hero__secondary'
+      : 'btn btn--outline hero__secondary btn--link-arrow'
 
   let cta: { href: string; label: string } | null = null
   if (action.kind === 'project') {
@@ -58,7 +58,6 @@ export function HomePage() {
             >
               {t('home.contribute')}
               <span className="hero__arrow" aria-hidden="true">
-                {' '}
                 →
               </span>
             </a>

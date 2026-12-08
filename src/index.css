@@ -17,7 +17,8 @@
   --accent-fill-hover: #b23a00;
   --accent-fill-active: #8a2e00;
   --on-accent: #ffffff;
-  --link: #2f4b6e;
+  --action-ink: #2f4b6e;
+  --link: var(--action-ink);
   --link-hover: #253b57;
   --link-hover-bg: #d1dded;
 
@@ -330,16 +331,21 @@ a.btn--cta:active {
 }
 
 a.btn--outline {
-  border: 1px solid var(--ink);
+  border: 1px solid var(--link);
   background: transparent;
-  color: var(--ink);
+  color: var(--link);
   text-decoration: none;
 }
 
 a.btn--outline:hover {
-  background: var(--bg);
-  color: var(--ink);
+  border-color: var(--link-hover);
+  background: var(--link-hover-bg);
+  color: var(--link-hover);
   text-decoration: none;
+}
+
+.btn--link-arrow {
+  gap: var(--space-1);
 }
 
 .text-link {

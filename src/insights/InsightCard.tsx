@@ -24,9 +24,13 @@ export function InsightCard({
           <em>{insight.figure}</em>
         </p>
         <p className="insight__sentence">{copy(insight.sentence, locale)}</p>
-        <a className="text-link" href={href} onClick={onInternalLink}>
+        <a
+          className="text-link btn--link-arrow"
+          href={href}
+          onClick={onInternalLink}
+        >
           {copy(insight.linkLabel, locale)}
-          <span aria-hidden="true"> →</span>
+          <span aria-hidden="true">→</span>
         </a>
       </div>
       <div className="insight__chart">

@@ -70,11 +70,13 @@
     width: auto;
   }
 
-  a.hero__secondary {
+  .hero__actions a.btn--outline.hero__secondary,
+  .hero__actions a.btn--outline.hero__secondary:hover {
     justify-content: flex-start;
     min-height: 44px;
     padding: 0;
-    border-color: transparent;
+    border-width: 0;
+    border-style: none;
     background: transparent;
     color: var(--link);
     text-decoration: underline;
@@ -82,9 +84,8 @@
     text-underline-offset: 0.2em;
   }
 
-  a.hero__secondary:hover {
+  .hero__actions a.btn--outline.hero__secondary:hover {
     color: var(--link-hover);
-    background: transparent;
     text-decoration-thickness: 2px;
   }
 

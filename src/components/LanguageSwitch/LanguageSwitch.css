@@ -20,7 +20,7 @@
 }
 
 .lang:hover {
-  color: var(--ink);
+  color: var(--action-ink);
 }
 
 .lang:focus-visible {
