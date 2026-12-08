@@ -22,7 +22,7 @@ export const es: Messages = {
   },
   about: {
     title: 'Un laboratorio abierto.',
-    line: 'Hecho entre varias personas.',
+    line: 'Abierto a quien quiera colaborar.',
     loading: 'Cargando…',
     peopleTitle: 'Quién hace winzu',
     person: {

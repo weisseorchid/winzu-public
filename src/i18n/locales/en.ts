@@ -20,7 +20,7 @@ export const en = {
   },
   about: {
     title: 'An open lab.',
-    line: 'Made by several people.',
+    line: 'Open to anyone who wants to contribute.',
     loading: 'Loading…',
     peopleTitle: 'Who makes winzu',
     person: {
