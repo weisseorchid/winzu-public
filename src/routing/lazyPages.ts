@@ -1,0 +1,99 @@
+import { lazy, type ComponentType } from 'react'
+import type { RouteId } from './route'
+
+type PageModule = { default: ComponentType }
+type PageId = 'insights' | 'about' | 'legal' | 'insurers' | 'notFound'
+
+const loaders: Record<PageId, () => Promise<PageModule>> = {
+  insights: () =>
+    import('../insights/InsightsPage').then((module) => ({
+      default: module.InsightsPage,
+    })),
+  about: () =>
+    import('../about/AboutPage').then((module) => ({
+      default: module.AboutPage,
+    })),
+  legal: () =>
+    import('../legal/LegalPage').then((module) => ({
+      default: module.LegalPage,
+    })),
+  insurers: () =>
+    import('../data/insurers/InsurersPage').then((module) => ({
+      default: module.InsurersPage,
+    })),
+  notFound: () =>
+    import('../not-found/NotFoundPage').then((module) => ({
+      default: module.NotFoundPage,
+    })),
+}
+
+const pageByRoute = {
+  home: null,
+  insights: 'insights',
+  about: 'about',
+  privacy: 'legal',
+  terms: 'legal',
+  insurers: 'insurers',
+  'not-found': 'notFound',
+} as const satisfies Record<RouteId, PageId | null>
+
+const loaded = new Map<PageId, PageModule>()
+const pending = new Map<PageId, Promise<PageModule>>()
+
+function loadPage(id: PageId): Promise<PageModule> {
+  const ready = loaded.get(id)
+  if (ready) return Promise.resolve(ready)
+  const current = pending.get(id)
+  if (current) return current
+  const promise = loaders[id]().then(
+    (module) => {
+      loaded.set(id, module)
+      pending.delete(id)
+      return module
+    },
+    (error: unknown) => {
+      pending.delete(id)
+      throw error
+    },
+  )
+  pending.set(id, promise)
+  return promise
+}
+
+/**
+ * React.lazy always suspends on a native promise, even one that is already
+ * fulfilled, because `then` runs as a microtask. Hydration would commit the
+ * Suspense fallback over the prerendered markup. A thenable that calls its
+ * handler immediately renders the loaded page instead.
+ */
+function fulfilled(module: PageModule): Promise<PageModule> {
+  const thenable = {
+    then(
+      onFulfilled?: ((value: PageModule) => unknown) | null,
+    ): Promise<unknown> {
+      return Promise.resolve(onFulfilled?.(module))
+    },
+  }
+  return thenable as Promise<PageModule>
+}
+
+function lazyPage(id: PageId) {
+  return lazy(() => {
+    const module = loaded.get(id)
+    if (module) return fulfilled(module)
+    return loadPage(id)
+  })
+}
+
+/** Resolve the page module for this route before hydration. Home has none. */
+export function preloadRoute(id: RouteId): Promise<void> {
+  const page = pageByRoute[id]
+  if (!page) return Promise.resolve()
+  return loadPage(page).then(() => undefined)
+}
+
+export const InsightsPage = lazyPage('insights')
+export const AboutPage = lazyPage('about')
+export const LegalPage = lazyPage('legal')
+export const InsurersPage = lazyPage('insurers')
+export const NotFoundPage = lazyPage('notFound')
