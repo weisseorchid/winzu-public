@@ -24,9 +24,11 @@ export const es: Messages = {
     line: 'Abierto a quien quiera colaborar.',
     loading: 'Cargando…',
     peopleTitle: 'Quién hace winzu',
-    person: {
-      name: 'Ignacio Masdeu',
-      role: 'Mantiene insurance-product-data-spain, winzu-public y el paquete npm.',
+    contributors: {
+      role: 'Contribuye a {{repos}}.',
+      and: 'y',
+      more: 'Ver todos los colaboradores en',
+      moreAfter: '.',
     },
     contributeTitle: 'Colabora',
     propose: {

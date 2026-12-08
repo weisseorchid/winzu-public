@@ -22,9 +22,11 @@ export const en = {
     line: 'Open to anyone who wants to contribute.',
     loading: 'Loading…',
     peopleTitle: 'Who makes winzu',
-    person: {
-      name: 'Ignacio Masdeu',
-      role: 'Maintains insurance-product-data-spain, winzu-public and the npm package.',
+    contributors: {
+      role: 'Contributes to {{repos}}.',
+      and: 'and',
+      more: 'See every contributor on',
+      moreAfter: '.',
     },
     contributeTitle: 'Contribute',
     propose: {

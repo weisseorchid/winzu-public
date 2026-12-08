@@ -1,4 +1,10 @@
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import {
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+} from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { pathToFileURL } from 'node:url'
@@ -12,6 +18,7 @@ const server = await import(
 )
 
 server.assertHeadCopy()
+server.assertContributorCopy()
 const companies = JSON.parse(
   readFileSync(
     resolve(
@@ -321,7 +328,7 @@ function verifyOutput() {
     }
     if (target.pathname === '/about/' || target.pathname === '/en/about/') {
       assertIncludes(target.file, html, 'id="contribute"')
-      assertIncludes(target.file, html, 'Ignacio Masdeu')
+      assertAboutContributors(target.file, html, target.locale)
     }
     if (target.pathname === '/privacy/' || target.pathname === '/en/privacy/') {
       assertIncludes(target.file, html, 'legal-body')
@@ -374,6 +381,73 @@ function verifyOutput() {
   }
   console.log('prerendered html:')
   for (const file of htmlFiles) console.log(`  ${file}`)
+  assertNoRemoteAvatars()
+}
+
+function assertAboutContributors(file, html, locale) {
+  const people = JSON.parse(
+    readFileSync(resolve(root, 'src/content/contributors.json'), 'utf8'),
+  )
+  if (!Array.isArray(people) || people.length === 0) {
+    throw new Error('contributor snapshot is empty')
+  }
+  const and = locale === 'es' ? 'y' : 'and'
+  const roleLead = locale === 'es' ? 'Contribuye a ' : 'Contributes to '
+  const moreLead =
+    locale === 'es'
+      ? 'Ver todos los colaboradores en'
+      : 'See every contributor on'
+  assertIncludes(file, html, moreLead)
+  assertIncludes(
+    file,
+    html,
+    'href="https://github.com/weisseorchid/insurance-product-data-spain"',
+  )
+  assertIncludes(
+    file,
+    html,
+    'href="https://github.com/weisseorchid/insurance-product-data-spain/graphs/contributors"',
+  )
+  assertIncludes(
+    file,
+    html,
+    'href="https://github.com/weisseorchid/winzu-public/graphs/contributors"',
+  )
+  for (const person of people) {
+    assertIncludes(file, html, person.name)
+    assertIncludes(file, html, `src="/contributors/${person.login}.png"`)
+    assertIncludes(file, html, `alt=""`)
+    assertIncludes(file, html, `href="https://github.com/${person.login}"`)
+    assertIncludes(file, html, `${roleLead}${joinRepos(person.repos, and)}.`)
+    readFileSync(resolve(dist, `contributors/${person.login}.png`))
+  }
+}
+
+function joinRepos(repos, and) {
+  if (repos.length <= 1) return repos[0] ?? ''
+  if (repos.length === 2) return `${repos[0]} ${and} ${repos[1]}`
+  return `${repos.slice(0, -1).join(', ')} ${and} ${repos[repos.length - 1]}`
+}
+
+function assertNoRemoteAvatars() {
+  const banned = 'avatars.githubusercontent.com'
+  for (const file of walkDist(dist)) {
+    if (!/\.(html|js|css)$/.test(file)) continue
+    const text = readFileSync(file, 'utf8')
+    if (text.includes(banned)) {
+      throw new Error(`${relative(dist, file)} references ${banned}`)
+    }
+  }
+}
+
+function walkDist(dir) {
+  const files = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = resolve(dir, entry.name)
+    if (entry.isDirectory()) files.push(...walkDist(path))
+    else files.push(path)
+  }
+  return files
 }
 
 function routeIdFor(pathname) {

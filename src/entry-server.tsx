@@ -22,6 +22,7 @@ export {
 } from './seo/publish'
 export { describeHead }
 export { assertInsightFigures } from './content/verifyInsights'
+export { assertContributorCopy } from './about/contributors'
 
 export type RenderedPage = {
   appHtml: string

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir build/ssr && node scripts/prerender.mjs",
+    "contributors": "node scripts/contributors.mjs",
+    "build": "node scripts/contributors.mjs --fallback && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir build/ssr && node scripts/prerender.mjs",
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
