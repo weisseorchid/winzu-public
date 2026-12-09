@@ -56,12 +56,12 @@ export const en = {
     },
     countries: {
       title: 'Insurers by country of origin',
-      note: 'The countries with the most entities. The rest are grouped as Other. The table lists every country.',
-      other: 'Other',
+      note: 'Colour intensity is the number of active entities domiciled in each country. The table lists every country, including those outside Europe.',
       unknown: 'Unknown',
       table: 'Data table',
       country: 'Country',
       insurers: 'Insurers',
+      outside: 'Outside Europe or unknown: {{count}}',
     },
     lines: {
       title: 'Insurers by line of business',

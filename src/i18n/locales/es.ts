@@ -58,12 +58,12 @@ export const es: Messages = {
     },
     countries: {
       title: 'Aseguradoras por país de origen',
-      note: 'Los países con más entidades. El resto se agrupa como Otros. La tabla lista todos los países.',
-      other: 'Otros',
+      note: 'La intensidad del color es el número de entidades activas domiciliadas en cada país. La tabla lista todos los países, también los de fuera de Europa.',
       unknown: 'Desconocido',
       table: 'Tabla de datos',
       country: 'País',
       insurers: 'Aseguradoras',
+      outside: 'Fuera de Europa o desconocido: {{count}}',
     },
     lines: {
       title: 'Aseguradoras por ramo',

@@ -192,6 +192,106 @@
   vertical-align: 3px;
 }
 
+.europe-map {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.europe-map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(70vh, 560px);
+}
+
+.europe-map__country,
+.europe-map__marker {
+  stroke-width: 0.6;
+  outline: none;
+  transition:
+    fill 160ms ease,
+    stroke-width 160ms ease;
+}
+
+.europe-map__country--valued,
+.europe-map__marker--valued {
+  cursor: pointer;
+}
+
+.europe-map__country--valued:hover,
+.europe-map__marker--valued:hover,
+.europe-map__country--valued:focus-visible,
+.europe-map__marker--valued:focus-visible,
+.europe-map__country--selected,
+.europe-map__marker--selected {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.europe-map__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  min-height: 1.25rem;
+}
+
+.europe-map__selection {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-height: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.europe-map__selection-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.europe-map__selection-value {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.europe-map__selection-hint {
+  display: inline-block;
+  min-width: 1ch;
+}
+
+.europe-map__legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 16rem;
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.europe-map__legend-bar {
+  flex: 1 1 auto;
+  height: 8px;
+  min-width: 4rem;
+}
+
+.europe-map__legend-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.europe-map__outside {
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
 @media (max-width: 640px) {
   .chart__plot {
     padding: var(--space-3);
@@ -201,11 +301,17 @@
   .chart-table td {
     padding: var(--space-2);
   }
+
+  .europe-map__svg {
+    max-height: min(60vh, 420px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .chart__canvas svg,
-  .chart__details summary {
+  .chart__details summary,
+  .europe-map__country,
+  .europe-map__marker {
     transition: none;
     scroll-behavior: auto;
   }
