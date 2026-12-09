@@ -7,8 +7,9 @@ export const en = {
     pause: 'Pause animation',
   },
   home: {
-    title: 'An open lab for public data.',
-    subtitle: 'Every project publishes its sources and its code.',
+    title: 'What do public records show?',
+    subtitle:
+      'Start with insurance in Spain: which insurers are active, where they are based, and which lines they are authorised to write.',
     contribute: 'How to contribute',
     seeInsights: 'See the insights',
   },
@@ -48,14 +49,24 @@ export const en = {
     breadcrumb: 'Breadcrumb',
     heading: 'Insurance in Spain',
     code: 'Code on GitHub',
-    lede: 'Active entities in the DGSFP register: where they come from, which lines they write, and when they were authorized. These counts are the current register, not a history of the market.',
+    lede: 'The current DGSFP register of active insurers: where they are based, which lines they are authorised to write, and when those authorisations were recorded.',
+    scope: {
+      title: 'What this register can answer',
+      intro: 'Use it to explore:',
+      origin: 'Where active insurers are based.',
+      lines: 'Which insurance lines they are authorised to write.',
+      dates:
+        'When insurers and authorisations still active today entered the register.',
+      limits:
+        'It does not show premiums, market share, customers or insurers that have left the register.',
+    },
     kpi: {
       insurers: 'Insurers',
       branches: 'Lines',
       generated: 'Data generated',
     },
     countries: {
-      title: 'Insurers by country of origin',
+      title: 'Where are active insurers based?',
       note: 'Colour intensity is the number of active entities domiciled in each country. The table lists every country, including those outside Europe.',
       unknown: 'Unknown',
       table: 'Data table',
@@ -64,7 +75,7 @@ export const en = {
       outside: 'Outside Europe or unknown: {{count}}',
     },
     lines: {
-      title: 'Insurers by line of business',
+      title: 'Which lines are active insurers authorised to write?',
       note: 'An insurer is counted once per line it is authorized for, so the bars add up to more than the number of insurers. Life and non-life follow the DGSFP catalogue. Reinsurance is listed separately.',
       life: 'Life',
       nonLife: 'Non-life',
@@ -76,14 +87,14 @@ export const en = {
       insurers: 'Insurers',
     },
     provinces: {
-      title: 'Spanish-domiciled insurers by province',
+      title: 'Where do insurers list an address in Spain?',
       note: '{{missing}} of {{total}} insurers have no province because they are EEA entities.',
       table: 'Data table',
       province: 'Province',
       insurers: 'Insurers',
     },
     authorizations: {
-      title: 'Authorizations per year',
+      title: 'When were today’s active insurers authorised?',
       note: 'Year of authorization for insurers that are still active. This is a count of survivors, not how the market evolved. Bars are authorizations that year. The line is the running total.',
       table: 'Data table',
       year: 'Year',
@@ -91,7 +102,7 @@ export const en = {
       cumulative: 'Cumulative',
     },
     branchYears: {
-      title: 'Line authorizations per year',
+      title: 'When were current insurance lines added?',
       note: 'Year each line was added on insurers that are still active. Survivors only, not market evolution. Bars are additions that year. The line is the running total.',
       table: 'Data table',
       year: 'Year',
@@ -101,11 +112,6 @@ export const en = {
     series: {
       annual: 'That year',
       cumulative: 'Cumulative',
-    },
-    distributors: {
-      kicker: 'Placeholder · package 0.2.0',
-      title: 'Distributor map',
-      body: 'Intermediary aggregates are not in this data package, so nothing is plotted here.',
     },
     source:
       'Source: public DGSFP registry, packaged as {{pkg}}. Not an official DGSFP publication.',
