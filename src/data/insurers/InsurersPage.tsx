@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { ExternalText } from '../../components/ExternalText'
+import { Card } from '../../components/Card/Card'
 import { useMessages } from '../../i18n/useMessages'
 import { onInternalLink } from '../../routing/navigate'
 import { routePath } from '../../routing/route'
@@ -160,7 +161,11 @@ function InsurerCharts({ view }: { view: InsurerView }) {
         format={format}
       />
 
-      <section className="insurers-next" aria-labelledby="distributors-title">
+      <Card
+        as="section"
+        className="insurers-next"
+        aria-labelledby="distributors-title"
+      >
         <p className="insurers-next__kicker">
           {t('insurers.distributors.kicker')}
         </p>
@@ -168,7 +173,7 @@ function InsurerCharts({ view }: { view: InsurerView }) {
           {t('insurers.distributors.title')}
         </h2>
         <p className="insurers-next__body">{t('insurers.distributors.body')}</p>
-      </section>
+      </Card>
     </>
   )
 }
@@ -237,7 +242,7 @@ function CountryChart({
         ]}
         rows={tableRows}
       >
-        <div className="chart__plot">
+        <Card className="chart__plot">
           {mapCountries.length === 0 ? (
             <p className="chart__empty">{t('insurers.empty')}</p>
           ) : (
@@ -256,7 +261,7 @@ function CountryChart({
               ) : null}
             </>
           )}
-        </div>
+        </Card>
       </ChartFigure>
     </section>
   )
@@ -319,7 +324,7 @@ function LineChart({
         ]}
         rows={tableRows}
       >
-        <div className="chart__plot">
+        <Card className="chart__plot">
           {groups.length === 0 ? (
             <p className="chart__empty">{t('insurers.empty')}</p>
           ) : (
@@ -341,7 +346,7 @@ function LineChart({
               )
             })
           )}
-        </div>
+        </Card>
       </ChartFigure>
     </section>
   )
@@ -378,7 +383,7 @@ function ProvinceChart({
         ]}
         rows={rows.map((row) => [row.label, format(row.value)])}
       >
-        <div className="chart__plot">
+        <Card className="chart__plot">
           {rows.length === 0 ? (
             <p className="chart__empty">{t('insurers.empty')}</p>
           ) : (
@@ -388,7 +393,7 @@ function ProvinceChart({
               format={format}
             />
           )}
-        </div>
+        </Card>
       </ChartFigure>
     </section>
   )
@@ -438,7 +443,7 @@ function YearChart({
           format(point.cumulative),
         ])}
       >
-        <div className="chart__plot">
+        <Card className="chart__plot">
           {points.length === 0 ? (
             <p className="chart__empty">{t('insurers.empty')}</p>
           ) : (
@@ -450,7 +455,7 @@ function YearChart({
               cumulativeLabel={cumulativeLabel}
             />
           )}
-        </div>
+        </Card>
       </ChartFigure>
     </section>
   )

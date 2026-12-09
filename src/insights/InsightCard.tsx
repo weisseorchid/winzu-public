@@ -1,4 +1,5 @@
 import { copy, type Insight } from '../content/insights'
+import { Card } from '../components/Card/Card'
 import { onInternalLink } from '../routing/navigate'
 import { isRouteId, routePath } from '../routing/route'
 import type { Locale } from '../routes/manifest'
@@ -17,7 +18,7 @@ export function InsightCard({
   const href = routePath(insight.projectRoute, locale)
 
   return (
-    <article className="insight">
+    <Card as="article" className="insight">
       <div className="insight__copy">
         <p className="insight__meta">{copy(insight.meta, locale)}</p>
         <p className="insight__figure">
@@ -64,6 +65,6 @@ export function InsightCard({
         </ul>
         <p className="insight__source">{copy(insight.source, locale)}</p>
       </div>
-    </article>
+    </Card>
   )
 }

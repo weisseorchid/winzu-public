@@ -11,9 +11,6 @@
   display: grid;
   gap: var(--space-6);
   padding: var(--space-5);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
 }
 
 .insight__copy,

@@ -129,9 +129,6 @@
 .insurers-next {
   margin-top: var(--space-7);
   padding: var(--space-5);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
 }
 
 .insurers-next__kicker {
