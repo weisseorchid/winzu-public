@@ -10,12 +10,12 @@ import {
   TimeSeriesChart,
   type BarRow,
 } from './charts'
-import { countryLabel } from './countries'
+import { countryIso, countryLabel, isEuropeMapIso } from './countries'
+import { EuropeChoropleth } from './EuropeChoropleth'
 import { loadInsurerView } from './loadInsurers'
 import type { BranchBar, InsurerView, YearPoint } from './model'
 import './InsurersPage.css'
 
-const COUNTRY_TOP_N = 8
 const PACKAGE_NAME = '@winzu/insurance-product-data-spain@0.1.0'
 
 type LoadState =
@@ -184,26 +184,35 @@ function CountryChart({
 }) {
   const { t } = useMessages()
   const titleId = useId()
-  const named = view.countries.filter((country) => country.key)
-  const top = named.slice(0, COUNTRY_TOP_N)
-  const otherCount =
-    named
-      .slice(COUNTRY_TOP_N)
-      .reduce((sum, country) => sum + country.count, 0) +
-    (view.countries.find((country) => !country.key)?.count ?? 0)
-  const rows: BarRow[] = top.map((country) => ({
-    id: country.key,
-    label: countryLabel(country.key, language),
-    value: country.count,
-  }))
-  if (otherCount > 0) {
-    rows.push({
-      id: 'other',
-      label: t('insurers.countries.other'),
-      value: otherCount,
-      muted: true,
-    })
-  }
+
+  const mapCountries = useMemo(() => {
+    const byIso = new Map<string, { iso: string; label: string; value: number }>()
+    for (const country of view.countries) {
+      if (!country.key) continue
+      const iso = countryIso(country.key)
+      if (!iso || !isEuropeMapIso(iso)) continue
+      const existing = byIso.get(iso)
+      byIso.set(iso, {
+        iso,
+        label: countryLabel(country.key, language),
+        value: (existing?.value ?? 0) + country.count,
+      })
+    }
+    return [...byIso.values()]
+  }, [view.countries, language])
+
+  const outsideCount = useMemo(() => {
+    let sum = 0
+    for (const country of view.countries) {
+      if (!country.key) {
+        sum += country.count
+        continue
+      }
+      const iso = countryIso(country.key)
+      if (!iso || !isEuropeMapIso(iso)) sum += country.count
+    }
+    return sum
+  }, [view.countries])
 
   const tableRows = view.countries.map((country) => [
     country.key
@@ -226,14 +235,23 @@ function CountryChart({
         rows={tableRows}
       >
         <div className="chart__plot">
-          {rows.length === 0 ? (
+          {mapCountries.length === 0 ? (
             <p className="chart__empty">{t('insurers.empty')}</p>
           ) : (
-            <HorizontalBarChart
-              rows={rows}
-              labelledBy={titleId}
-              format={format}
-            />
+            <>
+              <EuropeChoropleth
+                countries={mapCountries}
+                labelledBy={titleId}
+                format={format}
+              />
+              {outsideCount > 0 ? (
+                <p className="europe-map__outside">
+                  {t('insurers.countries.outside', {
+                    count: format(outsideCount),
+                  })}
+                </p>
+              ) : null}
+            </>
           )}
         </div>
       </ChartFigure>
