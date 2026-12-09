@@ -186,7 +186,10 @@ function CountryChart({
   const titleId = useId()
 
   const mapCountries = useMemo(() => {
-    const byIso = new Map<string, { iso: string; label: string; value: number }>()
+    const byIso = new Map<
+      string,
+      { iso: string; label: string; value: number }
+    >()
     for (const country of view.countries) {
       if (!country.key) continue
       const iso = countryIso(country.key)
