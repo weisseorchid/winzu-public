@@ -110,7 +110,7 @@ export function assertInsightFigures(rows: unknown): InsurerOriginFigures {
     }
     if (
       insight.asOf !== '2026-12-01' ||
-      insight.meta.es !== 'Datos · 1 dic 2026'
+      insight.meta.es !== 'Registro DGSFP · entidades activas · 1 dic 2026'
     ) {
       throw new Error(`insight ${insight.id} date copy does not match asOf`)
     }

@@ -47,6 +47,48 @@
   line-height: 1.45;
 }
 
+.insurers__scope {
+  max-width: 42rem;
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.insurers__scope-title,
+.insurers__scope-intro,
+.insurers__scope-limits {
+  margin: 0;
+}
+
+.insurers__scope-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.insurers__scope-intro,
+.insurers__scope-limits,
+.insurers__scope-list {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.insurers__scope-intro {
+  margin-top: var(--space-2);
+}
+
+.insurers__scope-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding-left: 1.25rem;
+}
+
+.insurers__scope-limits {
+  margin-top: var(--space-3);
+}
+
 .insurers__status {
   margin: var(--space-6) 0 0;
   color: var(--text-secondary);
@@ -126,35 +168,6 @@
   margin-top: var(--space-7);
 }
 
-.insurers-next {
-  margin-top: var(--space-7);
-  padding: var(--space-5);
-}
-
-.insurers-next__kicker {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.insurers-next__title {
-  margin: var(--space-2) 0 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.insurers-next__body {
-  max-width: 42rem;
-  margin: var(--space-2) 0 0;
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  line-height: 1.45;
-}
-
 .insurers__source {
   max-width: 42rem;
   margin: var(--space-7) 0 0;
@@ -183,9 +196,5 @@
 
   .kpi__value {
     font-size: 1.5rem;
-  }
-
-  .insurers-next {
-    padding: var(--space-4);
   }
 }

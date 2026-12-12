@@ -165,12 +165,16 @@ function App() {
 }
 
 function SiteHeader({ route, locale }: { route: RouteId; locale: Locale }) {
+  const { t } = useMessages()
+
   return (
     <header className="header">
       <div className="shell header__inner">
         <a
-          className="winzu-logo"
+          className="winzu-logo header-control"
           href={routePath('home', locale)}
+          aria-label={t('nav.home')}
+          data-tooltip={t('nav.home')}
           aria-current={route === 'home' ? 'page' : undefined}
           onClick={onInternalLink}
         >
@@ -181,7 +185,6 @@ function SiteHeader({ route, locale }: { route: RouteId; locale: Locale }) {
             width={26}
             height={44}
           />
-          <span className="winzu-logo__name">winzu projects</span>
         </a>
         <div className="header__actions">
           <LanguageSwitch />

@@ -9,8 +9,9 @@ export const es: Messages = {
     pause: 'Pausar animación',
   },
   home: {
-    title: 'Un laboratorio abierto de datos públicos.',
-    subtitle: 'Cada proyecto publica sus fuentes y su código.',
+    title: '¿Qué muestran los registros públicos?',
+    subtitle:
+      'Empieza por los seguros en España: qué aseguradoras están activas, de dónde proceden y qué ramos tienen autorizados.',
     contribute: 'Cómo colaborar',
     seeInsights: 'Ver los insights',
   },
@@ -35,10 +36,13 @@ export const es: Messages = {
   },
   nav: {
     label: 'Sitio',
+    home: 'Inicio',
     open: 'Abrir menú',
     close: 'Cerrar menú',
     projects: 'Proyectos',
     insights: 'Insights',
+    switchToEnglish: 'Cambiar a inglés',
+    switchToSpanish: 'Cambiar a español',
   },
   insurers: {
     nav: 'Seguros',
@@ -50,14 +54,24 @@ export const es: Messages = {
     breadcrumb: 'Ruta',
     heading: 'Seguros en España',
     code: 'Código en GitHub',
-    lede: 'Entidades activas en el registro de la DGSFP: de dónde proceden, qué ramos tienen y cuándo se autorizaron. Estas cifras son el registro actual, no la historia del mercado.',
+    lede: 'El registro actual de la DGSFP sobre aseguradoras activas: de dónde proceden, qué ramos tienen autorizados y cuándo se registraron esas autorizaciones.',
+    scope: {
+      title: 'Qué puede responder este registro',
+      intro: 'Puedes usarlo para explorar:',
+      origin: 'De dónde proceden las aseguradoras activas.',
+      lines: 'Qué ramos tienen autorizados.',
+      dates:
+        'Cuándo entraron en el registro las aseguradoras y autorizaciones que siguen activas.',
+      limits:
+        'No muestra primas, cuota de mercado, clientes ni las aseguradoras que ya no figuran en el registro.',
+    },
     kpi: {
       insurers: 'Aseguradoras',
       branches: 'Ramos',
       generated: 'Datos generados',
     },
     countries: {
-      title: 'Aseguradoras por país de origen',
+      title: '¿De dónde proceden las aseguradoras activas?',
       note: 'La intensidad del color es el número de entidades activas domiciliadas en cada país. La tabla lista todos los países, también los de fuera de Europa.',
       unknown: 'Desconocido',
       table: 'Tabla de datos',
@@ -66,7 +80,7 @@ export const es: Messages = {
       outside: 'Fuera de Europa o desconocido: {{count}}',
     },
     lines: {
-      title: 'Aseguradoras por ramo',
+      title: '¿Qué ramos tienen autorizados las aseguradoras activas?',
       note: 'Cada aseguradora cuenta una vez por ramo autorizado, así que la suma de las barras supera el número de entidades. Vida y no vida siguen el catálogo de la DGSFP. El reaseguro figura aparte.',
       life: 'Vida',
       nonLife: 'No vida',
@@ -78,14 +92,14 @@ export const es: Messages = {
       insurers: 'Aseguradoras',
     },
     provinces: {
-      title: 'Aseguradoras domiciliadas en España por provincia',
+      title: '¿Dónde figuran direcciones de aseguradoras en España?',
       note: '{{missing}} de {{total}} aseguradoras no tienen provincia porque son entidades del EEE.',
       table: 'Tabla de datos',
       province: 'Provincia',
       insurers: 'Aseguradoras',
     },
     authorizations: {
-      title: 'Autorizaciones por año',
+      title: '¿Cuándo se autorizaron las aseguradoras activas de hoy?',
       note: 'Año de autorización de las aseguradoras que siguen activas. Es un recuento de supervivientes, no la evolución del mercado. Las barras son las autorizaciones de ese año. La línea es el acumulado.',
       table: 'Tabla de datos',
       year: 'Año',
@@ -93,7 +107,7 @@ export const es: Messages = {
       cumulative: 'Acumulado',
     },
     branchYears: {
-      title: 'Altas de ramo por año',
+      title: '¿Cuándo se dieron de alta los ramos actuales?',
       note: 'Año de alta de cada ramo en aseguradoras que siguen activas. Solo supervivientes, no la evolución del mercado. Las barras son las altas de ese año. La línea es el acumulado.',
       table: 'Tabla de datos',
       year: 'Año',
@@ -103,11 +117,6 @@ export const es: Messages = {
     series: {
       annual: 'Ese año',
       cumulative: 'Acumulado',
-    },
-    distributors: {
-      kicker: 'Espacio reservado · paquete 0.2.0',
-      title: 'Mapa de distribuidores',
-      body: 'Este paquete de datos no incluye agregados de mediadores, así que aquí no hay nada representado.',
     },
     source:
       'Fuente: registro público de la DGSFP, empaquetado en {{pkg}}. No es una publicación oficial de la DGSFP.',

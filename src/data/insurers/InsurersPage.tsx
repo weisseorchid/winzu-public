@@ -52,6 +52,19 @@ export function InsurersPage() {
         <p className="insurers__lede">{t('insurers.lede')}</p>
       </header>
 
+      <section className="insurers__scope" aria-labelledby="insurance-scope">
+        <h2 className="insurers__scope-title" id="insurance-scope">
+          {t('insurers.scope.title')}
+        </h2>
+        <p className="insurers__scope-intro">{t('insurers.scope.intro')}</p>
+        <ul className="insurers__scope-list">
+          <li>{t('insurers.scope.origin')}</li>
+          <li>{t('insurers.scope.lines')}</li>
+          <li>{t('insurers.scope.dates')}</li>
+        </ul>
+        <p className="insurers__scope-limits">{t('insurers.scope.limits')}</p>
+      </section>
+
       {state.status === 'loading' ? (
         <p className="insurers__status" role="status">
           {t('insurers.loadingData')}
@@ -160,20 +173,6 @@ function InsurerCharts({ view }: { view: InsurerView }) {
         points={view.branchAdditions}
         format={format}
       />
-
-      <Card
-        as="section"
-        className="insurers-next"
-        aria-labelledby="distributors-title"
-      >
-        <p className="insurers-next__kicker">
-          {t('insurers.distributors.kicker')}
-        </p>
-        <h2 className="insurers-next__title" id="distributors-title">
-          {t('insurers.distributors.title')}
-        </h2>
-        <p className="insurers-next__body">{t('insurers.distributors.body')}</p>
-      </Card>
     </>
   )
 }

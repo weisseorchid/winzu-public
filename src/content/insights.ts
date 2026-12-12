@@ -15,6 +15,7 @@ export type Insight = {
   id: string
   figure: string
   sentence: Copy
+  interpretation: Copy
   chart: {
     kind: 'proportion'
     label: Copy
@@ -35,8 +36,12 @@ export const insights = [
     id: 'active-insurer-origin',
     figure: '51 %',
     sentence: {
-      es: 'de las 1.068 aseguradoras activas vienen de solo cuatro países.',
-      en: 'of the 1,068 active insurers come from just four countries.',
+      es: 'de las 1.068 aseguradoras activas del registro proceden de Alemania, Francia, Irlanda o Luxemburgo.',
+      en: 'of the 1,068 active insurers in the register are based in Germany, France, Ireland or Luxembourg.',
+    },
+    interpretation: {
+      es: 'El origen ayuda a describir la estructura internacional del registro. No muestra primas ni cuota de mercado.',
+      en: 'Country of origin helps describe the register’s international structure. It does not show premiums or market share.',
     },
     chart: {
       kind: 'proportion',
@@ -73,20 +78,20 @@ export const insights = [
       },
     },
     source: {
-      es: 'Fuente: DGSFP. Cuenta entidades, no cuota de mercado.',
-      en: 'Source: DGSFP. It counts entities, not market share.',
+      es: 'Fuente: registro público de la DGSFP. Cuenta entidades activas.',
+      en: 'Source: public DGSFP register. It counts active entities.',
     },
     meta: {
-      es: 'Datos · 1 dic 2026',
-      en: 'Data · 1 Dec 2026',
+      es: 'Registro DGSFP · entidades activas · 1 dic 2026',
+      en: 'DGSFP register · active entities · 1 Dec 2026',
     },
     linkLabel: {
-      es: 'Seguros en España',
-      en: 'Insurance in Spain',
+      es: 'Explorar el registro',
+      en: 'Explore the register',
     },
     cta: {
-      es: 'Ver los datos de seguros',
-      en: 'See the insurance data',
+      es: 'Explorar el registro de seguros',
+      en: 'Explore the insurance register',
     },
     asOf: '2026-12-01',
     verified: true,

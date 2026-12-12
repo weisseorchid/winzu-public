@@ -25,6 +25,9 @@ export function InsightCard({
           <em>{insight.figure}</em>
         </p>
         <p className="insight__sentence">{copy(insight.sentence, locale)}</p>
+        <p className="insight__interpretation">
+          {copy(insight.interpretation, locale)}
+        </p>
         <a
           className="text-link btn--link-arrow"
           href={href}

@@ -98,8 +98,9 @@ export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
       <button
         ref={buttonRef}
         type="button"
-        className="site-nav__trigger"
+        className="site-nav__trigger header-control"
         aria-label={open ? t('nav.close') : t('nav.open')}
+        data-tooltip={open ? t('nav.close') : t('nav.open')}
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
@@ -115,18 +116,41 @@ export function SiteNav({ route, locale }: { route: RouteId; locale: Locale }) {
           {entries.map((id) => (
             <li key={id}>
               <a
-                className="site-nav__link"
+                className="site-nav__link header-control"
                 href={routePath(id, locale)}
+                aria-label={t(NAV_LABEL[id])}
+                data-tooltip={t(NAV_LABEL[id])}
                 aria-current={route === id ? 'page' : undefined}
                 onClick={onNavigate}
               >
-                {t(NAV_LABEL[id])}
+                {id === 'insights' ? <InsightsIcon /> : <ProjectsIcon />}
               </a>
             </li>
           ))}
         </ul>
       </div>
     </nav>
+  )
+}
+
+function InsightsIcon() {
+  return (
+    <svg className="site-nav__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 19.5h16" />
+      <path d="M6.5 16v-4" />
+      <path d="M11 16V7" />
+      <path d="M15.5 16V9" />
+      <path d="M19 16V6" />
+    </svg>
+  )
+}
+
+function ProjectsIcon() {
+  return (
+    <svg className="site-nav__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3.5 6.5h6l2 2h9v10h-17z" />
+      <path d="M3.5 9h17" />
+    </svg>
   )
 }
 

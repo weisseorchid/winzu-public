@@ -80,13 +80,14 @@
 .site-nav__link {
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   min-height: 44px;
-  padding: var(--space-2) var(--space-3);
+  padding: 0;
   border: 0;
   border-radius: var(--radius-none);
   color: var(--text);
-  font-size: 0.875rem;
-  line-height: 1.2;
   text-decoration: none;
 }
 
@@ -148,6 +149,7 @@
   }
 
   .js .site-nav__menu.is-open .site-nav__link {
+    width: 100%;
     border-bottom: 1px solid var(--border);
   }
 
