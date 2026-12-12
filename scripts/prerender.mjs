@@ -242,7 +242,12 @@ function verifyOutput() {
     assertIncludes(target.file, html, `hreflang="x-default"`)
     if (target.pathname === '/' || target.pathname === '/en/') {
       assertIncludes(target.file, html, 'lighthouse-animation')
-      assertIncludes(target.file, html, '>winzu projects<')
+      assertIncludes(target.file, html, 'src="/icons/winzu_logo.svg"')
+      assertIncludes(
+        target.file,
+        html,
+        `aria-label="${target.locale === 'es' ? 'Inicio' : 'Home'}"`,
+      )
       assertIncludes(
         target.file,
         html,
@@ -255,8 +260,8 @@ function verifyOutput() {
         target.file,
         html,
         target.locale === 'es'
-          ? 'de las 1.068 aseguradoras activas vienen de solo cuatro países.'
-          : 'of the 1,068 active insurers come from just four countries.',
+          ? 'de las 1.068 aseguradoras activas del registro proceden de Alemania, Francia, Irlanda o Luxemburgo.'
+          : 'of the 1,068 active insurers in the register are based in Germany, France, Ireland or Luxembourg.',
       )
       if (html.includes('href="#"')) {
         throw new Error(`${target.file} contains an empty hash link`)
@@ -271,16 +276,11 @@ function verifyOutput() {
         target.file,
         html,
         target.locale === 'es'
-          ? ', idioma español. Cambiar a <span lang="en">English</span>'
-          : ', English. Switch to <span lang="es">Español</span>',
+          ? 'aria-label="Cambiar a inglés"'
+          : 'aria-label="Switch to Spanish"',
       )
-      assertIncludes(
-        target.file,
-        html,
-        target.locale === 'es'
-          ? 'class="lang__code">ES<'
-          : 'class="lang__code">EN<',
-      )
+      assertIncludes(target.file, html, 'class="lang header-control"')
+      assertIncludes(target.file, html, 'class="lang__icon"')
       assertIncludes(
         target.file,
         html,
@@ -607,7 +607,7 @@ function assertIncludes(file, html, needle) {
 }
 
 function assertLangLink(file, html, href, hreflang) {
-  const tag = html.match(/<a class="lang"[\s\S]*?>/)
+  const tag = html.match(/<a class="[^"]*\blang\b[^"]*"[\s\S]*?>/)
   if (!tag) throw new Error(`${file} is missing the language link`)
   if (!tag[0].includes(`href="${href}"`)) {
     throw new Error(`${file} language link should point at ${href}`)
