@@ -34,10 +34,13 @@ export const en = {
   },
   nav: {
     label: 'Site',
+    home: 'Home',
     open: 'Open menu',
     close: 'Close menu',
     projects: 'Projects',
     insights: 'Insights',
+    switchToEnglish: 'Switch to English',
+    switchToSpanish: 'Switch to Spanish',
   },
   insurers: {
     nav: 'Insurance',

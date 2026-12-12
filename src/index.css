@@ -145,11 +145,61 @@ a.skip-link:focus {
   gap: var(--space-3);
 }
 
+.header-control {
+  position: relative;
+}
+
+.header-control::after {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var(--space-1));
+  left: 50%;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--ink);
+  color: var(--paper);
+  content: attr(data-tooltip);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -2px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.header-control:hover::after,
+.header-control:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.site-nav__trigger.header-control::after,
+.site-nav__list li:last-child .site-nav__link.header-control::after {
+  right: 0;
+  left: auto;
+  transform: translateY(-2px);
+}
+
+.site-nav__trigger.header-control:hover::after,
+.site-nav__trigger.header-control:focus-visible::after,
+.site-nav__list li:last-child .site-nav__link.header-control:hover::after,
+.site-nav__list
+  li:last-child
+  .site-nav__link.header-control:focus-visible::after {
+  transform: translateY(0);
+}
+
 .winzu-logo {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  justify-content: center;
+  gap: 0;
   margin: 0;
+  width: 44px;
   height: 44px;
   flex: none;
 }

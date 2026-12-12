@@ -36,10 +36,13 @@ export const es: Messages = {
   },
   nav: {
     label: 'Sitio',
+    home: 'Inicio',
     open: 'Abrir menú',
     close: 'Cerrar menú',
     projects: 'Proyectos',
     insights: 'Insights',
+    switchToEnglish: 'Cambiar a inglés',
+    switchToSpanish: 'Cambiar a español',
   },
   insurers: {
     nav: 'Seguros',
