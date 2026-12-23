@@ -4,16 +4,9 @@ export const es: Messages = {
   a11y: {
     skip: 'Saltar al contenido',
   },
-  lighthouse: {
-    label: 'Faro con un haz de luz animado',
-    pause: 'Pausar animación',
-  },
   home: {
     title: '¿Qué muestran los registros públicos?',
-    subtitle:
-      'Empieza por los seguros en España: qué aseguradoras están activas, de dónde proceden y qué ramos tienen autorizados.',
-    contribute: 'Cómo colaborar',
-    seeInsights: 'Ver los insights',
+    gestures: 'Dos pinceles que dejan trazos de tinta efímeros',
   },
   insights: {
     title: 'Insights',

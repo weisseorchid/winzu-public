@@ -61,12 +61,6 @@ function composeDocument(shell, manifest, rendered) {
   let html = shell
   html = html.replace(/<html\s+lang="[^"]*"/, `<html lang="${rendered.lang}"`)
   html = html.replace(/\s*<title>[\s\S]*?<\/title>/, '')
-  if (rendered.route !== 'home') {
-    html = html.replace(
-      /\s*<link\s+rel="preload"\s+as="image"[\s\S]*?\/>\s*/i,
-      '\n    ',
-    )
-  }
   const assets = assetLinks(manifest, rendered.route)
   const head = [assets, rendered.headHtml].filter(Boolean).join('\n')
   html = html.replace(
@@ -241,8 +235,19 @@ function verifyOutput() {
     assertIncludes(target.file, html, `hreflang="en"`)
     assertIncludes(target.file, html, `hreflang="x-default"`)
     if (target.pathname === '/' || target.pathname === '/en/') {
-      assertIncludes(target.file, html, 'lighthouse-animation')
-      assertIncludes(target.file, html, '>winzu projects<')
+      assertIncludes(target.file, html, 'class="two-gestures"')
+      assertIncludes(target.file, html, 'class="two-gestures__canvas"')
+      assertIncludes(target.file, html, 'aria-hidden="true"')
+      assertIncludes(target.file, html, 'id="page-title"')
+      assertIncludes(target.file, html, 'class="sr-only"')
+      assertIncludes(target.file, html, 'class="winzu-logo')
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es'
+          ? '¿Qué muestran los registros públicos?'
+          : 'What do public records show?',
+      )
       assertIncludes(
         target.file,
         html,
@@ -250,14 +255,12 @@ function verifyOutput() {
           ? 'Un laboratorio abierto de datos públicos.'
           : 'An open lab for public data.',
       )
-      assertIncludes(target.file, html, 'ul class="insights"')
-      assertIncludes(
-        target.file,
-        html,
-        target.locale === 'es'
-          ? 'de las 1.068 aseguradoras activas vienen de solo cuatro países.'
-          : 'of the 1,068 active insurers come from just four countries.',
-      )
+      if (
+        html.includes('lighthouse-animation') ||
+        html.includes('ul class="insights"')
+      ) {
+        throw new Error(`${target.file} still has the previous home layout`)
+      }
       if (html.includes('href="#"')) {
         throw new Error(`${target.file} contains an empty hash link`)
       }
@@ -271,22 +274,8 @@ function verifyOutput() {
         target.file,
         html,
         target.locale === 'es'
-          ? ', idioma español. Cambiar a <span lang="en">English</span>'
-          : ', English. Switch to <span lang="es">Español</span>',
-      )
-      assertIncludes(
-        target.file,
-        html,
-        target.locale === 'es'
-          ? 'class="lang__code">ES<'
-          : 'class="lang__code">EN<',
-      )
-      assertIncludes(
-        target.file,
-        html,
-        target.locale === 'es'
-          ? 'href="/projects/#contribute"'
-          : 'href="/en/projects/#contribute"',
+          ? 'aria-label="Cambiar a inglés"'
+          : 'aria-label="Switch to Spanish"',
       )
     }
     if (target.pathname.includes('/data/insurance/')) {
@@ -607,7 +596,7 @@ function assertIncludes(file, html, needle) {
 }
 
 function assertLangLink(file, html, href, hreflang) {
-  const tag = html.match(/<a class="lang"[\s\S]*?>/)
+  const tag = html.match(/<a class="lang[^"]*"[\s\S]*?>/)
   if (!tag) throw new Error(`${file} is missing the language link`)
   if (!tag[0].includes(`href="${href}"`)) {
     throw new Error(`${file} language link should point at ${href}`)

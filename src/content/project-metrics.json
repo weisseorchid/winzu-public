@@ -32,34 +32,6 @@
   "software": {
     "commitsPerWeek": [
       {
-        "weekStart": "2026-09-28",
-        "commits": 3
-      },
-      {
-        "weekStart": "2026-10-05",
-        "commits": 0
-      },
-      {
-        "weekStart": "2026-10-12",
-        "commits": 0
-      },
-      {
-        "weekStart": "2026-10-19",
-        "commits": 0
-      },
-      {
-        "weekStart": "2026-10-26",
-        "commits": 0
-      },
-      {
-        "weekStart": "2026-11-02",
-        "commits": 0
-      },
-      {
-        "weekStart": "2026-11-09",
-        "commits": 0
-      },
-      {
         "weekStart": "2026-11-16",
         "commits": 20
       },
@@ -73,24 +45,32 @@
       },
       {
         "weekStart": "2026-12-07",
-        "commits": 27
+        "commits": 33
+      },
+      {
+        "weekStart": "2026-12-14",
+        "commits": 0
+      },
+      {
+        "weekStart": "2026-12-21",
+        "commits": 0
       }
     ],
-    "commitsWindow": 66,
+    "commitsWindow": 69,
     "currentWeekPartial": true,
     "loc": {
-      "total": 8146,
+      "total": 9242,
       "byLanguage": {
-        "JavaScript": 1292,
-        "TypeScript": 5074,
-        "CSS": 1780
+        "JavaScript": 1455,
+        "TypeScript": 5934,
+        "CSS": 1853
       }
     },
     "bundle": {
-      "landingJsGzipBytes": 76208,
-      "landingCssGzipBytes": 3453
+      "landingJsGzipBytes": 78660,
+      "landingCssGzipBytes": 2972
     },
-    "asOf": "2026-12-08"
+    "asOf": "2026-12-23"
   },
-  "generatedAt": "2026-12-08T21:23:16.272Z"
+  "generatedAt": "2026-12-23T09:12:47.732Z"
 }
