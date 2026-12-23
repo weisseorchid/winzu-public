@@ -233,7 +233,7 @@ export function createGesturesEngine({
     const ty = nx
     const spread = bristleSpread(brush)
     const drag =
-      (brush.kind === 'vermilion' ? 16 : 13) * bristle.length * BRUSH_SCALE
+      (brush.kind === 'vermilion' ? 7 : 5.5) * bristle.length * BRUSH_SCALE
     const bend =
       Math.sin(elapsed * 6.5 + bristle.seed * 14) *
       (brush.kind === 'vermilion' ? 0.55 : 0.28)
@@ -368,9 +368,9 @@ export function createGesturesEngine({
   }
 
   const stepBristles = (brush: Brush, dt: number) => {
-    const stiffness = brush.kind === 'vermilion' ? 64 : 86
-    const damping = brush.kind === 'vermilion' ? 11 : 14
-    const friction = brush.kind === 'vermilion' ? 0.12 : 0.22
+    const stiffness = brush.kind === 'vermilion' ? 92 : 118
+    const damping = brush.kind === 'vermilion' ? 14 : 17
+    const friction = brush.kind === 'vermilion' ? 0.16 : 0.26
 
     for (const bristle of brush.bristles) {
       bristle.px = bristle.x
@@ -466,116 +466,12 @@ export function createGesturesEngine({
     }
   }
 
-  const drawBrushBody = (brush: Brush) => {
-    const dx = brush.x - compass.x
-    const dy = brush.y - compass.y
-    const span = Math.max(Math.hypot(dx, dy), 1)
-    const nx = dx / span
-    const ny = dy / span
-    const tx = -ny
-    const ty = nx
-    const scale = brushScale()
-    const ferruleLen = 13 * scale
-    const ferruleWidth = (brush.kind === 'vermilion' ? 11.5 : 9.5) * scale
-    const contactX = brush.x
-    const contactY = brush.y
-    const ferruleTipX = contactX - nx * 22 * scale
-    const ferruleTipY = contactY - ny * 22 * scale
-    const ferruleBackX = ferruleTipX - nx * ferruleLen
-    const ferruleBackY = ferruleTipY - ny * ferruleLen
-    const handleEndX = compass.x
-    const handleEndY = compass.y
-    const rgb = brush.kind === 'vermilion' ? VERMILION_RGB : CHARCOAL_RGB
-
-    visibleCtx.save()
-    visibleCtx.lineCap = 'round'
-    visibleCtx.lineJoin = 'round'
-
-    for (const bristle of brush.bristles) {
-      const rootX = ferruleTipX + tx * bristle.across * ferruleWidth * 0.38
-      const rootY = ferruleTipY + ty * bristle.across * ferruleWidth * 0.38
-      const midX = lerp(rootX, bristle.x, 0.52) - nx * 2.2 * scale
-      const midY = lerp(rootY, bristle.y, 0.52) - ny * 2.2 * scale
-      visibleCtx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${0.62 + bristle.ink * 0.3})`
-      visibleCtx.lineWidth = 0.62 * scale
-      visibleCtx.beginPath()
-      visibleCtx.moveTo(rootX, rootY)
-      visibleCtx.quadraticCurveTo(midX, midY, bristle.x, bristle.y)
-      visibleCtx.stroke()
-    }
-
-    visibleCtx.fillStyle = '#9a9790'
-    visibleCtx.beginPath()
-    visibleCtx.moveTo(
-      ferruleBackX + tx * ferruleWidth * 0.4,
-      ferruleBackY + ty * ferruleWidth * 0.4,
-    )
-    visibleCtx.lineTo(
-      ferruleBackX - tx * ferruleWidth * 0.4,
-      ferruleBackY - ty * ferruleWidth * 0.4,
-    )
-    visibleCtx.lineTo(
-      ferruleTipX - tx * ferruleWidth * 0.48,
-      ferruleTipY - ty * ferruleWidth * 0.48,
-    )
-    visibleCtx.lineTo(
-      ferruleTipX + tx * ferruleWidth * 0.48,
-      ferruleTipY + ty * ferruleWidth * 0.48,
-    )
-    visibleCtx.closePath()
-    visibleCtx.fill()
-    visibleCtx.strokeStyle = '#d4d0c8'
-    visibleCtx.lineWidth = 0.8 * scale
-    visibleCtx.beginPath()
-    visibleCtx.moveTo(
-      ferruleBackX + tx * ferruleWidth * 0.18,
-      ferruleBackY + ty * ferruleWidth * 0.18,
-    )
-    visibleCtx.lineTo(
-      ferruleTipX + tx * ferruleWidth * 0.22,
-      ferruleTipY + ty * ferruleWidth * 0.22,
-    )
-    visibleCtx.stroke()
-
-    visibleCtx.strokeStyle = '#6a4630'
-    visibleCtx.lineWidth = 5.2 * scale
-    visibleCtx.beginPath()
-    visibleCtx.moveTo(handleEndX, handleEndY)
-    visibleCtx.lineTo(ferruleBackX, ferruleBackY)
-    visibleCtx.stroke()
-    visibleCtx.strokeStyle = '#8d5d3d'
-    visibleCtx.lineWidth = 1.7 * scale
-    visibleCtx.beginPath()
-    visibleCtx.moveTo(
-      handleEndX + tx * 0.9 * scale,
-      handleEndY + ty * 0.9 * scale,
-    )
-    visibleCtx.lineTo(
-      ferruleBackX + tx * 0.9 * scale,
-      ferruleBackY + ty * 0.9 * scale,
-    )
-    visibleCtx.stroke()
-
-    visibleCtx.restore()
-  }
-
   const composite = () => {
     visibleCtx.save()
     visibleCtx.setTransform(1, 0, 0, 1, 0, 0)
     visibleCtx.clearRect(0, 0, pixelWidth, pixelHeight)
     visibleCtx.drawImage(ink, 0, 0)
     visibleCtx.restore()
-    visibleCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    for (const brush of brushes) drawBrushBody(brush)
-    const hinge = 3.4 * brushScale()
-    visibleCtx.fillStyle = '#5a3a28'
-    visibleCtx.beginPath()
-    visibleCtx.arc(compass.x, compass.y, hinge, 0, Math.PI * 2)
-    visibleCtx.fill()
-    visibleCtx.fillStyle = '#c5c2bb'
-    visibleCtx.beginPath()
-    visibleCtx.arc(compass.x, compass.y, hinge * 0.38, 0, Math.PI * 2)
-    visibleCtx.fill()
   }
 
   const drawStaticStroke = (
@@ -660,8 +556,6 @@ export function createGesturesEngine({
         ],
         [brushes[1].x, brushes[1].y],
       ])
-      settleBristles(brushes[0])
-      settleBristles(brushes[1])
       composite()
     },
     destroy() {
