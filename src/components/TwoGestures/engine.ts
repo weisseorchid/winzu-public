@@ -6,7 +6,7 @@ const CHARCOAL = '#252321'
 const BRISTLE_COUNT = 44
 const DPR_CAP = 2
 const FADE_EVERY = 2
-const FADE_ALPHA = 0.028
+const FADE_ALPHA = 0.016
 const GHOST_SCRUB_EVERY = 75
 const GHOST_ALPHA_CUTOFF = 10
 const BRUSH_SCALE = 1.3
@@ -35,6 +35,7 @@ interface Brush {
   heading: number
   angle: number
   reach: number
+  tilt: number
   speed: number
   pressure: number
   ink: number
@@ -123,6 +124,7 @@ function makeBrush(
     heading,
     angle: heading,
     reach: 1,
+    tilt: 0.4,
     speed: kind === 'vermilion' ? 86 : 48,
     pressure: 0.72,
     ink: 1,
@@ -193,6 +195,32 @@ export function createGesturesEngine({
     return (78 + 13 + 22) * scale
   }
 
+  const projectedReach = (brush: Brush, base: number) => {
+    const wrist =
+      brush.kind === 'vermilion'
+        ? 0.9 +
+          0.22 * Math.sin(brush.phase * 2.15) +
+          0.1 * Math.sin(brush.phase * 3.55 + 0.6) +
+          0.06 * Math.sin(brush.phase * 5.05 + 1.4)
+        : 0.92 +
+          0.18 * Math.sin(brush.phase * 1.7 + 1.3) +
+          0.1 * Math.sin(brush.phase * 2.95) +
+          0.06 * Math.sin(brush.phase * 4.4 + 0.5)
+    const tilt =
+      brush.kind === 'vermilion'
+        ? 0.16 + 0.9 * (0.5 + 0.5 * Math.sin(brush.phase * 1.85 + 0.4))
+        : 0.2 + 0.76 * (0.5 + 0.5 * Math.sin(brush.phase * 1.35 + 2.1))
+    brush.tilt = tilt
+    const foreshorten = 0.56 + 0.44 * Math.cos(tilt)
+    const spiral =
+      brush.kind === 'vermilion'
+        ? 0.1 * Math.sin(brush.angle * 1.55 + brush.phase * 0.7)
+        : 0.08 * Math.sin(brush.angle * 1.25 - brush.phase * 0.55)
+    const projected = wrist * foreshorten + spiral
+    const mapped = 0.85 + 0.4 * Math.tanh((projected - 0.88) / 0.2)
+    return clamp(base * mapped, base * 0.45, base * 1.25)
+  }
+
   const placeTip = (brush: Brush) => {
     brush.x = compass.x + Math.cos(brush.angle) * brush.reach
     brush.y = compass.y + Math.sin(brush.angle) * brush.reach
@@ -212,9 +240,9 @@ export function createGesturesEngine({
       makeBrush('charcoal', 0, 0, 0.58),
     ]
     brushes[0].angle = -0.72
-    brushes[0].reach = reach
+    brushes[0].reach = projectedReach(brushes[0], reach)
     brushes[1].angle = 0.58
-    brushes[1].reach = reach * 0.94
+    brushes[1].reach = projectedReach(brushes[1], reach * 0.94)
     for (const brush of brushes) {
       placeTip(brush)
       settleBristles(brush)
@@ -282,7 +310,7 @@ export function createGesturesEngine({
   const steerCompass = (dt: number) => {
     compass.phase += dt * 0.28
     const reach = nominalReach()
-    const margin = reach * 0.72
+    const margin = Math.min(Math.min(cssWidth, cssHeight) * 0.28, reach * 1.28)
     const cx = cssWidth * 0.5
     const cy = cssHeight * 0.5
     let desiredX = Math.sin(compass.phase * 0.7) * 22
@@ -310,15 +338,16 @@ export function createGesturesEngine({
 
     if (brush.kind === 'vermilion') {
       brush.angle +=
-        Math.sin(brush.phase * 1.05) * 0.95 * dt +
-        Math.sin(brush.phase * 0.41 + 0.8) * 0.5 * dt +
-        0.22 * dt
+        Math.sin(brush.phase * 1.05) * 0.48 * dt +
+        Math.sin(brush.phase * 0.41 + 0.8) * 0.26 * dt +
+        0.1 * dt
       brush.reach = lerp(
         brush.reach,
-        reach * (0.9 + Math.sin(brush.phase * 0.85) * 0.12),
-        1 - Math.exp(-dt * 1.6),
+        projectedReach(brush, reach),
+        1 - Math.exp(-dt * 4.4),
       )
-      brush.pressure = 0.66 + Math.sin(brush.phase * 1.25) * 0.2
+      brush.pressure =
+        0.58 + Math.sin(brush.phase * 1.25) * 0.16 + (1 - brush.tilt) * 0.12
     } else {
       brush.turnTimer -= dt
       if (brush.turnTimer <= 0) {
@@ -331,13 +360,14 @@ export function createGesturesEngine({
       }
       brush.reach = lerp(
         brush.reach,
-        reach * (0.86 + Math.sin(brush.phase * 0.6) * 0.06),
-        1 - Math.exp(-dt * 1.3),
+        projectedReach(brush, reach * 0.94),
+        1 - Math.exp(-dt * 2.6),
       )
-      brush.pressure = 0.5 + Math.sin(brush.phase) * 0.14
+      brush.pressure =
+        0.46 + Math.sin(brush.phase) * 0.1 + (1 - brush.tilt) * 0.1
     }
 
-    brush.reach = clamp(brush.reach, reach * 0.72, reach * 1.08)
+    brush.reach = clamp(brush.reach, reach * 0.45, reach * 1.25)
     placeTip(brush)
 
     const tipMargin = 10 * BRUSH_SCALE
@@ -351,7 +381,7 @@ export function createGesturesEngine({
         cssHeight * 0.5 - compass.y,
         cssWidth * 0.5 - compass.x,
       )
-      brush.reach = Math.min(brush.reach, reach * 0.92)
+      brush.reach = Math.min(brush.reach, reach * 0.88)
       placeTip(brush)
     }
 
@@ -522,40 +552,50 @@ export function createGesturesEngine({
       compass.x = w * 0.5
       compass.y = h * 0.46
       brushes[0].angle = -0.85
-      brushes[0].reach = reach
+      brushes[0].reach = reach * 1.12
       brushes[0].heading = -0.2
       brushes[1].angle = 0.62
-      brushes[1].reach = reach * 0.94
+      brushes[1].reach = reach * 0.7
       brushes[1].heading = 0.35
       placeTip(brushes[0])
       placeTip(brushes[1])
-      drawStaticStroke('rgba(197, 46, 40, 0.58)', 2.1 * BRUSH_SCALE, [
-        [
-          compass.x + Math.cos(-1.7) * reach,
-          compass.y + Math.sin(-1.7) * reach,
-        ],
-        [
-          compass.x + Math.cos(-1.25) * reach,
-          compass.y + Math.sin(-1.25) * reach,
-        ],
-        [brushes[0].x, brushes[0].y],
-      ])
-      drawStaticStroke('rgba(197, 46, 40, 0.42)', 1.4 * BRUSH_SCALE, [
-        [w * 0.28, h * 0.7],
-        [w * 0.4, h * 0.6],
-        [w * 0.5, h * 0.68],
-      ])
-      drawStaticStroke('rgba(37, 35, 33, 0.66)', 1.5 * BRUSH_SCALE, [
-        [
-          compass.x + Math.cos(1.15) * brushes[1].reach,
-          compass.y + Math.sin(1.15) * brushes[1].reach,
-        ],
-        [
-          compass.x + Math.cos(0.88) * brushes[1].reach,
-          compass.y + Math.sin(0.88) * brushes[1].reach,
-        ],
-        [brushes[1].x, brushes[1].y],
-      ])
+      const spiralPoints = (
+        startAngle: number,
+        endAngle: number,
+        startReach: number,
+        endReach: number,
+        steps: number,
+        bow: number,
+      ) => {
+        const points: Array<[number, number]> = []
+        for (let i = 0; i <= steps; i += 1) {
+          const t = i / steps
+          const eased = t * t * (3 - 2 * t)
+          const angle = lerp(startAngle, endAngle, t)
+          const radius =
+            lerp(startReach, endReach, eased) + Math.sin(t * Math.PI) * bow
+          points.push([
+            compass.x + Math.cos(angle) * radius,
+            compass.y + Math.sin(angle) * radius,
+          ])
+        }
+        return points
+      }
+      drawStaticStroke(
+        'rgba(197, 46, 40, 0.62)',
+        2.2 * BRUSH_SCALE,
+        spiralPoints(-2.85, 0.15, reach * 0.5, reach * 1.2, 22, reach * 0.16),
+      )
+      drawStaticStroke(
+        'rgba(197, 46, 40, 0.46)',
+        1.5 * BRUSH_SCALE,
+        spiralPoints(0.05, 2.35, reach * 1.22, reach * 0.5, 20, -reach * 0.12),
+      )
+      drawStaticStroke(
+        'rgba(37, 35, 33, 0.7)',
+        1.6 * BRUSH_SCALE,
+        spiralPoints(2.25, 0.15, reach * 0.48, reach * 1.05, 18, reach * 0.14),
+      )
       composite()
     },
     destroy() {
