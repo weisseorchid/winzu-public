@@ -2,16 +2,9 @@ export const en = {
   a11y: {
     skip: 'Skip to content',
   },
-  lighthouse: {
-    label: 'Lighthouse with an animated light beam',
-    pause: 'Pause animation',
-  },
   home: {
     title: 'What do public records show?',
-    subtitle:
-      'Start with insurance in Spain: which insurers are active, where they are based, and which lines they are authorised to write.',
-    contribute: 'How to contribute',
-    seeInsights: 'See the insights',
+    gestures: 'Two paintbrushes drawing ephemeral ink strokes',
   },
   insights: {
     title: 'Insights',

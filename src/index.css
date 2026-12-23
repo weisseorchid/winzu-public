@@ -71,7 +71,8 @@ body {
   background: var(--bg);
 }
 
-.visually-hidden {
+.visually-hidden,
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -238,6 +239,26 @@ a.skip-link:focus {
   display: flex;
   flex-direction: column;
   padding-block: var(--space-6) var(--space-7);
+}
+
+.main--home {
+  flex: 1;
+  min-height: 0;
+  padding-block: 0;
+  overflow: hidden;
+}
+
+html:has(.main--home),
+body:has(.main--home),
+#root:has(.main--home) {
+  height: 100%;
+  overflow: hidden;
+}
+
+.app:has(.main--home) {
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
 }
 
 .ext-keep {
@@ -432,7 +453,7 @@ a.btn--outline:hover {
     padding-block: var(--space-2);
   }
 
-  .main:not(.main--document) {
+  .main:not(.main--document):not(.main--home) {
     padding-block: var(--space-5) var(--space-6);
   }
 
@@ -475,6 +496,7 @@ a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
   outline-offset: 2px;
 }
 
-#page-title.visually-hidden:focus {
+#page-title.visually-hidden:focus,
+#page-title.sr-only:focus {
   outline: none;
 }

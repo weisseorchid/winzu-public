@@ -96,7 +96,13 @@ function App() {
       <SiteHeader route={route} locale={locale} />
 
       <main
-        className={DOCUMENT_ROUTES.has(route) ? 'main main--document' : 'main'}
+        className={
+          DOCUMENT_ROUTES.has(route)
+            ? 'main main--document'
+            : route === 'home'
+              ? 'main main--home'
+              : 'main'
+        }
       >
         {route === 'home' ? <HomePage /> : null}
         {route === 'insights' ? (
