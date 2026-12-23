@@ -9,6 +9,7 @@ const FADE_EVERY = 2
 const FADE_ALPHA = 0.028
 const GHOST_SCRUB_EVERY = 75
 const GHOST_ALPHA_CUTOFF = 10
+const BRUSH_SCALE = 1.3
 
 type BrushKind = 'vermilion' | 'charcoal'
 
@@ -32,12 +33,22 @@ interface Brush {
   vx: number
   vy: number
   heading: number
+  angle: number
+  reach: number
   speed: number
   pressure: number
   ink: number
   turnTimer: number
   phase: number
   bristles: Bristle[]
+}
+
+interface Compass {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  phase: number
 }
 
 export interface GesturesEngine {
@@ -72,13 +83,6 @@ function hexToRgb(hex: string): [number, number, number] {
     Number.parseInt(value.slice(2, 4), 16),
     Number.parseInt(value.slice(4, 6), 16),
   ]
-}
-
-function wrapAngle(delta: number) {
-  let next = delta
-  while (next > Math.PI) next -= Math.PI * 2
-  while (next < -Math.PI) next += Math.PI * 2
-  return next
 }
 
 const VERMILION_RGB = hexToRgb(VERMILION)
@@ -117,6 +121,8 @@ function makeBrush(
     vx: Math.cos(heading) * (kind === 'vermilion' ? 86 : 48),
     vy: Math.sin(heading) * (kind === 'vermilion' ? 86 : 48),
     heading,
+    angle: heading,
+    reach: 1,
     speed: kind === 'vermilion' ? 86 : 48,
     pressure: 0.72,
     ink: 1,
@@ -144,6 +150,7 @@ export function createGesturesEngine({
   let fadeTick = 0
   let elapsed = 0
   let brushes: Brush[] = []
+  let compass: Compass = { x: 0, y: 0, vx: 18, vy: 8, phase: 0.4 }
   let ready = false
 
   const applySize = (
@@ -178,16 +185,44 @@ export function createGesturesEngine({
     ready = true
   }
 
+  const brushScale = () =>
+    clamp(Math.min(cssWidth, cssHeight) / 720, 0.72, 1.15) * BRUSH_SCALE
+
+  const nominalReach = () => {
+    const scale = brushScale()
+    return (78 + 13 + 22) * scale
+  }
+
+  const placeTip = (brush: Brush) => {
+    brush.x = compass.x + Math.cos(brush.angle) * brush.reach
+    brush.y = compass.y + Math.sin(brush.angle) * brush.reach
+  }
+
   const seedBrushes = () => {
+    const reach = nominalReach()
+    compass = {
+      x: cssWidth * 0.5,
+      y: cssHeight * 0.48,
+      vx: 16,
+      vy: 7,
+      phase: 0.4,
+    }
     brushes = [
-      makeBrush('vermilion', cssWidth * 0.3, cssHeight * 0.4, -0.4),
-      makeBrush('charcoal', cssWidth * 0.7, cssHeight * 0.62, Math.PI * 0.78),
+      makeBrush('vermilion', 0, 0, -0.72),
+      makeBrush('charcoal', 0, 0, 0.58),
     ]
-    for (const brush of brushes) settleBristles(brush)
+    brushes[0].angle = -0.72
+    brushes[0].reach = reach
+    brushes[1].angle = 0.58
+    brushes[1].reach = reach * 0.94
+    for (const brush of brushes) {
+      placeTip(brush)
+      settleBristles(brush)
+    }
   }
 
   const bristleSpread = (brush: Brush) => {
-    const base = brush.kind === 'vermilion' ? 4.8 : 3.6
+    const base = (brush.kind === 'vermilion' ? 4.8 : 3.6) * BRUSH_SCALE
     return base * (0.78 + brush.pressure * 0.42)
   }
 
@@ -197,7 +232,8 @@ export function createGesturesEngine({
     const tx = -ny
     const ty = nx
     const spread = bristleSpread(brush)
-    const drag = (brush.kind === 'vermilion' ? 16 : 13) * bristle.length
+    const drag =
+      (brush.kind === 'vermilion' ? 16 : 13) * bristle.length * BRUSH_SCALE
     const bend =
       Math.sin(elapsed * 6.5 + bristle.seed * 14) *
       (brush.kind === 'vermilion' ? 0.55 : 0.28)
@@ -243,65 +279,87 @@ export function createGesturesEngine({
     inkCtx.putImageData(image, 0, 0)
   }
 
-  const steerBrush = (brush: Brush, dt: number) => {
-    brush.phase += dt * (brush.kind === 'vermilion' ? 0.62 : 0.4)
-    const margin = Math.min(cssWidth, cssHeight) * 0.14
+  const steerCompass = (dt: number) => {
+    compass.phase += dt * 0.28
+    const reach = nominalReach()
+    const margin = reach * 0.72
     const cx = cssWidth * 0.5
     const cy = cssHeight * 0.5
+    let desiredX = Math.sin(compass.phase * 0.7) * 22
+    let desiredY = Math.cos(compass.phase * 0.53 + 0.6) * 16
+    if (
+      compass.x < margin ||
+      compass.x > cssWidth - margin ||
+      compass.y < margin ||
+      compass.y > cssHeight - margin
+    ) {
+      desiredX = (cx - compass.x) * 0.55
+      desiredY = (cy - compass.y) * 0.55
+    }
+    compass.vx = lerp(compass.vx, desiredX, 1 - Math.exp(-dt * 1.4))
+    compass.vy = lerp(compass.vy, desiredY, 1 - Math.exp(-dt * 1.4))
+    compass.x = clamp(compass.x + compass.vx * dt, margin, cssWidth - margin)
+    compass.y = clamp(compass.y + compass.vy * dt, margin, cssHeight - margin)
+  }
 
-    let desired = brush.heading
+  const steerBrush = (brush: Brush, dt: number) => {
+    brush.phase += dt * (brush.kind === 'vermilion' ? 0.62 : 0.4)
+    const reach = nominalReach()
+    const prevX = brush.x
+    const prevY = brush.y
+
     if (brush.kind === 'vermilion') {
-      desired +=
-        Math.sin(brush.phase * 1.05) * 0.9 * dt +
-        Math.sin(brush.phase * 0.41 + 0.8) * 0.45 * dt
-      brush.speed = lerp(
-        brush.speed,
-        78 + Math.sin(brush.phase * 0.85) * 26,
-        1 - Math.exp(-dt * 1.8),
+      brush.angle +=
+        Math.sin(brush.phase * 1.05) * 0.95 * dt +
+        Math.sin(brush.phase * 0.41 + 0.8) * 0.5 * dt +
+        0.22 * dt
+      brush.reach = lerp(
+        brush.reach,
+        reach * (0.9 + Math.sin(brush.phase * 0.85) * 0.12),
+        1 - Math.exp(-dt * 1.6),
       )
       brush.pressure = 0.66 + Math.sin(brush.phase * 1.25) * 0.2
     } else {
       brush.turnTimer -= dt
       if (brush.turnTimer <= 0) {
         const sharp = hash(elapsed * 11.3 + brush.phase) > 0.38
-        desired +=
-          (sharp ? 1.15 : 0.42) * (hash(brush.phase * 7.7) > 0.5 ? 1 : -1)
+        brush.angle +=
+          (sharp ? 0.42 : 0.16) * (hash(brush.phase * 7.7) > 0.5 ? 1 : -1)
         brush.turnTimer = sharp
           ? 0.38 + hash(brush.phase * 2.2) * 0.28
           : 0.7 + hash(brush.phase) * 0.35
       }
-      brush.speed = lerp(
-        brush.speed,
-        38 + Math.sin(brush.phase * 0.9) * 10,
-        1 - Math.exp(-dt * 1.4),
+      brush.reach = lerp(
+        brush.reach,
+        reach * (0.86 + Math.sin(brush.phase * 0.6) * 0.06),
+        1 - Math.exp(-dt * 1.3),
       )
       brush.pressure = 0.5 + Math.sin(brush.phase) * 0.14
     }
 
-    const nearEdge =
-      brush.x < margin ||
-      brush.x > cssWidth - margin ||
-      brush.y < margin ||
-      brush.y > cssHeight - margin
-    if (nearEdge) desired = Math.atan2(cy - brush.y, cx - brush.x)
+    brush.reach = clamp(brush.reach, reach * 0.72, reach * 1.08)
+    placeTip(brush)
 
-    const turnRate = brush.kind === 'vermilion' ? 1.55 : 4.2
-    brush.heading += clamp(
-      wrapAngle(desired - brush.heading),
-      -turnRate * dt,
-      turnRate * dt,
-    )
+    const tipMargin = 10 * BRUSH_SCALE
+    if (
+      brush.x < tipMargin ||
+      brush.x > cssWidth - tipMargin ||
+      brush.y < tipMargin ||
+      brush.y > cssHeight - tipMargin
+    ) {
+      brush.angle = Math.atan2(
+        cssHeight * 0.5 - compass.y,
+        cssWidth * 0.5 - compass.x,
+      )
+      brush.reach = Math.min(brush.reach, reach * 0.92)
+      placeTip(brush)
+    }
 
-    brush.vx = Math.cos(brush.heading) * brush.speed
-    brush.vy = Math.sin(brush.heading) * brush.speed
-    const prevX = brush.x
-    const prevY = brush.y
-    brush.x = clamp(brush.x + brush.vx * dt, 8, cssWidth - 8)
-    brush.y = clamp(brush.y + brush.vy * dt, 8, cssHeight - 8)
-    const movedX = brush.x - prevX
-    const movedY = brush.y - prevY
-    if (Math.hypot(movedX, movedY) > 0.01) {
-      brush.heading = Math.atan2(movedY, movedX)
+    brush.vx = (brush.x - prevX) / Math.max(dt, 0.008)
+    brush.vy = (brush.y - prevY) / Math.max(dt, 0.008)
+    brush.speed = Math.hypot(brush.vx, brush.vy)
+    if (brush.speed > 0.4) {
+      brush.heading = Math.atan2(brush.vy, brush.vx)
     }
 
     const deplete = brush.kind === 'vermilion' ? 0.035 : 0.055
@@ -353,7 +411,10 @@ export function createGesturesEngine({
         (wet ? 0.36 : 0.58) * bristle.ink * (0.7 + brush.pressure * 0.3)
       inkCtx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`
       inkCtx.lineWidth =
-        (wet ? 0.82 : 0.7) * (0.75 + brush.pressure * 0.35) * bristle.length
+        (wet ? 0.82 : 0.7) *
+        (0.75 + brush.pressure * 0.35) *
+        bristle.length *
+        BRUSH_SCALE
       inkCtx.beginPath()
       inkCtx.moveTo(bristle.px, bristle.py)
       inkCtx.lineTo(bristle.x, bristle.y)
@@ -370,8 +431,8 @@ export function createGesturesEngine({
         inkCtx.ellipse(
           bristle.x,
           bristle.y,
-          1.7 + brush.pressure * 0.8,
-          1.15 + brush.pressure * 0.4,
+          (1.7 + brush.pressure * 0.8) * BRUSH_SCALE,
+          (1.15 + brush.pressure * 0.4) * BRUSH_SCALE,
           brush.heading,
           0,
           Math.PI * 2,
@@ -400,18 +461,20 @@ export function createGesturesEngine({
       const y = bristle.py + dy * t
       const alpha = (0.12 + bristle.ink * 0.22) * (0.45 + grain * 0.55)
       inkCtx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`
-      const size = 0.4 + grain * 0.65
+      const size = (0.4 + grain * 0.65) * BRUSH_SCALE
       inkCtx.fillRect(x, y, size, size * (0.55 + grain * 0.5))
     }
   }
 
   const drawBrushBody = (brush: Brush) => {
-    const nx = Math.cos(brush.heading)
-    const ny = Math.sin(brush.heading)
+    const dx = brush.x - compass.x
+    const dy = brush.y - compass.y
+    const span = Math.max(Math.hypot(dx, dy), 1)
+    const nx = dx / span
+    const ny = dy / span
     const tx = -ny
     const ty = nx
-    const scale = clamp(Math.min(cssWidth, cssHeight) / 720, 0.72, 1.15)
-    const handleLen = 78 * scale
+    const scale = brushScale()
     const ferruleLen = 13 * scale
     const ferruleWidth = (brush.kind === 'vermilion' ? 11.5 : 9.5) * scale
     const contactX = brush.x
@@ -420,8 +483,8 @@ export function createGesturesEngine({
     const ferruleTipY = contactY - ny * 22 * scale
     const ferruleBackX = ferruleTipX - nx * ferruleLen
     const ferruleBackY = ferruleTipY - ny * ferruleLen
-    const handleEndX = ferruleBackX - nx * handleLen
-    const handleEndY = ferruleBackY - ny * handleLen
+    const handleEndX = compass.x
+    const handleEndY = compass.y
     const rgb = brush.kind === 'vermilion' ? VERMILION_RGB : CHARCOAL_RGB
 
     visibleCtx.save()
@@ -492,10 +555,6 @@ export function createGesturesEngine({
       ferruleBackY + ty * 0.9 * scale,
     )
     visibleCtx.stroke()
-    visibleCtx.fillStyle = '#5a3a28'
-    visibleCtx.beginPath()
-    visibleCtx.arc(handleEndX, handleEndY, 2.5 * scale, 0, Math.PI * 2)
-    visibleCtx.fill()
 
     visibleCtx.restore()
   }
@@ -508,6 +567,15 @@ export function createGesturesEngine({
     visibleCtx.restore()
     visibleCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
     for (const brush of brushes) drawBrushBody(brush)
+    const hinge = 3.4 * brushScale()
+    visibleCtx.fillStyle = '#5a3a28'
+    visibleCtx.beginPath()
+    visibleCtx.arc(compass.x, compass.y, hinge, 0, Math.PI * 2)
+    visibleCtx.fill()
+    visibleCtx.fillStyle = '#c5c2bb'
+    visibleCtx.beginPath()
+    visibleCtx.arc(compass.x, compass.y, hinge * 0.38, 0, Math.PI * 2)
+    visibleCtx.fill()
   }
 
   const drawStaticStroke = (
@@ -541,6 +609,7 @@ export function createGesturesEngine({
       const step = clamp(dt, 0.008, 0.033)
       elapsed += step
       fadeInk()
+      steerCompass(step)
       for (const brush of brushes) {
         steerBrush(brush, step)
         stepBristles(brush, step)
@@ -553,31 +622,44 @@ export function createGesturesEngine({
       inkCtx.clearRect(0, 0, cssWidth, cssHeight)
       const w = cssWidth
       const h = cssHeight
-      drawStaticStroke('rgba(197, 46, 40, 0.58)', 2.1, [
-        [w * 0.16, h * 0.64],
-        [w * 0.3, h * 0.36],
-        [w * 0.48, h * 0.32],
-        [w * 0.62, h * 0.5],
-        [w * 0.74, h * 0.44],
+      const reach = nominalReach()
+      compass.x = w * 0.5
+      compass.y = h * 0.46
+      brushes[0].angle = -0.85
+      brushes[0].reach = reach
+      brushes[0].heading = -0.2
+      brushes[1].angle = 0.62
+      brushes[1].reach = reach * 0.94
+      brushes[1].heading = 0.35
+      placeTip(brushes[0])
+      placeTip(brushes[1])
+      drawStaticStroke('rgba(197, 46, 40, 0.58)', 2.1 * BRUSH_SCALE, [
+        [
+          compass.x + Math.cos(-1.7) * reach,
+          compass.y + Math.sin(-1.7) * reach,
+        ],
+        [
+          compass.x + Math.cos(-1.25) * reach,
+          compass.y + Math.sin(-1.25) * reach,
+        ],
+        [brushes[0].x, brushes[0].y],
       ])
-      drawStaticStroke('rgba(197, 46, 40, 0.42)', 1.4, [
-        [w * 0.26, h * 0.72],
-        [w * 0.4, h * 0.58],
-        [w * 0.54, h * 0.67],
+      drawStaticStroke('rgba(197, 46, 40, 0.42)', 1.4 * BRUSH_SCALE, [
+        [w * 0.28, h * 0.7],
+        [w * 0.4, h * 0.6],
+        [w * 0.5, h * 0.68],
       ])
-      drawStaticStroke('rgba(37, 35, 33, 0.66)', 1.5, [
-        [w * 0.32, h * 0.26],
-        [w * 0.5, h * 0.28],
-        [w * 0.5, h * 0.46],
-        [w * 0.68, h * 0.48],
-        [w * 0.76, h * 0.38],
+      drawStaticStroke('rgba(37, 35, 33, 0.66)', 1.5 * BRUSH_SCALE, [
+        [
+          compass.x + Math.cos(1.15) * brushes[1].reach,
+          compass.y + Math.sin(1.15) * brushes[1].reach,
+        ],
+        [
+          compass.x + Math.cos(0.88) * brushes[1].reach,
+          compass.y + Math.sin(0.88) * brushes[1].reach,
+        ],
+        [brushes[1].x, brushes[1].y],
       ])
-      brushes[0].x = w * 0.74
-      brushes[0].y = h * 0.44
-      brushes[0].heading = 0.12
-      brushes[1].x = w * 0.76
-      brushes[1].y = h * 0.38
-      brushes[1].heading = -0.58
       settleBristles(brushes[0])
       settleBristles(brushes[1])
       composite()
