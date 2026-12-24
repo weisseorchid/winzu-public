@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Card } from '../components/Card/Card'
 import snapshot from '../content/contributors.json'
 import metricsFile from '../content/project-metrics.json'
 import { useMessages } from '../i18n/useMessages'
@@ -39,19 +40,50 @@ export function ProjectsPage() {
 
   const [dataRepo, siteRepo] = CONTRIBUTOR_REPOS
   const contribute = [
-    { label: text.propose, slug: dataRepo.slug },
-    { label: text.dataset, slug: dataRepo.slug },
-    { label: text.site, slug: siteRepo.slug },
+    {
+      label: text.propose,
+      href: githubIssuesUrl(dataRepo.slug, text.proposeIssue),
+    },
+    {
+      label: text.dataset,
+      href: githubIssuesUrl(dataRepo.slug, text.datasetIssue),
+    },
+    {
+      label: text.site,
+      href: githubIssuesUrl(siteRepo.slug, text.siteIssue),
+    },
   ]
 
   return (
     <article className="shell pj-page">
-      <header className="pj-head">
-        <h1 id="page-title" tabIndex={-1}>
+      <header className="doc-header">
+        <h1 id="page-title" className="doc-title" tabIndex={-1}>
           {text.title}
         </h1>
-        <p className="dek">{text.dek}</p>
+        <p className="doc-lede">{text.dek}</p>
       </header>
+
+      <section
+        id="contribute"
+        className="pj-colab"
+        tabIndex={-1}
+        aria-labelledby="contribute-title"
+      >
+        <h2 id="contribute-title">{text.contributeTitle}</h2>
+        <p className="pj-colab__lede">{text.contributeDek}</p>
+        <ul>
+          {contribute.map((row) => (
+            <li key={row.label}>
+              <a className="btn btn--outline" href={row.href}>
+                {row.label}
+                <span className="ext" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <ol className="pj-list">
         {CONTRIBUTOR_REPOS.map((repo) => {
@@ -62,8 +94,8 @@ export function ProjectsPage() {
             orderedContributors(record?.contributors ?? []),
           )
           return (
-            <li className="pj" key={repo.slug}>
-              <article aria-labelledby={titleId}>
+            <li key={repo.slug}>
+              <Card as="article" className="pj" aria-labelledby={titleId}>
                 <div className="pj__main">
                   <p className="pj__type">{text.kinds[repo.kind]}</p>
                   <h2 className="pj__name" id={titleId}>
@@ -97,6 +129,9 @@ export function ProjectsPage() {
                         href={githubContributorsUrl(repo.slug)}
                         aria-label={text.contributors(name)}
                       >
+                        <span className="pj__who-label">
+                          {text.contributorsLabel}
+                        </span>
                         {faces.shown.map((person) => (
                           <img
                             key={person.login}
@@ -119,32 +154,11 @@ export function ProjectsPage() {
                   insurance={metrics.insurance}
                   software={metrics.software}
                 />
-              </article>
+              </Card>
             </li>
           )
         })}
       </ol>
-
-      <section
-        id="contribute"
-        className="pj-colab"
-        tabIndex={-1}
-        aria-labelledby="contribute-title"
-      >
-        <h2 id="contribute-title">{text.contributeTitle}</h2>
-        <ul>
-          {contribute.map((row) => (
-            <li key={row.label}>
-              <a className="pj-link" href={githubIssuesUrl(row.slug)}>
-                {row.label}
-                <span className="ext" aria-hidden="true">
-                  ↗
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
     </article>
   )
 }

@@ -61,6 +61,8 @@ export function formatDay(
   return withYear ? `${date} ${year}` : date
 }
 
+type IssueDraft = { title: string; body: string }
+
 type Copy = {
   title: string
   dek: string
@@ -68,10 +70,15 @@ type Copy = {
   seeData: string
   code: string
   contributors: (repo: string) => string
+  contributorsLabel: string
   contributeTitle: string
+  contributeDek: string
   propose: string
   dataset: string
   site: string
+  proposeIssue: IssueDraft
+  datasetIssue: IssueDraft
+  siteIssue: IssueDraft
   coverage: (count: string, total: string, one: boolean) => string
   products: (one: boolean) => string
   lines: () => string
@@ -96,10 +103,25 @@ const es: Copy = {
   seeData: 'Ver los datos',
   code: 'Código',
   contributors: (repo) => `Colaboradores de ${repo} en GitHub`,
+  contributorsLabel: 'Colaboradores',
   contributeTitle: 'Colabora',
+  contributeDek:
+    'Elige cómo quieres aportar. Cada opción abre una incidencia distinta.',
   propose: 'Propón un análisis',
   dataset: 'Comparte un conjunto de datos',
   site: 'Mejora esta web',
+  proposeIssue: {
+    title: 'Propuesta de análisis',
+    body: 'Qué pregunta quieres responder con los datos públicos:\n\n',
+  },
+  datasetIssue: {
+    title: 'Conjunto de datos',
+    body: 'Qué datos puedes compartir, de dónde salen y cómo se pueden reutilizar:\n\n',
+  },
+  siteIssue: {
+    title: 'Mejora de la web',
+    body: 'Qué quieres cambiar en winzu.es y por qué:\n\n',
+  },
   coverage: (count, total, one) =>
     one
       ? `${count} de las ${total} aseguradoras activas tiene productos analizados.`
@@ -126,10 +148,25 @@ const en: Copy = {
   seeData: 'See the data',
   code: 'Code',
   contributors: (repo) => `Contributors to ${repo} on GitHub`,
+  contributorsLabel: 'Contributors',
   contributeTitle: 'Contribute',
+  contributeDek:
+    'Choose how you want to contribute. Each option opens a different issue.',
   propose: 'Propose an analysis',
   dataset: 'Share a dataset',
   site: 'Improve this site',
+  proposeIssue: {
+    title: 'Analysis proposal',
+    body: 'What question do you want the public data to answer?\n\n',
+  },
+  datasetIssue: {
+    title: 'Dataset',
+    body: 'Which data can you share, where does it come from, and how can it be reused?\n\n',
+  },
+  siteIssue: {
+    title: 'Site improvement',
+    body: 'What do you want to change on winzu.es, and why?\n\n',
+  },
   coverage: (count, total, one) =>
     one
       ? `${count} of the ${total} active insurers has analysed products.`

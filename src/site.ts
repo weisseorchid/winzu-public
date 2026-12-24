@@ -34,8 +34,14 @@ export function githubRepoUrl(repo: string): string {
   return `https://github.com/${repo}`
 }
 
-export function githubIssuesUrl(repo: string): string {
-  return `https://github.com/${repo}/issues/new`
+export function githubIssuesUrl(
+  repo: string,
+  issue?: { title?: string; body?: string },
+): string {
+  const url = new URL(`https://github.com/${repo}/issues/new`)
+  if (issue?.title) url.searchParams.set('title', issue.title)
+  if (issue?.body) url.searchParams.set('body', issue.body)
+  return url.toString()
 }
 
 export function githubContributorsUrl(repo: string): string {
