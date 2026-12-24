@@ -8,14 +8,15 @@
   --text-secondary: #4a4741;
   /* #5c5852 is 7.06:1 on white and 6.31:1 on --bg. */
   --text-muted: #5c5852;
-  --text-mark: #b23a00;
+  /* Darker vermilion for marked figures. 6.32:1 on white. */
+  --text-mark: #b52a25;
   --border: #e0dfdc;
   /* #8c877d is 3.19:1 on --bg. #7b776e is the same warm grey at 3.99:1. */
   --border-strong: #7b776e;
-  --accent: #c23f00;
+  --accent: #c52e28;
   --accent-fill: var(--accent);
-  --accent-fill-hover: #b23a00;
-  --accent-fill-active: #8a2e00;
+  --accent-fill-hover: #b52a25;
+  --accent-fill-active: #8c211c;
   --on-accent: #ffffff;
   --action-ink: #2f4b6e;
   --link: var(--action-ink);

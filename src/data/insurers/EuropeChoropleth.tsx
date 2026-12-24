@@ -9,8 +9,8 @@ export type MapCountry = {
 
 /** Sequential scale endpoints matching design tokens (--border → --accent). */
 const FILL_EMPTY = '#e8e6e1'
-const FILL_LOW = '#f3d5c4'
-const FILL_HIGH = '#c23f00'
+const FILL_LOW = '#f3d3d2'
+const FILL_HIGH = '#c52e28'
 const STROKE = '#7b776e'
 
 export function EuropeChoropleth({
