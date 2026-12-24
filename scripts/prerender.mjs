@@ -482,32 +482,23 @@ function assertProjects(file, html, locale) {
   )
   assertIncludes(file, html, locale === 'es' ? '>Datos<' : '>Data<')
   assertIncludes(file, html, '>Software<')
+  assertIncludes(file, html, locale === 'es' ? '>Colabora' : '>Contribute')
   assertIncludes(
     file,
     html,
-    locale === 'es' ? 'Mejora esta web' : 'Improve this site',
+    'href="https://github.com/weisseorchid/winzu-public/blob/main/CONTRIBUTING.md"',
   )
-  assertIncludes(
-    file,
-    html,
-    locale === 'es'
-      ? 'href="https://github.com/weisseorchid/insurance-product-data-spain/issues/new?title=Propuesta+de+an%C3%A1lisis'
-      : 'href="https://github.com/weisseorchid/insurance-product-data-spain/issues/new?title=Analysis+proposal',
-  )
-  assertIncludes(
-    file,
-    html,
-    locale === 'es'
-      ? 'href="https://github.com/weisseorchid/insurance-product-data-spain/issues/new?title=Conjunto+de+datos'
-      : 'href="https://github.com/weisseorchid/insurance-product-data-spain/issues/new?title=Dataset',
-  )
-  assertIncludes(
-    file,
-    html,
-    locale === 'es'
-      ? 'href="https://github.com/weisseorchid/winzu-public/issues/new?title=Mejora+de+la+web'
-      : 'href="https://github.com/weisseorchid/winzu-public/issues/new?title=Site+improvement',
-  )
+  if (
+    page.includes('Propón un análisis') ||
+    page.includes('Propose an analysis') ||
+    page.includes('Comparte un conjunto de datos') ||
+    page.includes('Share a dataset') ||
+    page.includes('Mejora esta web') ||
+    page.includes('Improve this site') ||
+    page.includes('/issues/new')
+  ) {
+    throw new Error(`${file} still has the old contribute issue links`)
+  }
   assertIncludes(
     file,
     html,

@@ -6,9 +6,9 @@ import { useMessages } from '../i18n/useMessages'
 import { onInternalLink } from '../routing/navigate'
 import { routePath } from '../routing/route'
 import {
+  CONTRIBUTING_URL,
   CONTRIBUTOR_REPOS,
   githubContributorsUrl,
-  githubIssuesUrl,
   githubRepoName,
   githubRepoUrl,
 } from '../site'
@@ -38,22 +38,6 @@ export function ProjectsPage() {
     el.focus({ preventScroll: true })
   }, [])
 
-  const [dataRepo, siteRepo] = CONTRIBUTOR_REPOS
-  const contribute = [
-    {
-      label: text.propose,
-      href: githubIssuesUrl(dataRepo.slug, text.proposeIssue),
-    },
-    {
-      label: text.dataset,
-      href: githubIssuesUrl(dataRepo.slug, text.datasetIssue),
-    },
-    {
-      label: text.site,
-      href: githubIssuesUrl(siteRepo.slug, text.siteIssue),
-    },
-  ]
-
   return (
     <article className="shell pj-page">
       <header className="doc-header">
@@ -69,20 +53,15 @@ export function ProjectsPage() {
         tabIndex={-1}
         aria-labelledby="contribute-title"
       >
-        <h2 id="contribute-title">{text.contributeTitle}</h2>
-        <p className="pj-colab__lede">{text.contributeDek}</p>
-        <ul>
-          {contribute.map((row) => (
-            <li key={row.label}>
-              <a className="btn btn--outline" href={row.href}>
-                {row.label}
-                <span className="ext" aria-hidden="true">
-                  ↗
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <h2 id="contribute-title" className="visually-hidden">
+          {text.contributeTitle}
+        </h2>
+        <a className="btn btn--outline" href={CONTRIBUTING_URL}>
+          {text.contributeTitle}
+          <span className="ext" aria-hidden="true">
+            ↗
+          </span>
+        </a>
       </section>
 
       <ol className="pj-list">
