@@ -1,13 +1,14 @@
 import { useEffect } from 'react'
+import { Card } from '../components/Card/Card'
 import snapshot from '../content/contributors.json'
 import metricsFile from '../content/project-metrics.json'
 import { useMessages } from '../i18n/useMessages'
 import { onInternalLink } from '../routing/navigate'
 import { routePath } from '../routing/route'
 import {
+  CONTRIBUTING_URL,
   CONTRIBUTOR_REPOS,
   githubContributorsUrl,
-  githubIssuesUrl,
   githubRepoName,
   githubRepoUrl,
 } from '../site'
@@ -37,21 +38,31 @@ export function ProjectsPage() {
     el.focus({ preventScroll: true })
   }, [])
 
-  const [dataRepo, siteRepo] = CONTRIBUTOR_REPOS
-  const contribute = [
-    { label: text.propose, slug: dataRepo.slug },
-    { label: text.dataset, slug: dataRepo.slug },
-    { label: text.site, slug: siteRepo.slug },
-  ]
-
   return (
     <article className="shell pj-page">
-      <header className="pj-head">
-        <h1 id="page-title" tabIndex={-1}>
+      <header className="doc-header">
+        <h1 id="page-title" className="doc-title" tabIndex={-1}>
           {text.title}
         </h1>
-        <p className="dek">{text.dek}</p>
+        <p className="doc-lede">{text.dek}</p>
       </header>
+
+      <section
+        id="contribute"
+        className="pj-colab"
+        tabIndex={-1}
+        aria-labelledby="contribute-title"
+      >
+        <h2 id="contribute-title" className="visually-hidden">
+          {text.contributeTitle}
+        </h2>
+        <a className="btn btn--cta" href={CONTRIBUTING_URL}>
+          {text.contributeTitle}
+          <span className="ext" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </section>
 
       <ol className="pj-list">
         {CONTRIBUTOR_REPOS.map((repo) => {
@@ -62,8 +73,8 @@ export function ProjectsPage() {
             orderedContributors(record?.contributors ?? []),
           )
           return (
-            <li className="pj" key={repo.slug}>
-              <article aria-labelledby={titleId}>
+            <li key={repo.slug}>
+              <Card as="article" className="pj" aria-labelledby={titleId}>
                 <div className="pj__main">
                   <p className="pj__type">{text.kinds[repo.kind]}</p>
                   <h2 className="pj__name" id={titleId}>
@@ -97,6 +108,9 @@ export function ProjectsPage() {
                         href={githubContributorsUrl(repo.slug)}
                         aria-label={text.contributors(name)}
                       >
+                        <span className="pj__who-label">
+                          {text.contributorsLabel}
+                        </span>
                         {faces.shown.map((person) => (
                           <img
                             key={person.login}
@@ -119,32 +133,11 @@ export function ProjectsPage() {
                   insurance={metrics.insurance}
                   software={metrics.software}
                 />
-              </article>
+              </Card>
             </li>
           )
         })}
       </ol>
-
-      <section
-        id="contribute"
-        className="pj-colab"
-        tabIndex={-1}
-        aria-labelledby="contribute-title"
-      >
-        <h2 id="contribute-title">{text.contributeTitle}</h2>
-        <ul>
-          {contribute.map((row) => (
-            <li key={row.label}>
-              <a className="pj-link" href={githubIssuesUrl(row.slug)}>
-                {row.label}
-                <span className="ext" aria-hidden="true">
-                  ↗
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
     </article>
   )
 }

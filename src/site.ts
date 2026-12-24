@@ -30,12 +30,11 @@ export const CONTRIBUTOR_DENYLIST = ['cursoragent', 'frontend-bot'] as const
 
 export const INSURANCE_CODE_REPO = githubRepoUrl(CONTRIBUTOR_REPOS[0].slug)
 
+export const CONTRIBUTING_URL =
+  'https://github.com/weisseorchid/winzu-public/blob/main/CONTRIBUTING.md'
+
 export function githubRepoUrl(repo: string): string {
   return `https://github.com/${repo}`
-}
-
-export function githubIssuesUrl(repo: string): string {
-  return `https://github.com/${repo}/issues/new`
 }
 
 export function githubContributorsUrl(repo: string): string {

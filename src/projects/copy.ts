@@ -68,10 +68,8 @@ type Copy = {
   seeData: string
   code: string
   contributors: (repo: string) => string
+  contributorsLabel: string
   contributeTitle: string
-  propose: string
-  dataset: string
-  site: string
   coverage: (count: string, total: string, one: boolean) => string
   products: (one: boolean) => string
   lines: () => string
@@ -91,15 +89,13 @@ type Copy = {
 
 const es: Copy = {
   title: 'Proyectos',
-  dek: 'Datos y código públicos. Cualquiera puede aportar.',
+  dek: '¿Tienes algo que aportar?',
   kinds: { data: 'Datos', software: 'Software' },
   seeData: 'Ver los datos',
   code: 'Código',
   contributors: (repo) => `Colaboradores de ${repo} en GitHub`,
+  contributorsLabel: 'Colaboradores',
   contributeTitle: 'Colabora',
-  propose: 'Propón un análisis',
-  dataset: 'Comparte un conjunto de datos',
-  site: 'Mejora esta web',
   coverage: (count, total, one) =>
     one
       ? `${count} de las ${total} aseguradoras activas tiene productos analizados.`
@@ -121,15 +117,13 @@ const es: Copy = {
 
 const en: Copy = {
   title: 'Projects',
-  dek: 'Public data and code. Anyone can contribute.',
+  dek: 'Got something to bring?',
   kinds: { data: 'Data', software: 'Software' },
   seeData: 'See the data',
   code: 'Code',
   contributors: (repo) => `Contributors to ${repo} on GitHub`,
+  contributorsLabel: 'Contributors',
   contributeTitle: 'Contribute',
-  propose: 'Propose an analysis',
-  dataset: 'Share a dataset',
-  site: 'Improve this site',
   coverage: (count, total, one) =>
     one
       ? `${count} of the ${total} active insurers has analysed products.`

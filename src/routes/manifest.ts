@@ -97,8 +97,8 @@ export const routes = [
         en: 'Projects · winzu projects',
       },
       description: {
-        es: 'Proyectos de winzu con datos y código públicos. Cada ficha muestra el repositorio, quién colabora y cómo proponer un análisis, un conjunto de datos o un cambio.',
-        en: 'Public data and code from winzu. Each project shows its repository, who contributes, and how to propose an analysis, a dataset, or a change to the site.',
+        es: '¿Tienes algo que aportar a winzu? Puedes traer datos, código, una pieza creativa o un proyecto real. Cada ficha muestra quién colabora.',
+        en: 'Got something to bring to winzu? Bring data, code, a creative piece, or a real-world project. Each card shows the repository and who contributes.',
       },
       type: 'website',
       noindex: false,

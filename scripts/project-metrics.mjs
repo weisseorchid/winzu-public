@@ -95,15 +95,18 @@ function insuranceFromPackage(dataRepo) {
       for (const line of log ? log.split('\n') : []) {
         const [hash, date] = line.split(' ')
         if (!hash || !date) continue
+        // -z keeps non-ASCII paths unquoted. Default core.quotePath on CI
+        // would otherwise hide folders such as mapfre_españa_… from the regex.
         const names = git(dataRepo, [
           'ls-tree',
           '-r',
           '--name-only',
+          '-z',
           hash,
           'data/products_by_insurance_company',
         ])
         const insurers = names
-          .split('\n')
+          .split('\0')
           .filter((path) => pattern.test(path)).length
         const previous = points[points.length - 1]
         if (!previous || previous.insurers !== insurers) {
@@ -115,9 +118,25 @@ function insuranceFromPackage(dataRepo) {
         points[points.length - 1].insurers === insurance.insurersWithProducts
       ) {
         insurance.history = points
+      } else {
+        console.warn(
+          'insurance history skipped: reconstructed counts do not match the dataset',
+        )
       }
     } catch (error) {
       console.error('insurance history skipped:', error.message)
+    }
+  }
+  if (!insurance.history) {
+    const previousHistory = readSnapshot().insurance?.history
+    if (
+      Array.isArray(previousHistory) &&
+      previousHistory.length >= 2 &&
+      previousHistory[previousHistory.length - 1]?.insurers ===
+        insurance.insurersWithProducts
+    ) {
+      insurance.history = previousHistory
+      console.warn('insurance history: kept the committed snapshot')
     }
   }
   return insurance

@@ -74,7 +74,6 @@ function InsuranceColumn({
             formatInt(data.insurersTotal, locale),
             data.insurersWithProducts === 1,
           ),
-          width: data.coveragePct,
         }
       : null
   const products = isNumber(data.productsAnalysed)
@@ -115,12 +114,6 @@ function InsuranceColumn({
             <li className="pj-stat pj-stat--main">
               <span className="pj-n">{coverage.value}</span>
               <span className="pj-l">{coverage.sentence}</span>
-              <span className="pj-prog" aria-hidden="true">
-                <span
-                  className="pj-prog__fill"
-                  style={{ width: `${coverage.width}%` }}
-                />
-              </span>
             </li>
           ) : null}
           {products ? (

@@ -461,6 +461,13 @@ function assertProjects(file, html, locale) {
   assertIncludes(file, html, 'rel="modulepreload"')
   assertIncludes(file, html, 'id="contribute"')
   assertIncludes(file, html, 'class="pj-list"')
+  const contributeAt = page.indexOf('id="contribute"')
+  const listAt = page.indexOf('class="pj-list"')
+  if (contributeAt < 0 || listAt < 0 || contributeAt > listAt) {
+    throw new Error(
+      `${file} contribute section should come before the project list`,
+    )
+  }
   assertIncludes(
     file,
     html,
@@ -469,26 +476,31 @@ function assertProjects(file, html, locale) {
   assertIncludes(
     file,
     html,
-    locale === 'es'
-      ? 'Datos y código públicos. Cualquiera puede aportar.'
-      : 'Public data and code. Anyone can contribute.',
+    locale === 'es' ? '¿Tienes algo que aportar?' : 'Got something to bring?',
   )
   assertIncludes(file, html, locale === 'es' ? '>Datos<' : '>Data<')
   assertIncludes(file, html, '>Software<')
+  assertIncludes(file, html, locale === 'es' ? '>Colabora' : '>Contribute')
   assertIncludes(
     file,
     html,
-    locale === 'es' ? 'Mejora esta web' : 'Improve this site',
+    'href="https://github.com/weisseorchid/winzu-public/blob/main/CONTRIBUTING.md"',
   )
+  if (
+    page.includes('Propón un análisis') ||
+    page.includes('Propose an analysis') ||
+    page.includes('Comparte un conjunto de datos') ||
+    page.includes('Share a dataset') ||
+    page.includes('Mejora esta web') ||
+    page.includes('Improve this site') ||
+    page.includes('/issues/new')
+  ) {
+    throw new Error(`${file} still has the old contribute issue links`)
+  }
   assertIncludes(
     file,
     html,
-    'href="https://github.com/weisseorchid/insurance-product-data-spain/issues/new"',
-  )
-  assertIncludes(
-    file,
-    html,
-    'href="https://github.com/weisseorchid/winzu-public/issues/new"',
+    locale === 'es' ? '>Colaboradores<' : '>Contributors<',
   )
   assertIncludes(
     file,
@@ -552,14 +564,18 @@ function assertProjects(file, html, locale) {
   )
   if (metrics.insurance?.coveragePct != null) {
     assertIncludes(file, html, 'pj-stat--main')
-    assertIncludes(file, html, 'pj-prog')
     assertIncludes(
       file,
       html,
       locale === 'es' ? 'productos analizados' : 'analysed products',
     )
   }
-  if ((metrics.insurance?.history?.length ?? 0) >= 3) {
+  if (metrics.insurance) {
+    if ((metrics.insurance.history?.length ?? 0) < 3) {
+      throw new Error(
+        `${file} insurance history is missing from project metrics`,
+      )
+    }
     assertIncludes(
       file,
       html,
