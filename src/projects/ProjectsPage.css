@@ -297,8 +297,55 @@
 
 .pj-colab .btn {
   width: 100%;
-  gap: var(--space-1);
+  gap: var(--space-2);
   justify-self: start;
+  border-radius: var(--radius-md);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.pj-colab .btn .ext {
+  display: inline-block;
+  transition: transform 160ms ease;
+}
+
+.pj-colab .btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.pj-colab .btn:focus-visible .ext {
+  transform: translate(2px, -2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pj-colab .btn:hover .ext {
+    transform: translate(2px, -2px);
+  }
+}
+
+.pj-colab .btn:active {
+  transform: translateY(1px);
+}
+
+.pj-colab .btn:active .ext {
+  transform: translate(1px, -1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-colab .btn,
+  .pj-colab .btn .ext {
+    transition: none;
+  }
+
+  .pj-colab .btn:focus-visible .ext,
+  .pj-colab .btn:hover .ext,
+  .pj-colab .btn:active,
+  .pj-colab .btn:active .ext {
+    transform: none;
+  }
 }
 
 .pj-list {

@@ -56,7 +56,7 @@ export function ProjectsPage() {
         <h2 id="contribute-title" className="visually-hidden">
           {text.contributeTitle}
         </h2>
-        <a className="btn btn--outline" href={CONTRIBUTING_URL}>
+        <a className="btn btn--cta" href={CONTRIBUTING_URL}>
           {text.contributeTitle}
           <span className="ext" aria-hidden="true">
             ↗
