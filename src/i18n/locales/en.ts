@@ -17,13 +17,14 @@ export const en = {
   legal: {
     terms: 'Terms',
     privacy: 'Privacy',
+    hub: 'Legal',
+    manageCookies: 'Manage cookies',
     updated: 'Updated',
     loading: 'Loading…',
   },
   footer: {
     copyright: '© 2026 winzu',
-    github: 'GitHub',
-    cookies: 'Cookies',
+    legal: 'Legal',
   },
   nav: {
     label: 'Site',

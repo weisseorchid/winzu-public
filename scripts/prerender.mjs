@@ -131,6 +131,10 @@ function assertRouting() {
     ['/about/', 'projects', '/projects/', 'es'],
     ['/en/about', 'projects', '/en/projects/', 'en'],
     ['/en/about/', 'projects', '/en/projects/', 'en'],
+    ['/legal', 'legal', '/legal/', 'es'],
+    ['/legal/', 'legal', '/legal/', 'es'],
+    ['/en/legal', 'legal', '/en/legal/', 'en'],
+    ['/en/legal/', 'legal', '/en/legal/', 'en'],
     ['/privacy/', 'privacy', '/privacy/', 'es'],
     ['/en/privacy/', 'privacy', '/en/privacy/', 'en'],
     ['/terms/', 'terms', '/terms/', 'es'],
@@ -325,7 +329,44 @@ function verifyOutput() {
     ) {
       assertProjects(target.file, html, target.locale)
     }
+    if (target.pathname === '/legal/' || target.pathname === '/en/legal/') {
+      assertIncludes(target.file, html, 'legal-hub')
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es' ? '>Aviso legal</h1>' : '>Legal</h1>',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es' ? 'href="/privacy/"' : 'href="/en/privacy/"',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es' ? 'href="/terms/"' : 'href="/en/terms/"',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es' ? 'Gestionar cookies' : 'Manage cookies',
+      )
+      assertIncludes(
+        target.file,
+        html,
+        target.locale === 'es' ? 'href="/legal/"' : 'href="/en/legal/"',
+      )
+      assertLangLink(
+        target.file,
+        html,
+        target.locale === 'es' ? '/en/legal/' : '/legal/',
+        target.locale === 'es' ? 'en' : 'es',
+      )
+    }
     if (target.pathname === '/privacy/' || target.pathname === '/en/privacy/') {
+      assertIncludes(target.file, html, 'legal-body')
+    }
+    if (target.pathname === '/terms/' || target.pathname === '/en/terms/') {
       assertIncludes(target.file, html, 'legal-body')
     }
     if (

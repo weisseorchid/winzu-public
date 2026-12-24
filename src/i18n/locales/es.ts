@@ -19,13 +19,14 @@ export const es: Messages = {
   legal: {
     terms: 'Condiciones',
     privacy: 'Privacidad',
+    hub: 'Aviso legal',
+    manageCookies: 'Gestionar cookies',
     updated: 'Actualizado',
     loading: 'Cargando…',
   },
   footer: {
     copyright: '© 2026 winzu',
-    github: 'GitHub',
-    cookies: 'Cookies',
+    legal: 'Aviso legal',
   },
   nav: {
     label: 'Sitio',

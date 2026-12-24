@@ -105,6 +105,24 @@ export const routes = [
     },
   },
   {
+    id: 'legal',
+    path: { es: '/legal/', en: '/en/legal/' },
+    module: 'src/legal/LegalHubPage.tsx',
+    lastmod: '2026-12-24',
+    head: {
+      title: {
+        es: 'Aviso legal · winzu projects',
+        en: 'Legal · winzu projects',
+      },
+      description: {
+        es: 'Aviso legal de winzu.es: política de privacidad, condiciones de uso y gestión de cookies, para consultar los textos y cambiar o retirar el consentimiento.',
+        en: 'Legal notice for winzu.es: the privacy policy, terms of use, and cookie settings, so you can read each document and change or withdraw consent.',
+      },
+      type: 'website',
+      noindex: false,
+    },
+  },
+  {
     id: 'privacy',
     path: { es: '/privacy/', en: '/en/privacy/' },
     module: 'src/legal/LegalPage.tsx',

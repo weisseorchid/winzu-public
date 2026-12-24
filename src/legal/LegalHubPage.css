@@ -1,0 +1,75 @@
+.legal-hub {
+  max-width: 42rem;
+  margin-top: var(--space-6);
+}
+
+.legal-hub__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  list-style: none;
+}
+
+.legal-hub__list a,
+.legal-hub__cookies {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+.legal-hub__list a {
+  text-decoration: none;
+}
+
+.legal-hub__icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.legal-hub__label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.legal-hub__list a:hover .legal-hub__label,
+.legal-hub__cookies:hover .legal-hub__label {
+  text-decoration-thickness: 2px;
+}
+
+.legal-hub__cookies {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.legal-hub__cookies:hover {
+  color: var(--link-hover);
+}
+
+.legal-hub__list a:focus-visible,
+.legal-hub__cookies:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.legal-hub__cookies:focus-visible {
+  color: var(--link-hover);
+}

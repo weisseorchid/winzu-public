@@ -1,5 +1,3 @@
-export const GITHUB_ORG = 'https://github.com/weisseorchid'
-
 /** Repos on the projects page, in display order. */
 export const CONTRIBUTOR_REPOS = [
   {
