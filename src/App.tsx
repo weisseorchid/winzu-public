@@ -5,7 +5,6 @@ import {
   type ReactNode,
 } from 'react'
 import { CookieBanner } from './components/CookieBanner/CookieBanner'
-import { ExternalText } from './components/ExternalText'
 import { LanguageSwitch } from './components/LanguageSwitch/LanguageSwitch'
 import { SiteNav } from './components/SiteNav/SiteNav'
 import {
@@ -24,6 +23,7 @@ import { useMessages } from './i18n/useMessages'
 import {
   InsightsPage,
   InsurersPage,
+  LegalHubPage,
   LegalPage,
   NotFoundPage,
   ProjectsPage,
@@ -33,11 +33,11 @@ import { LazyRoute } from './routing/LazyRoute'
 import { routePath, type Locale, type RouteId } from './routing/route'
 import { useRouteState } from './routing/useRoute'
 import { DocumentHead } from './seo/DocumentHead'
-import { GITHUB_ORG } from './site'
 
 const DOCUMENT_ROUTES = new Set<RouteId>([
   'insights',
   'projects',
+  'legal',
   'privacy',
   'terms',
   'insurers',
@@ -115,6 +115,11 @@ function App() {
             <ProjectsPage />
           </PageRoute>
         ) : null}
+        {route === 'legal' ? (
+          <PageRoute locale={locale} label={t('legal.loading')}>
+            <LegalHubPage onManageCookies={() => setCookiesForced(true)} />
+          </PageRoute>
+        ) : null}
         {route === 'privacy' || route === 'terms' ? (
           <PageRoute locale={locale} label={t('legal.loading')}>
             <LegalPage />
@@ -140,22 +145,9 @@ function App() {
         <div className="shell">
           <p className="site-footer__row">
             <span>{t('footer.copyright')}</span>
-            <a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">
-              <ExternalText>{t('footer.github')}</ExternalText>
+            <a href={routePath('legal', locale)} onClick={onInternalLink}>
+              {t('footer.legal')}
             </a>
-            <a href={routePath('privacy', locale)} onClick={onInternalLink}>
-              {t('legal.privacy')}
-            </a>
-            <a href={routePath('terms', locale)} onClick={onInternalLink}>
-              {t('legal.terms')}
-            </a>
-            <button
-              type="button"
-              className="site-footer__cookies"
-              onClick={() => setCookiesForced(true)}
-            >
-              {t('footer.cookies')}
-            </button>
           </p>
         </div>
       </footer>

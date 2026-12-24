@@ -1,8 +1,10 @@
-import { lazy, type ComponentType } from 'react'
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import type { LegalHubPageProps } from '../legal/LegalHubPage'
 import type { RouteId } from './route'
 
 type PageModule = { default: ComponentType }
-type PageId = 'insights' | 'projects' | 'legal' | 'insurers' | 'notFound'
+type PageId =
+  'insights' | 'projects' | 'legal' | 'legalHub' | 'insurers' | 'notFound'
 
 const loaders: Record<PageId, () => Promise<PageModule>> = {
   insights: () =>
@@ -16,6 +18,10 @@ const loaders: Record<PageId, () => Promise<PageModule>> = {
   legal: () =>
     import('../legal/LegalPage').then((module) => ({
       default: module.LegalPage,
+    })),
+  legalHub: () =>
+    import('../legal/LegalHubPage').then((module) => ({
+      default: module.LegalHubPage as ComponentType,
     })),
   insurers: () =>
     import('../data/insurers/InsurersPage').then((module) => ({
@@ -31,6 +37,7 @@ const pageByRoute = {
   home: null,
   insights: 'insights',
   projects: 'projects',
+  legal: 'legalHub',
   privacy: 'legal',
   terms: 'legal',
   insurers: 'insurers',
@@ -95,5 +102,8 @@ export function preloadRoute(id: RouteId): Promise<void> {
 export const InsightsPage = lazyPage('insights')
 export const ProjectsPage = lazyPage('projects')
 export const LegalPage = lazyPage('legal')
+export const LegalHubPage = lazyPage('legalHub') as LazyExoticComponent<
+  ComponentType<LegalHubPageProps>
+>
 export const InsurersPage = lazyPage('insurers')
 export const NotFoundPage = lazyPage('notFound')
