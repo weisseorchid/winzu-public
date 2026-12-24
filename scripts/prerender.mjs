@@ -476,9 +476,7 @@ function assertProjects(file, html, locale) {
   assertIncludes(
     file,
     html,
-    locale === 'es'
-      ? 'Datos y código públicos. Cualquiera puede aportar.'
-      : 'Public data and code. Anyone can contribute.',
+    locale === 'es' ? '¿Tienes algo que aportar?' : 'Got something to bring?',
   )
   assertIncludes(file, html, locale === 'es' ? '>Datos<' : '>Data<')
   assertIncludes(file, html, '>Software<')

@@ -1,6 +1,6 @@
 # Cómo colaborar
 
-winzu publica datos y código. Puedes proponer un análisis, compartir un conjunto de datos o mejorar esta web.
+winzu está abierto a aportaciones de cualquier tipo, incluidos datos, código, arte u otras piezas creativas, y proyectos en el mundo real.
 
 ## Datos
 
@@ -17,7 +17,7 @@ Los cambios en winzu.es corresponden a [winzu-public](https://github.com/weisseo
 
 ## English
 
-winzu publishes data and code. You can propose an analysis, share a dataset, or improve this site.
+winzu is open to contributions of any kind, including data, code, art or other creative pieces, and real-world projects.
 
 ### Data
 

@@ -89,7 +89,7 @@ type Copy = {
 
 const es: Copy = {
   title: 'Proyectos',
-  dek: 'Datos y código públicos. Cualquiera puede aportar.',
+  dek: '¿Tienes algo que aportar?',
   kinds: { data: 'Datos', software: 'Software' },
   seeData: 'Ver los datos',
   code: 'Código',
@@ -117,7 +117,7 @@ const es: Copy = {
 
 const en: Copy = {
   title: 'Projects',
-  dek: 'Public data and code. Anyone can contribute.',
+  dek: 'Got something to bring?',
   kinds: { data: 'Data', software: 'Software' },
   seeData: 'See the data',
   code: 'Code',
