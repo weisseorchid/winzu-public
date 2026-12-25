@@ -1,4 +1,4 @@
-/** Autonomous two-brush ink simulation. No pointer input. */
+/** Autonomous two-brush ink simulation. No pointer input. Brushes stay invisible. */
 
 const VERMILION = '#C52E28'
 const CHARCOAL = '#252321'
@@ -6,9 +6,9 @@ const CHARCOAL = '#252321'
 const BRISTLE_COUNT = 44
 const DPR_CAP = 2
 const FADE_EVERY = 2
-const FADE_ALPHA = 0.016
-const GHOST_SCRUB_EVERY = 75
-const GHOST_ALPHA_CUTOFF = 10
+const FADE_ALPHA = 0.017
+const GHOST_SCRUB_EVERY = 90
+const GHOST_ALPHA_CUTOFF = 12
 const BRUSH_SCALE = 1.3
 
 type BrushKind = 'vermilion' | 'charcoal'
@@ -24,6 +24,7 @@ interface Bristle {
   vy: number
   ink: number
   seed: number
+  paintTravel: number
 }
 
 interface Brush {
@@ -41,6 +42,7 @@ interface Brush {
   ink: number
   turnTimer: number
   phase: number
+  paintTravel: number
   bristles: Bristle[]
 }
 
@@ -50,6 +52,11 @@ interface Compass {
   vx: number
   vy: number
   phase: number
+}
+
+interface Point {
+  x: number
+  y: number
 }
 
 export interface GesturesEngine {
@@ -77,6 +84,11 @@ function hash(n: number) {
   return x - Math.floor(x)
 }
 
+function smoothstep(t: number) {
+  const x = clamp(t, 0, 1)
+  return x * x * (3 - 2 * x)
+}
+
 function hexToRgb(hex: string): [number, number, number] {
   const value = hex.replace('#', '')
   return [
@@ -93,8 +105,9 @@ function makeBristles(kind: BrushKind): Bristle[] {
   const bristles: Bristle[] = []
   for (let i = 0; i < BRISTLE_COUNT; i += 1) {
     const t = i / (BRISTLE_COUNT - 1)
+    const jitter = (hash(i * 7.3 + (kind === 'charcoal' ? 2 : 0)) - 0.5) * 0.05
     bristles.push({
-      across: (t - 0.5) * 2,
+      across: clamp((t - 0.5) * 2 + jitter, -1, 1),
       length: 0.82 + hash(i * 13.1 + (kind === 'charcoal' ? 5 : 1)) * 0.28,
       x: 0,
       y: 0,
@@ -104,6 +117,7 @@ function makeBristles(kind: BrushKind): Bristle[] {
       vy: 0,
       ink: 0.92,
       seed: hash(i * 91.7 + (kind === 'charcoal' ? 4 : 1)),
+      paintTravel: 0,
     })
   }
   return bristles
@@ -130,6 +144,7 @@ function makeBrush(
     ink: 1,
     turnTimer: 0.4,
     phase: kind === 'vermilion' ? 0.15 : 1.9,
+    paintTravel: 0,
     bristles: makeBristles(kind),
   }
 }
@@ -190,6 +205,9 @@ export function createGesturesEngine({
   const brushScale = () =>
     clamp(Math.min(cssWidth, cssHeight) / 720, 0.72, 1.15) * BRUSH_SCALE
 
+  const paintScale = () =>
+    clamp(Math.min(cssWidth, cssHeight) / 720, 0.78, 1.28) * 1.55
+
   const nominalReach = () => {
     const scale = brushScale()
     return (78 + 13 + 22) * scale
@@ -244,14 +262,23 @@ export function createGesturesEngine({
     brushes[1].angle = 0.58
     brushes[1].reach = projectedReach(brushes[1], reach * 0.94)
     for (const brush of brushes) {
+      brush.paintTravel = 0
       placeTip(brush)
       settleBristles(brush)
     }
   }
 
   const bristleSpread = (brush: Brush) => {
-    const base = (brush.kind === 'vermilion' ? 4.8 : 3.6) * BRUSH_SCALE
-    return base * (0.78 + brush.pressure * 0.42)
+    const wet = brush.kind === 'vermilion'
+    const base = (wet ? 22 : 12.2) * paintScale()
+    const press = 0.78 + brush.pressure * 0.34
+    const slow = 1 / (1 + brush.speed / (wet ? 140 : 90))
+    return base * press * (0.86 + 0.14 * slow)
+  }
+
+  const packedAcross = (across: number, wet: boolean) => {
+    const sign = across < 0 ? -1 : 1
+    return sign * Math.abs(across) ** (wet ? 1.48 : 1.22)
   }
 
   const tipTarget = (brush: Brush, bristle: Bristle) => {
@@ -260,14 +287,24 @@ export function createGesturesEngine({
     const tx = -ny
     const ty = nx
     const spread = bristleSpread(brush)
+    const across = packedAcross(bristle.across, brush.kind === 'vermilion')
+    const outer = Math.abs(bristle.across)
     const drag =
-      (brush.kind === 'vermilion' ? 7 : 5.5) * bristle.length * BRUSH_SCALE
+      (brush.kind === 'vermilion' ? 6.2 : 4.8) *
+      bristle.length *
+      paintScale() *
+      (0.55 + outer * 0.7)
     const bend =
       Math.sin(elapsed * 6.5 + bristle.seed * 14) *
-      (brush.kind === 'vermilion' ? 0.55 : 0.28)
+      (brush.kind === 'vermilion' ? 0.42 : 0.24)
+    const fray =
+      (bristle.seed - 0.5) *
+      (brush.kind === 'vermilion' ? 1.6 : 2.2) *
+      paintScale() *
+      outer
     return {
-      x: brush.x + tx * (bristle.across * spread + bend) - nx * drag,
-      y: brush.y + ty * (bristle.across * spread + bend) - ny * drag,
+      x: brush.x + tx * (across * spread + bend) - nx * drag + tx * fray,
+      y: brush.y + ty * (across * spread + bend) - ny * drag + ty * fray,
     }
   }
 
@@ -280,6 +317,7 @@ export function createGesturesEngine({
       bristle.py = target.y
       bristle.vx = 0
       bristle.vy = 0
+      bristle.paintTravel = 0
     }
   }
 
@@ -391,6 +429,7 @@ export function createGesturesEngine({
     if (brush.speed > 0.4) {
       brush.heading = Math.atan2(brush.vy, brush.vx)
     }
+    brush.paintTravel += brush.speed * dt
 
     const deplete = brush.kind === 'vermilion' ? 0.035 : 0.055
     brush.ink = clamp(brush.ink - deplete * dt, 0.12, 1)
@@ -398,23 +437,26 @@ export function createGesturesEngine({
   }
 
   const stepBristles = (brush: Brush, dt: number) => {
-    const stiffness = brush.kind === 'vermilion' ? 92 : 118
-    const damping = brush.kind === 'vermilion' ? 14 : 17
-    const friction = brush.kind === 'vermilion' ? 0.16 : 0.26
+    const wet = brush.kind === 'vermilion'
+    const stiffness = wet ? 92 : 118
+    const damping = wet ? 14 : 17
+    const friction = wet ? 0.16 : 0.26
 
     for (const bristle of brush.bristles) {
       bristle.px = bristle.x
       bristle.py = bristle.y
       const target = tipTarget(brush, bristle)
-      const ax = (target.x - bristle.x) * stiffness - bristle.vx * damping
-      const ay = (target.y - bristle.y) * stiffness - bristle.vy * damping
+      const outer = Math.abs(bristle.across)
+      const hairStiffness = stiffness * (1 - outer * 0.12)
+      const ax = (target.x - bristle.x) * hairStiffness - bristle.vx * damping
+      const ay = (target.y - bristle.y) * hairStiffness - bristle.vy * damping
       bristle.vx = (bristle.vx + ax * dt) * (1 - friction * dt * 6)
       bristle.vy = (bristle.vy + ay * dt) * (1 - friction * dt * 6)
       bristle.x += bristle.vx * dt
       bristle.y += bristle.vy * dt
 
       const load = brush.ink * (0.62 + brush.pressure * 0.38)
-      const drain = brush.kind === 'vermilion' ? 0.08 : 0.14
+      const drain = wet ? 0.08 : 0.14
       bristle.ink = clamp(bristle.ink - drain * dt + 0.1 * dt, 0.08, load)
     }
   }
@@ -422,77 +464,69 @@ export function createGesturesEngine({
   const stampBrush = (brush: Brush) => {
     const rgb = brush.kind === 'vermilion' ? VERMILION_RGB : CHARCOAL_RGB
     const wet = brush.kind === 'vermilion'
-    const slow = brush.speed < (wet ? 58 : 32)
+    const scale = paintScale()
+    const fast = brush.speed > (wet ? 92 : 58)
+    if (brush.paintTravel < 26 * scale) return
+    if (brush.speed < 10) {
+      for (const bristle of brush.bristles) bristle.paintTravel = 0
+      return
+    }
 
-    inkCtx.lineCap = 'round'
+    inkCtx.lineCap = 'butt'
     inkCtx.lineJoin = 'round'
 
     for (const bristle of brush.bristles) {
       const dx = bristle.x - bristle.px
       const dy = bristle.y - bristle.py
       const dist = Math.hypot(dx, dy)
-      const dry = bristle.ink < 0.34 || brush.ink < 0.3
-      if (dry) {
-        stampDry(bristle, rgb, wet)
+      if (dist < 0.45) {
+        bristle.paintTravel = 0
         continue
       }
+      if (dist < 0.7) continue
+      if (dist > 42 * scale) {
+        bristle.paintTravel = 0
+        continue
+      }
+      bristle.paintTravel += dist
+      if (bristle.paintTravel < (wet ? 12 : 9) * scale) continue
 
+      const outer = Math.abs(bristle.across)
+      const core = 1 - smoothstep((outer - 0.18) / 0.62)
+      const edge = smoothstep((outer - 0.34) / 0.5)
+      const along = Math.floor(
+        brush.paintTravel / ((wet ? 16 : 11) * scale) + bristle.seed * 8,
+      )
+      const gap = hash(bristle.seed * 53 + along * 3.1 + brush.phase * 0.17)
+      const skipChance =
+        (wet ? 0.004 : 0.02) * (1 - core) +
+        edge * (wet ? 0.2 + (fast ? 0.22 : 0.08) : 0.32 + (fast ? 0.2 : 0.1)) +
+        (1 - core) * (wet ? 0.03 : 0.08)
+      if (gap < skipChance) continue
+      if (!wet && bristle.ink < 0.3 && edge > 0.28 && gap < 0.7) continue
+      if (!wet && brush.ink < 0.32 && outer > 0.45 && gap < 0.55) continue
+
+      const shade = wet
+        ? 0.96 + bristle.seed * 0.04
+        : 0.92 + bristle.seed * 0.08
       const alpha =
-        (wet ? 0.36 : 0.58) * bristle.ink * (0.7 + brush.pressure * 0.3)
-      inkCtx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`
-      inkCtx.lineWidth =
-        (wet ? 0.82 : 0.7) *
-        (0.75 + brush.pressure * 0.35) *
-        bristle.length *
-        BRUSH_SCALE
+        (wet ? 0.94 : 0.9) *
+        Math.max(bristle.ink, wet ? 0.82 : 0.7) *
+        (0.72 + core * 0.28)
+      inkCtx.strokeStyle = `rgba(${Math.round(rgb[0] * shade)}, ${Math.round(rgb[1] * shade)}, ${Math.round(rgb[2] * shade)}, ${alpha})`
+      inkCtx.lineWidth = Math.max(
+        0.7,
+        (wet ? 1.72 : 1.08) *
+          (0.86 + brush.pressure * 0.2) *
+          bristle.length *
+          scale *
+          (0.52 + core * 0.92) *
+          (0.9 + bristle.seed * 0.18),
+      )
       inkCtx.beginPath()
       inkCtx.moveTo(bristle.px, bristle.py)
       inkCtx.lineTo(bristle.x, bristle.y)
       inkCtx.stroke()
-
-      inkCtx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha * 0.9})`
-      inkCtx.beginPath()
-      inkCtx.arc(bristle.x, bristle.y, inkCtx.lineWidth * 0.48, 0, Math.PI * 2)
-      inkCtx.fill()
-
-      if (wet && slow && dist < 1.8) {
-        inkCtx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${0.06 + bristle.ink * 0.05})`
-        inkCtx.beginPath()
-        inkCtx.ellipse(
-          bristle.x,
-          bristle.y,
-          (1.7 + brush.pressure * 0.8) * BRUSH_SCALE,
-          (1.15 + brush.pressure * 0.4) * BRUSH_SCALE,
-          brush.heading,
-          0,
-          Math.PI * 2,
-        )
-        inkCtx.fill()
-      }
-    }
-  }
-
-  const stampDry = (
-    bristle: Bristle,
-    rgb: [number, number, number],
-    wet: boolean,
-  ) => {
-    const dx = bristle.x - bristle.px
-    const dy = bristle.y - bristle.py
-    const dist = Math.max(Math.hypot(dx, dy), 0.5)
-    const steps = Math.max(2, Math.ceil(dist / 1.15))
-    for (let i = 0; i <= steps; i += 1) {
-      const t = i / steps
-      const grain = hash(
-        bristle.seed * 40 + fadeTick * 0.13 + i * 2.7 + bristle.x,
-      )
-      if (grain < (wet ? 0.34 : 0.48)) continue
-      const x = bristle.px + dx * t
-      const y = bristle.py + dy * t
-      const alpha = (0.12 + bristle.ink * 0.22) * (0.45 + grain * 0.55)
-      inkCtx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`
-      const size = (0.4 + grain * 0.65) * BRUSH_SCALE
-      inkCtx.fillRect(x, y, size, size * (0.55 + grain * 0.5))
     }
   }
 
@@ -504,26 +538,102 @@ export function createGesturesEngine({
     visibleCtx.restore()
   }
 
-  const drawStaticStroke = (
-    color: string,
-    width: number,
+  const drawStaticRibbon = (
+    maxWidth: number,
     points: Array<[number, number]>,
+    dry: boolean,
   ) => {
     if (points.length < 2) return
-    inkCtx.strokeStyle = color
-    inkCtx.lineWidth = width
-    inkCtx.lineCap = 'round'
-    inkCtx.lineJoin = 'round'
-    inkCtx.beginPath()
-    inkCtx.moveTo(points[0][0], points[0][1])
-    for (let i = 1; i < points.length - 1; i += 1) {
-      const midX = (points[i][0] + points[i + 1][0]) / 2
-      const midY = (points[i][1] + points[i + 1][1]) / 2
-      inkCtx.quadraticCurveTo(points[i][0], points[i][1], midX, midY)
+    const left: Point[] = []
+    const right: Point[] = []
+    for (let i = 0; i < points.length; i += 1) {
+      const prev = points[Math.max(0, i - 1)]
+      const next = points[Math.min(points.length - 1, i + 1)]
+      const dx = next[0] - prev[0]
+      const dy = next[1] - prev[1]
+      const len = Math.max(Math.hypot(dx, dy), 0.001)
+      const tx = -dy / len
+      const ty = dx / len
+      const t = i / (points.length - 1)
+      const envelope = 0.78 + 0.22 * Math.sin(Math.PI * t) ** (dry ? 0.7 : 0.8)
+      const endHold =
+        (0.78 + 0.22 * smoothstep(t / 0.08)) *
+        (1 - 0.08 * smoothstep((t - 0.9) / 0.1))
+      const width = maxWidth * (0.7 + 0.3 * envelope) * endHold
+      left.push({
+        x: points[i][0] + tx * width * 0.5,
+        y: points[i][1] + ty * width * 0.5,
+      })
+      right.push({
+        x: points[i][0] - tx * width * 0.5,
+        y: points[i][1] - ty * width * 0.5,
+      })
     }
-    const last = points[points.length - 1]
-    inkCtx.lineTo(last[0], last[1])
-    inkCtx.stroke()
+
+    inkCtx.lineCap = 'butt'
+    inkCtx.lineJoin = 'round'
+    const filaments = dry ? 36 : 46
+    for (let f = 0; f < filaments; f += 1) {
+      const rawAcross =
+        ((f + hash(f * 3.7 + (dry ? 1.4 : 0.2)) * 0.9) / filaments - 0.5) * 1.96
+      const across =
+        Math.sign(rawAcross) * Math.abs(rawAcross) ** (dry ? 1.18 : 1.4)
+      const outer = Math.abs(rawAcross)
+      const core = 1 - smoothstep((outer - 0.16) / 0.58)
+      const hairStart =
+        hash(f * 5.7 + (dry ? 2.2 : 0.4)) * (dry ? 0.04 : 0.03) +
+        outer * (dry ? 0.018 : 0.012)
+      const hairEnd =
+        0.96 +
+        hash(f * 8.3 + (dry ? 1.6 : 0.9)) * 0.04 -
+        outer * (dry ? 0.018 : 0.01)
+      const shade = dry
+        ? 0.94 + hash(f * 2.4) * 0.06
+        : 0.96 + hash(f * 2.4) * 0.04
+      inkCtx.strokeStyle = dry
+        ? `rgba(${Math.round(37 * shade)}, ${Math.round(35 * shade)}, ${Math.round(33 * shade)}, ${0.78 + core * 0.2})`
+        : `rgba(${Math.round(197 * shade)}, ${Math.round(46 * shade)}, ${Math.round(40 * shade)}, ${0.86 + core * 0.12})`
+      inkCtx.lineWidth =
+        (dry ? 1.02 : 1.28) *
+        paintScale() *
+        (0.58 + core * 0.72) *
+        (0.86 + hash(f * 4.9) * 0.28)
+      inkCtx.beginPath()
+      let drawing = false
+      for (let i = 0; i < points.length; i += 1) {
+        const t = i / (points.length - 1)
+        const spread = 0.92 + 0.08 * Math.sin(Math.PI * t)
+        const x = lerp(left[i].x, right[i].x, 0.5 + across * 0.48 * spread)
+        const y = lerp(left[i].y, right[i].y, 0.5 + across * 0.48 * spread)
+        const edge = smoothstep((outer - 0.38) / 0.5)
+        const tipFray =
+          t > 0.9 &&
+          hash(f * 4.4 + Math.floor(i / 2) + (dry ? 1.8 : 0.3)) <
+            0.16 + outer * 0.4
+        const gap =
+          t < hairStart ||
+          t > hairEnd ||
+          tipFray ||
+          (dry
+            ? hash(f * 9.1 + Math.floor(i / 3) * 1.7 + f) <
+              0.03 * (1 - core) + edge * (0.32 + outer * 0.26)
+            : hash(f * 6.4 + Math.floor(i / 4) * 2.1 + f) <
+              0.015 * (1 - core) + edge * 0.34)
+        if (gap) {
+          if (drawing) inkCtx.stroke()
+          inkCtx.beginPath()
+          drawing = false
+          continue
+        }
+        if (!drawing) {
+          inkCtx.moveTo(x, y)
+          drawing = true
+        } else {
+          inkCtx.lineTo(x, y)
+        }
+      }
+      if (drawing) inkCtx.stroke()
+    }
   }
 
   return {
@@ -548,53 +658,70 @@ export function createGesturesEngine({
       inkCtx.clearRect(0, 0, cssWidth, cssHeight)
       const w = cssWidth
       const h = cssHeight
-      const reach = nominalReach()
-      compass.x = w * 0.5
-      compass.y = h * 0.46
-      brushes[0].angle = -0.85
-      brushes[0].reach = reach * 1.12
-      brushes[0].heading = -0.2
-      brushes[1].angle = 0.62
-      brushes[1].reach = reach * 0.7
-      brushes[1].heading = 0.35
-      placeTip(brushes[0])
-      placeTip(brushes[1])
-      const spiralPoints = (
-        startAngle: number,
-        endAngle: number,
-        startReach: number,
-        endReach: number,
-        steps: number,
-        bow: number,
-      ) => {
+      const sweepPoints = (samples: Array<[number, number]>, steps: number) => {
         const points: Array<[number, number]> = []
         for (let i = 0; i <= steps; i += 1) {
           const t = i / steps
-          const eased = t * t * (3 - 2 * t)
-          const angle = lerp(startAngle, endAngle, t)
-          const radius =
-            lerp(startReach, endReach, eased) + Math.sin(t * Math.PI) * bow
-          points.push([
-            compass.x + Math.cos(angle) * radius,
-            compass.y + Math.sin(angle) * radius,
-          ])
+          const scaled = t * (samples.length - 1)
+          const index = Math.min(samples.length - 2, Math.floor(scaled))
+          const local = scaled - index
+          const p0 = samples[Math.max(0, index - 1)]
+          const p1 = samples[index]
+          const p2 = samples[index + 1]
+          const p3 = samples[Math.min(samples.length - 1, index + 2)]
+          const local2 = local * local
+          const local3 = local2 * local
+          const x =
+            0.5 *
+            (2 * p1[0] +
+              (-p0[0] + p2[0]) * local +
+              (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * local2 +
+              (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * local3)
+          const y =
+            0.5 *
+            (2 * p1[1] +
+              (-p0[1] + p2[1]) * local +
+              (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * local2 +
+              (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * local3)
+          points.push([x * w, y * h])
         }
         return points
       }
-      drawStaticStroke(
-        'rgba(197, 46, 40, 0.62)',
-        2.2 * BRUSH_SCALE,
-        spiralPoints(-2.85, 0.15, reach * 0.5, reach * 1.2, 22, reach * 0.16),
+      drawStaticRibbon(
+        54 * paintScale(),
+        sweepPoints(
+          [
+            [0.05, 0.64],
+            [0.16, 0.5],
+            [0.28, 0.4],
+            [0.4, 0.44],
+            [0.52, 0.54],
+            [0.64, 0.46],
+            [0.76, 0.32],
+            [0.88, 0.24],
+            [0.96, 0.22],
+          ],
+          72,
+        ),
+        false,
       )
-      drawStaticStroke(
-        'rgba(197, 46, 40, 0.46)',
-        1.5 * BRUSH_SCALE,
-        spiralPoints(0.05, 2.35, reach * 1.22, reach * 0.5, 20, -reach * 0.12),
-      )
-      drawStaticStroke(
-        'rgba(37, 35, 33, 0.7)',
-        1.6 * BRUSH_SCALE,
-        spiralPoints(2.25, 0.15, reach * 0.48, reach * 1.05, 18, reach * 0.14),
+      drawStaticRibbon(
+        30 * paintScale(),
+        sweepPoints(
+          [
+            [0.82, 0.12],
+            [0.74, 0.2],
+            [0.66, 0.34],
+            [0.58, 0.4],
+            [0.5, 0.5],
+            [0.4, 0.58],
+            [0.32, 0.7],
+            [0.22, 0.78],
+            [0.16, 0.86],
+          ],
+          72,
+        ),
+        true,
       )
       composite()
     },
