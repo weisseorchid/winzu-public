@@ -13,8 +13,8 @@ export const CONTRIBUTOR_REPOS = [
     slug: 'weisseorchid/winzu-public',
     kind: 'software',
     description: {
-      es: 'El código de esta web.',
-      en: 'The code behind this site.',
+      es: 'Piezas visuales y estudios interactivos en código.',
+      en: 'Abstract visual pieces and interactive code studies.',
     },
   },
 ] as const

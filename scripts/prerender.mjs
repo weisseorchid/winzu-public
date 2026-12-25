@@ -534,11 +534,19 @@ function assertProjects(file, html, locale) {
   ) {
     throw new Error(`${file} still has the old contribute issue links`)
   }
-  assertIncludes(
-    file,
-    html,
-    locale === 'es' ? '>Colaboradores<' : '>Contributors<',
-  )
+  if (
+    page.includes('>Colaboradores<') ||
+    page.includes('>Contributors<') ||
+    page.includes('Ver los datos') ||
+    page.includes('See the data') ||
+    page.includes('Ver estudios') ||
+    page.includes('See the studies')
+  ) {
+    throw new Error(`${file} still shows the old project card links`)
+  }
+  assertIncludes(file, html, locale === 'es' ? '>Ver más<' : '>See more<')
+  assertIncludes(file, html, 'class="btn btn--outline pj-more"')
+  assertIncludes(file, html, 'class="pj-code__icon"')
   assertIncludes(
     file,
     html,
@@ -564,11 +572,6 @@ function assertProjects(file, html, locale) {
   assertIncludes(
     file,
     html,
-    locale === 'es' ? 'Ver estudios' : 'See the studies',
-  )
-  assertIncludes(
-    file,
-    html,
     locale === 'es'
       ? 'Datos públicos sobre el mercado de seguros en España.'
       : 'Public data on the insurance market in Spain.',
@@ -576,7 +579,9 @@ function assertProjects(file, html, locale) {
   assertIncludes(
     file,
     html,
-    locale === 'es' ? 'El código de esta web.' : 'The code behind this site.',
+    locale === 'es'
+      ? 'Piezas visuales y estudios interactivos en código.'
+      : 'Abstract visual pieces and interactive code studies.',
   )
   assertIncludes(
     file,
@@ -629,11 +634,24 @@ function assertProjects(file, html, locale) {
       locale === 'es' ? 'Aseguradoras con productos' : 'Insurers with products',
     )
   }
-  if (metrics.software?.loc?.total != null) {
+  if (
+    page.includes('líneas de código') ||
+    page.includes('lines of code') ||
+    page.includes('Commits por semana') ||
+    page.includes('Commits per week')
+  ) {
+    throw new Error(`${file} still shows software repository metrics`)
+  }
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'estudios publicados' : 'published studies',
+  )
+  if (metrics.software?.bundle?.landingJsGzipBytes != null) {
     assertIncludes(
       file,
       html,
-      locale === 'es' ? 'líneas de código' : 'lines of code',
+      locale === 'es' ? 'JS inicial (gzip)' : 'initial JS (gzip)',
     )
   }
   if (metrics.software?.asOf) {

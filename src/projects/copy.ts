@@ -65,84 +65,57 @@ type Copy = {
   title: string
   dek: string
   kinds: { data: string; software: string }
-  seeData: string
-  seeStudies: string
+  seeMore: string
   code: string
   contributors: (repo: string) => string
-  contributorsLabel: string
   contributeTitle: string
   coverage: (count: string, total: string, one: boolean) => string
   products: (one: boolean) => string
-  lines: () => string
-  commits: (weeks: number) => string
+  studies: (one: boolean) => string
   bundle: string
   insurersCaption: string
-  commitsCaption: string
   asOf: (date: string) => string
   sparkAria: (points: string) => string
-  barsAria: (
-    from: string,
-    to: string,
-    partial: boolean,
-    values: string,
-  ) => string
 }
 
 const es: Copy = {
   title: 'Proyectos',
   dek: '¿Tienes algo que aportar?',
   kinds: { data: 'Datos', software: 'Software' },
-  seeData: 'Ver los datos',
-  seeStudies: 'Ver estudios',
+  seeMore: 'Ver más',
   code: 'Código',
   contributors: (repo) => `Colaboradores de ${repo} en GitHub`,
-  contributorsLabel: 'Colaboradores',
   contributeTitle: 'Colabora',
   coverage: (count, total, one) =>
     one
       ? `${count} de las ${total} aseguradoras activas tiene productos analizados.`
       : `${count} de las ${total} aseguradoras activas tienen productos analizados.`,
   products: (one) => (one ? 'producto analizado' : 'productos analizados'),
-  lines: () => 'líneas de código',
-  commits: (weeks) =>
-    `commits · ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}`,
+  studies: (one) => (one ? 'estudio publicado' : 'estudios publicados'),
   bundle: 'JS inicial (gzip)',
   insurersCaption: 'Aseguradoras con productos',
-  commitsCaption: 'Commits por semana',
   asOf: (date) => `Datos a ${date}`,
   sparkAria: (points) => `Aseguradoras con productos analizados: ${points}.`,
-  barsAria: (from, to, partial, values) =>
-    partial
-      ? `Commits por semana, de la semana del ${from} a la del ${to} (la última, en curso): ${values}.`
-      : `Commits por semana, de la semana del ${from} a la del ${to}: ${values}.`,
 }
 
 const en: Copy = {
   title: 'Projects',
   dek: 'Got something to bring?',
   kinds: { data: 'Data', software: 'Software' },
-  seeData: 'See the data',
-  seeStudies: 'See the studies',
+  seeMore: 'See more',
   code: 'Code',
   contributors: (repo) => `Contributors to ${repo} on GitHub`,
-  contributorsLabel: 'Contributors',
   contributeTitle: 'Contribute',
   coverage: (count, total, one) =>
     one
       ? `${count} of the ${total} active insurers has analysed products.`
       : `${count} of the ${total} active insurers have analysed products.`,
   products: (one) => (one ? 'product analysed' : 'products analysed'),
-  lines: () => 'lines of code',
-  commits: (weeks) => `commits · ${weeks} ${weeks === 1 ? 'week' : 'weeks'}`,
+  studies: (one) => (one ? 'published study' : 'published studies'),
   bundle: 'initial JS (gzip)',
   insurersCaption: 'Insurers with products',
-  commitsCaption: 'Commits per week',
   asOf: (date) => `Data as of ${date}`,
   sparkAria: (points) => `Insurers with analysed products: ${points}.`,
-  barsAria: (from, to, partial, values) =>
-    partial
-      ? `Commits per week, from the week of ${from} to the week of ${to} (the latest still in progress): ${values}.`
-      : `Commits per week, from the week of ${from} to the week of ${to}: ${values}.`,
 }
 
 export function projectsCopy(locale: Locale): Copy {

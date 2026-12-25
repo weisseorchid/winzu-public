@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Locale } from '../routes/manifest'
-import { SPARK_VIEW, sparkline, weeklyBars } from './chartGeometry'
+import { studies } from '../studies/registry'
+import { SPARK_VIEW, sparkline } from './chartGeometry'
 import {
   formatDay,
   formatInt,
@@ -10,7 +11,6 @@ import {
 } from './copy'
 
 type HistoryPoint = { date: string; insurers: number }
-type WeekPoint = { weekStart: string; commits: number }
 
 export type InsuranceMetrics = {
   asOf?: string
@@ -22,10 +22,6 @@ export type InsuranceMetrics = {
 }
 
 export type SoftwareMetrics = {
-  commitsPerWeek?: WeekPoint[]
-  commitsWindow?: number
-  currentWeekPartial?: boolean
-  loc?: { total?: number }
   bundle?: { landingJsGzipBytes?: number }
   asOf?: string
 }
@@ -204,63 +200,28 @@ function SoftwareColumn({
   locale: Locale
   text: ReturnType<typeof projectsCopy>
 }) {
-  if (!data) return null
-  const weeks = data.commitsPerWeek ?? []
-  const commits =
-    isNumber(data.commitsWindow) && weeks.length > 0
-      ? {
-          value: formatInt(data.commitsWindow, locale),
-          label: text.commits(weeks.length),
-        }
-      : null
-  const lines = isNumber(data.loc?.total)
+  const studyCount = studies.length
+  const published = {
+    value: formatInt(studyCount, locale),
+    label: text.studies(studyCount === 1),
+  }
+  const gzipBytes = data?.bundle?.landingJsGzipBytes
+  const bundle = isNumber(gzipBytes)
     ? {
-        value: formatInt(data.loc.total, locale),
-        label: text.lines(),
-      }
-    : null
-  const bundle = isNumber(data.bundle?.landingJsGzipBytes)
-    ? {
-        value: formatKb(data.bundle.landingJsGzipBytes, locale),
+        value: formatKb(gzipBytes, locale),
         label: text.bundle,
       }
     : null
-  const bars = weeklyBars(
-    weeks.map((week) => week.commits),
-    data.currentWeekPartial === true,
-  )
-  const chart =
-    bars && weeks.length >= 3
-      ? {
-          bars,
-          label: text.commitsCaption,
-          range: `${formatDay(weeks[0].weekStart, locale, false)} → ${formatDay(weeks[weeks.length - 1].weekStart, locale, false)}`,
-          aria: text.barsAria(
-            formatDay(weeks[0].weekStart, locale, true),
-            formatDay(weeks[weeks.length - 1].weekStart, locale, true),
-            data.currentWeekPartial === true,
-            weeks.map((week) => formatInt(week.commits, locale)).join(', '),
-          ),
-        }
-      : null
   return (
     <Column
       row
-      showStats={Boolean(lines || commits || bundle)}
+      showStats
       stats={
         <>
-          {lines ? (
-            <li className="pj-stat">
-              <span className="pj-n">{lines.value}</span>
-              <span className="pj-l">{lines.label}</span>
-            </li>
-          ) : null}
-          {commits ? (
-            <li className="pj-stat">
-              <span className="pj-n">{commits.value}</span>
-              <span className="pj-l">{commits.label}</span>
-            </li>
-          ) : null}
+          <li className="pj-stat pj-stat--main">
+            <span className="pj-n">{published.value}</span>
+            <span className="pj-l">{published.label}</span>
+          </li>
           {bundle ? (
             <li className="pj-stat">
               <span className="pj-n">{bundle.value}</span>
@@ -269,40 +230,8 @@ function SoftwareColumn({
           ) : null}
         </>
       }
-      chart={
-        chart ? (
-          <figure className="pj-fig">
-            <svg
-              className="pj-spark pj-spark--bars"
-              viewBox="0 0 160 32"
-              preserveAspectRatio="none"
-              role="img"
-              aria-label={chart.aria}
-              focusable="false"
-            >
-              {chart.bars.map((bar, index) => (
-                <rect
-                  key={index}
-                  x={bar.x}
-                  y={bar.y}
-                  width={bar.width}
-                  height={bar.height}
-                  className={`pj-bar pj-bar--${bar.kind}`}
-                />
-              ))}
-            </svg>
-            <figcaption className="pj-figcap">
-              <span>{chart.label}</span>
-              <span>{chart.range}</span>
-            </figcaption>
-          </figure>
-        ) : null
-      }
-      asOf={
-        data.asOf && (lines || commits || bundle || chart)
-          ? text.asOf(formatDay(data.asOf, locale, true))
-          : null
-      }
+      chart={null}
+      asOf={data?.asOf ? text.asOf(formatDay(data.asOf, locale, true)) : null}
     />
   )
 }
