@@ -139,6 +139,28 @@ function assertRouting() {
     ['/en/privacy/', 'privacy', '/en/privacy/', 'en'],
     ['/terms/', 'terms', '/terms/', 'es'],
     ['/en/terms/', 'terms', '/en/terms/', 'en'],
+    ['/studies', 'studies', '/studies/', 'es'],
+    ['/studies/', 'studies', '/studies/', 'es'],
+    ['/en/studies', 'studies', '/en/studies/', 'en'],
+    ['/en/studies/', 'studies', '/en/studies/', 'en'],
+    ['/studies/two-gestures', 'two-gestures', '/studies/two-gestures/', 'es'],
+    ['/studies/two-gestures/', 'two-gestures', '/studies/two-gestures/', 'es'],
+    [
+      '/en/studies/two-gestures',
+      'two-gestures',
+      '/en/studies/two-gestures/',
+      'en',
+    ],
+    [
+      '/en/studies/two-gestures/',
+      'two-gestures',
+      '/en/studies/two-gestures/',
+      'en',
+    ],
+    ['/studies/tidal', 'tidal', '/studies/tidal/', 'es'],
+    ['/studies/tidal/', 'tidal', '/studies/tidal/', 'es'],
+    ['/en/studies/tidal', 'tidal', '/en/studies/tidal/', 'en'],
+    ['/en/studies/tidal/', 'tidal', '/en/studies/tidal/', 'en'],
     ['/data', 'insights', '/insights/', 'es'],
     ['/data/', 'insights', '/insights/', 'es'],
     ['/en/data', 'insights', '/en/insights/', 'en'],
@@ -328,6 +350,21 @@ function verifyOutput() {
       target.pathname === '/en/projects/'
     ) {
       assertProjects(target.file, html, target.locale)
+    }
+    if (target.pathname === '/studies/' || target.pathname === '/en/studies/') {
+      assertStudies(target.file, html, target.locale)
+    }
+    if (
+      target.pathname === '/studies/two-gestures/' ||
+      target.pathname === '/en/studies/two-gestures/'
+    ) {
+      assertTwoGesturesStudy(target.file, html, target.locale)
+    }
+    if (
+      target.pathname === '/studies/tidal/' ||
+      target.pathname === '/en/studies/tidal/'
+    ) {
+      assertTidalStudy(target.file, html, target.locale)
     }
     if (target.pathname === '/legal/' || target.pathname === '/en/legal/') {
       assertIncludes(target.file, html, 'legal-hub')
@@ -522,6 +559,16 @@ function assertProjects(file, html, locale) {
   assertIncludes(
     file,
     html,
+    locale === 'es' ? 'href="/studies/"' : 'href="/en/studies/"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Ver estudios' : 'See the studies',
+  )
+  assertIncludes(
+    file,
+    html,
     locale === 'es'
       ? 'Datos públicos sobre el mercado de seguros en España.'
       : 'Public data on the insurance market in Spain.',
@@ -598,6 +645,96 @@ function assertProjects(file, html, locale) {
       readFileSync(resolve(dist, `contributors/${person.avatar}`))
     }
   }
+}
+
+function assertStudies(file, html, locale) {
+  assertIncludes(file, html, 'class="studies-list"')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? '>Estudios</h1>' : '>Studies</h1>',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Estudio Nº 001' : 'Study Nº 001',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Estudio Nº 002' : 'Study Nº 002',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? '>Dos gestos<' : '>Two Gestures<',
+  )
+  assertIncludes(file, html, '>TIDAL<')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'href="/studies/two-gestures/"'
+      : 'href="/en/studies/two-gestures/"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'href="/studies/tidal/"' : 'href="/en/studies/tidal/"',
+  )
+  assertLangLink(
+    file,
+    html,
+    locale === 'es' ? '/en/studies/' : '/studies/',
+    locale === 'es' ? 'en' : 'es',
+  )
+}
+
+function assertTwoGesturesStudy(file, html, locale) {
+  assertIncludes(file, html, 'class="study-view"')
+  assertIncludes(file, html, 'class="two-gestures"')
+  assertIncludes(file, html, 'class="two-gestures__canvas"')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? '>Dos gestos</h1>' : '>Two Gestures</h1>',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'href="/studies/"' : 'href="/en/studies/"',
+  )
+  assertLangLink(
+    file,
+    html,
+    locale === 'es' ? '/en/studies/two-gestures/' : '/studies/two-gestures/',
+    locale === 'es' ? 'en' : 'es',
+  )
+}
+
+function assertTidalStudy(file, html, locale) {
+  assertIncludes(file, html, 'class="study-view"')
+  assertIncludes(file, html, 'class="tidal-field"')
+  assertIncludes(file, html, 'class="tidal-field__canvas"')
+  assertIncludes(file, html, '>TIDAL</h1>')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Matemáticas en movimiento' : 'Mathematics in motion',
+  )
+  assertIncludes(file, html, locale === 'es' ? 'Estructural' : 'Structural')
+  assertIncludes(file, html, locale === 'es' ? 'Fluido' : 'Fluid')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'href="/studies/"' : 'href="/en/studies/"',
+  )
+  assertLangLink(
+    file,
+    html,
+    locale === 'es' ? '/en/studies/tidal/' : '/studies/tidal/',
+    locale === 'es' ? 'en' : 'es',
+  )
 }
 
 function assertNoRemoteAvatars() {

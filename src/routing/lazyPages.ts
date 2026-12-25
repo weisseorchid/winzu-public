@@ -4,7 +4,15 @@ import type { RouteId } from './route'
 
 type PageModule = { default: ComponentType }
 type PageId =
-  'insights' | 'projects' | 'legal' | 'legalHub' | 'insurers' | 'notFound'
+  | 'insights'
+  | 'projects'
+  | 'legal'
+  | 'legalHub'
+  | 'insurers'
+  | 'studies'
+  | 'twoGestures'
+  | 'tidal'
+  | 'notFound'
 
 const loaders: Record<PageId, () => Promise<PageModule>> = {
   insights: () =>
@@ -27,6 +35,18 @@ const loaders: Record<PageId, () => Promise<PageModule>> = {
     import('../data/insurers/InsurersPage').then((module) => ({
       default: module.InsurersPage,
     })),
+  studies: () =>
+    import('../studies/StudiesPage').then((module) => ({
+      default: module.StudiesPage,
+    })),
+  twoGestures: () =>
+    import('../studies/TwoGesturesStudyPage').then((module) => ({
+      default: module.TwoGesturesStudyPage,
+    })),
+  tidal: () =>
+    import('../studies/TidalStudyPage').then((module) => ({
+      default: module.TidalStudyPage,
+    })),
   notFound: () =>
     import('../not-found/NotFoundPage').then((module) => ({
       default: module.NotFoundPage,
@@ -41,6 +61,9 @@ const pageByRoute = {
   privacy: 'legal',
   terms: 'legal',
   insurers: 'insurers',
+  studies: 'studies',
+  'two-gestures': 'twoGestures',
+  tidal: 'tidal',
   'not-found': 'notFound',
 } as const satisfies Record<RouteId, PageId | null>
 
@@ -106,4 +129,7 @@ export const LegalHubPage = lazyPage('legalHub') as LazyExoticComponent<
   ComponentType<LegalHubPageProps>
 >
 export const InsurersPage = lazyPage('insurers')
+export const StudiesPage = lazyPage('studies')
+export const TwoGesturesStudyPage = lazyPage('twoGestures')
+export const TidalStudyPage = lazyPage('tidal')
 export const NotFoundPage = lazyPage('notFound')

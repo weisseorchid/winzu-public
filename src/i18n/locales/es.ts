@@ -16,6 +16,9 @@ export const es: Messages = {
   projects: {
     loading: 'Cargando…',
   },
+  studies: {
+    loading: 'Cargando…',
+  },
   legal: {
     terms: 'Condiciones',
     privacy: 'Privacidad',

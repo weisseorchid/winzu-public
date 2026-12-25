@@ -14,6 +14,9 @@ export const en = {
   projects: {
     loading: 'Loading…',
   },
+  studies: {
+    loading: 'Loading…',
+  },
   legal: {
     terms: 'Terms',
     privacy: 'Privacy',

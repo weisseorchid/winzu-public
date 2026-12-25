@@ -1,0 +1,12 @@
+.tidal-field {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  background: var(--paper);
+}
+
+.tidal-field__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

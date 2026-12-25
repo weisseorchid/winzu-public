@@ -95,6 +95,18 @@ export function ProjectsPage() {
                           </span>
                         </a>
                       ) : null}
+                      {repo.kind === 'software' ? (
+                        <a
+                          className="pj-link"
+                          href={routePath('studies', locale)}
+                          onClick={onInternalLink}
+                        >
+                          {text.seeStudies}
+                          <span className="ext" aria-hidden="true">
+                            →
+                          </span>
+                        </a>
+                      ) : null}
                       <a className="pj-link" href={githubRepoUrl(repo.slug)}>
                         {text.code}
                         <span className="ext" aria-hidden="true">

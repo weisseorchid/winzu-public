@@ -66,6 +66,7 @@ type Copy = {
   dek: string
   kinds: { data: string; software: string }
   seeData: string
+  seeStudies: string
   code: string
   contributors: (repo: string) => string
   contributorsLabel: string
@@ -92,6 +93,7 @@ const es: Copy = {
   dek: '¿Tienes algo que aportar?',
   kinds: { data: 'Datos', software: 'Software' },
   seeData: 'Ver los datos',
+  seeStudies: 'Ver estudios',
   code: 'Código',
   contributors: (repo) => `Colaboradores de ${repo} en GitHub`,
   contributorsLabel: 'Colaboradores',
@@ -120,6 +122,7 @@ const en: Copy = {
   dek: 'Got something to bring?',
   kinds: { data: 'Data', software: 'Software' },
   seeData: 'See the data',
+  seeStudies: 'See the studies',
   code: 'Code',
   contributors: (repo) => `Contributors to ${repo} on GitHub`,
   contributorsLabel: 'Contributors',
