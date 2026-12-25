@@ -159,6 +159,60 @@ export const routes = [
     },
   },
   {
+    id: 'studies',
+    path: { es: '/studies/', en: '/en/studies/' },
+    module: 'src/studies/StudiesPage.tsx',
+    lastmod: '2026-12-25',
+    head: {
+      title: {
+        es: 'Estudios · winzu projects',
+        en: 'Studies · winzu projects',
+      },
+      description: {
+        es: 'Galería de estudios interactivos de winzu. Cada ficha abre una pieza visual o matemática, con su número, su idea y una vista propia.',
+        en: 'Gallery of interactive winzu studies. Each card opens a visual or mathematical piece, with its number, its idea, and a view of its own.',
+      },
+      type: 'website',
+      noindex: false,
+    },
+  },
+  {
+    id: 'two-gestures',
+    path: { es: '/studies/two-gestures/', en: '/en/studies/two-gestures/' },
+    module: 'src/studies/TwoGesturesStudyPage.tsx',
+    lastmod: '2026-12-25',
+    head: {
+      title: {
+        es: 'Dos gestos · winzu projects',
+        en: 'Two Gestures · winzu projects',
+      },
+      description: {
+        es: 'Estudio Nº 001: Dos gestos. Dos pinceles recorren un lienzo de marfil y dejan trazos de tinta que se desvanecen, sin interacción.',
+        en: 'Study No. 001: Two Gestures. Two brushes travel an ivory canvas and leave ink strokes that fade, with no pointer input at all.',
+      },
+      type: 'website',
+      noindex: false,
+    },
+  },
+  {
+    id: 'tidal',
+    path: { es: '/studies/tidal/', en: '/en/studies/tidal/' },
+    module: 'src/studies/TidalStudyPage.tsx',
+    lastmod: '2026-12-25',
+    head: {
+      title: {
+        es: 'TIDAL · winzu projects',
+        en: 'TIDAL · winzu projects',
+      },
+      description: {
+        es: 'Estudio Nº 002: TIDAL. Un paraboloide hiperbólico de hilos finos respira y lleva ondas viajeras sobre un espacio de marfil vacío.',
+        en: 'Study No. 002: TIDAL. A hyperbolic paraboloid of thin wires breathes and carries travelling waves across an empty ivory space.',
+      },
+      type: 'website',
+      noindex: false,
+    },
+  },
+  {
     id: 'insurers',
     path: INSURERS_PATH,
     module: 'src/data/insurers/InsurersPage.tsx',

@@ -27,6 +27,9 @@ import {
   LegalPage,
   NotFoundPage,
   ProjectsPage,
+  StudiesPage,
+  TidalStudyPage,
+  TwoGesturesStudyPage,
 } from './routing/lazyPages'
 import { navigate, onInternalLink } from './routing/navigate'
 import { LazyRoute } from './routing/LazyRoute'
@@ -41,8 +44,11 @@ const DOCUMENT_ROUTES = new Set<RouteId>([
   'privacy',
   'terms',
   'insurers',
+  'studies',
   'not-found',
 ])
+
+const STUDY_ROUTES = new Set<RouteId>(['two-gestures', 'tidal'])
 
 registerBuiltInProviders()
 
@@ -99,9 +105,11 @@ function App() {
         className={
           DOCUMENT_ROUTES.has(route)
             ? 'main main--document'
-            : route === 'home'
-              ? 'main main--home'
-              : 'main'
+            : STUDY_ROUTES.has(route)
+              ? 'main main--study'
+              : route === 'home'
+                ? 'main main--home'
+                : 'main'
         }
       >
         {route === 'home' ? <HomePage /> : null}
@@ -128,6 +136,21 @@ function App() {
         {route === 'insurers' ? (
           <PageRoute locale={locale} label={t('insurers.loading')}>
             <InsurersPage />
+          </PageRoute>
+        ) : null}
+        {route === 'studies' ? (
+          <PageRoute locale={locale} label={t('studies.loading')}>
+            <StudiesPage />
+          </PageRoute>
+        ) : null}
+        {route === 'two-gestures' ? (
+          <PageRoute locale={locale} label={t('studies.loading')}>
+            <TwoGesturesStudyPage />
+          </PageRoute>
+        ) : null}
+        {route === 'tidal' ? (
+          <PageRoute locale={locale} label={t('studies.loading')}>
+            <TidalStudyPage />
           </PageRoute>
         ) : null}
         {route === 'not-found' ? (

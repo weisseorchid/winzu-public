@@ -13,7 +13,7 @@ import {
   githubRepoUrl,
 } from '../site'
 import { avatarStack, orderedContributors } from './contributors'
-import { projectsCopy } from './copy'
+import { formatDay, projectsCopy } from './copy'
 import {
   MetricsColumn,
   type InsuranceMetrics,
@@ -72,59 +72,66 @@ export function ProjectsPage() {
           const faces = avatarStack(
             orderedContributors(record?.contributors ?? []),
           )
+          const asOf =
+            repo.kind === 'data'
+              ? metrics.insurance?.asOf
+              : metrics.software?.asOf
           return (
             <li key={repo.slug}>
               <Card as="article" className="pj" aria-labelledby={titleId}>
                 <div className="pj__main">
-                  <p className="pj__type">{text.kinds[repo.kind]}</p>
+                  <div className="pj__kicker">
+                    <p className="pj__type">{text.kinds[repo.kind]}</p>
+                    {asOf ? (
+                      <p className="pj-asof">
+                        {text.asOf(formatDay(asOf, locale, true))}
+                      </p>
+                    ) : null}
+                  </div>
                   <h2 className="pj__name" id={titleId}>
                     {name}
                   </h2>
                   <p className="pj__line">{repo.description[locale]}</p>
                   <div className="pj__foot">
-                    <p className="pj__links">
-                      {repo.kind === 'data' ? (
+                    <a
+                      className="btn btn--outline pj-more"
+                      href={routePath(
+                        repo.kind === 'data' ? repo.projectRoute : 'studies',
+                        locale,
+                      )}
+                      onClick={onInternalLink}
+                    >
+                      {text.seeMore}
+                    </a>
+                    <div className="pj__meta">
+                      <a
+                        className="pj-link pj-code"
+                        href={githubRepoUrl(repo.slug)}
+                      >
+                        {text.code}
+                        <GitHubIcon />
+                      </a>
+                      {faces.shown.length > 0 ? (
                         <a
-                          className="pj-link"
-                          href={routePath(repo.projectRoute, locale)}
-                          onClick={onInternalLink}
+                          className="pj__who"
+                          href={githubContributorsUrl(repo.slug)}
+                          aria-label={text.contributors(name)}
                         >
-                          {text.seeData}
-                          <span className="ext" aria-hidden="true">
-                            →
-                          </span>
+                          {faces.shown.map((person) => (
+                            <img
+                              key={person.login}
+                              src={`/contributors/${person.avatar}`}
+                              alt=""
+                              width={24}
+                              height={24}
+                            />
+                          ))}
+                          {faces.extra > 0 ? (
+                            <span className="pj__more">+{faces.extra}</span>
+                          ) : null}
                         </a>
                       ) : null}
-                      <a className="pj-link" href={githubRepoUrl(repo.slug)}>
-                        {text.code}
-                        <span className="ext" aria-hidden="true">
-                          ↗
-                        </span>
-                      </a>
-                    </p>
-                    {faces.shown.length > 0 ? (
-                      <a
-                        className="pj__who"
-                        href={githubContributorsUrl(repo.slug)}
-                        aria-label={text.contributors(name)}
-                      >
-                        <span className="pj__who-label">
-                          {text.contributorsLabel}
-                        </span>
-                        {faces.shown.map((person) => (
-                          <img
-                            key={person.login}
-                            src={`/contributors/${person.avatar}`}
-                            alt=""
-                            width={24}
-                            height={24}
-                          />
-                        ))}
-                        {faces.extra > 0 ? (
-                          <span className="pj__more">+{faces.extra}</span>
-                        ) : null}
-                      </a>
-                    ) : null}
+                    </div>
                   </div>
                 </div>
                 <MetricsColumn
@@ -139,5 +146,21 @@ export function ProjectsPage() {
         })}
       </ol>
     </article>
+  )
+}
+
+function GitHubIcon() {
+  return (
+    <svg
+      className="pj-code__icon"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        fill="currentColor"
+        d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"
+      />
+    </svg>
   )
 }

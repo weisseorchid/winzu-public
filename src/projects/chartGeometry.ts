@@ -9,14 +9,6 @@ export type Sparkline = {
   baseline: { x1: number; x2: number; y: number }
 }
 
-export type WeekBar = {
-  x: number
-  y: number
-  width: number
-  height: number
-  kind: 'on' | 'zero' | 'partial'
-}
-
 const round = (value: number) => Math.round(value * 10) / 10
 
 /** Step line across 160×48. Y uses the full height, inset by half the stroke. */
@@ -65,30 +57,4 @@ export function sparkline(
     dot: { x: round(last[0]), y: round(last[1]) },
     baseline: { x1: round(x0), x2: round(x1), y: round(yBottom) },
   }
-}
-
-/** Weekly bars across 160×32. The last bar is hollow when the week is partial. */
-export function weeklyBars(
-  commits: readonly number[],
-  partial: boolean,
-): WeekBar[] | null {
-  if (commits.length < 3) return null
-  const gap = 3
-  const inner = 159
-  const width = (inner - gap * (commits.length - 1)) / commits.length
-  const max = Math.max(...commits, 1)
-  const plot = 30
-  const bottom = 32
-  return commits.map((value, index) => {
-    const height = value === 0 ? 1.5 : round((value / max) * plot)
-    const last = index === commits.length - 1
-    const kind = value === 0 ? 'zero' : last && partial ? 'partial' : 'on'
-    return {
-      x: round(index * (width + gap)),
-      y: round(bottom - height),
-      width: round(width),
-      height,
-      kind,
-    }
-  })
 }
