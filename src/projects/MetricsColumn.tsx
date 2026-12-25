@@ -181,11 +181,6 @@ function InsuranceColumn({
           </figure>
         ) : null
       }
-      asOf={
-        data.asOf && (coverage || products || chart)
-          ? text.asOf(formatDay(data.asOf, locale, true))
-          : null
-      }
       row={false}
     />
   )
@@ -231,7 +226,6 @@ function SoftwareColumn({
         </>
       }
       chart={null}
-      asOf={data?.asOf ? text.asOf(formatDay(data.asOf, locale, true)) : null}
     />
   )
 }
@@ -239,24 +233,21 @@ function SoftwareColumn({
 function Column({
   stats,
   chart,
-  asOf,
   row,
   showStats,
 }: {
   stats: ReactNode
   chart: ReactNode
-  asOf: string | null
   row: boolean
   showStats: boolean
 }) {
-  if (!showStats && !chart && !asOf) return null
+  if (!showStats && !chart) return null
   return (
     <div className="pj__fig">
       {showStats ? (
         <ul className={row ? 'pj-m pj-m--row' : 'pj-m'}>{stats}</ul>
       ) : null}
       {chart}
-      {asOf ? <p className="pj-asof">{asOf}</p> : null}
     </div>
   )
 }

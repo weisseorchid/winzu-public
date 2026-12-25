@@ -13,7 +13,7 @@ import {
   githubRepoUrl,
 } from '../site'
 import { avatarStack, orderedContributors } from './contributors'
-import { projectsCopy } from './copy'
+import { formatDay, projectsCopy } from './copy'
 import {
   MetricsColumn,
   type InsuranceMetrics,
@@ -72,11 +72,22 @@ export function ProjectsPage() {
           const faces = avatarStack(
             orderedContributors(record?.contributors ?? []),
           )
+          const asOf =
+            repo.kind === 'data'
+              ? metrics.insurance?.asOf
+              : metrics.software?.asOf
           return (
             <li key={repo.slug}>
               <Card as="article" className="pj" aria-labelledby={titleId}>
                 <div className="pj__main">
-                  <p className="pj__type">{text.kinds[repo.kind]}</p>
+                  <div className="pj__kicker">
+                    <p className="pj__type">{text.kinds[repo.kind]}</p>
+                    {asOf ? (
+                      <p className="pj-asof">
+                        {text.asOf(formatDay(asOf, locale, true))}
+                      </p>
+                    ) : null}
+                  </div>
                   <h2 className="pj__name" id={titleId}>
                     {name}
                   </h2>

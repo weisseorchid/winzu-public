@@ -654,8 +654,23 @@ function assertProjects(file, html, locale) {
       locale === 'es' ? 'JS inicial (gzip)' : 'initial JS (gzip)',
     )
   }
-  if (metrics.software?.asOf) {
+  assertIncludes(file, html, 'class="pj__kicker"')
+  assertIncludes(file, html, 'class="pj__type"')
+  if (page.includes('class="pj-asof"') === false) {
+    throw new Error(`${file} is missing the card date badge`)
+  }
+  if (metrics.insurance?.asOf || metrics.software?.asOf) {
     assertIncludes(file, html, locale === 'es' ? 'Datos a ' : 'Data as of ')
+  }
+  for (const fig of page.split('class="pj__fig"').slice(1)) {
+    const block = fig.split('</article>')[0] ?? fig
+    if (
+      block.includes('pj-asof') ||
+      block.includes('Datos a ') ||
+      block.includes('Data as of ')
+    ) {
+      throw new Error(`${file} still shows the date under the metrics column`)
+    }
   }
   for (const repo of snapshot.repos) {
     for (const person of repo.contributors) {

@@ -34,14 +34,36 @@
   white-space: nowrap;
 }
 
-.pj__type {
+.pj__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pj__type,
+.pj-asof {
   margin: 0;
-  font-size: 0.8125rem;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.pj__type {
   font-weight: 600;
   letter-spacing: 0.06em;
-  line-height: 1.4;
   text-transform: uppercase;
-  color: var(--text-muted);
+}
+
+.pj-asof {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .pj__name {
@@ -203,13 +225,6 @@
 
 .pj-figcap span:last-child {
   white-space: nowrap;
-}
-
-.pj-asof {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  line-height: 1.4;
 }
 
 .pj-m {
