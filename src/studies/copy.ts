@@ -11,6 +11,9 @@ type Copy = {
   fluid: string
   tidalStill: string
   tidalLive: string
+  sound: string
+  umbraStill: string
+  umbraLive: string
 }
 
 const es: Copy = {
@@ -24,6 +27,9 @@ const es: Copy = {
   fluid: 'Fluido',
   tidalStill: 'Paraboloide hiperbólico de hilos, en reposo',
   tidalLive: 'Paraboloide hiperbólico de hilos que respira y lleva ondas',
+  sound: 'Sonido',
+  umbraStill: 'Eclipse parcial de LUMEN y UMBRA, en reposo',
+  umbraLive: 'LUMEN y UMBRA orbitan y producen eclipses',
 }
 
 const en: Copy = {
@@ -37,6 +43,9 @@ const en: Copy = {
   fluid: 'Fluid',
   tidalStill: 'Hyperbolic paraboloid of wires, at rest',
   tidalLive: 'Breathing hyperbolic paraboloid of wires carrying waves',
+  sound: 'Sound',
+  umbraStill: 'Partial eclipse of LUMEN and UMBRA, at rest',
+  umbraLive: 'LUMEN and UMBRA orbit and produce eclipses',
 }
 
 export function studiesCopy(locale: Locale): Copy {

@@ -90,7 +90,7 @@ export const routes = [
     id: 'projects',
     path: { es: '/projects/', en: '/en/projects/' },
     module: 'src/projects/ProjectsPage.tsx',
-    lastmod: '2026-12-08',
+    lastmod: '2026-12-29',
     head: {
       title: {
         es: 'Proyectos · winzu projects',
@@ -162,7 +162,7 @@ export const routes = [
     id: 'studies',
     path: { es: '/studies/', en: '/en/studies/' },
     module: 'src/studies/StudiesPage.tsx',
-    lastmod: '2026-12-25',
+    lastmod: '2026-12-29',
     head: {
       title: {
         es: 'Estudios · winzu projects',
@@ -207,6 +207,24 @@ export const routes = [
       description: {
         es: 'Estudio Nº 002: TIDAL. Un paraboloide hiperbólico de hilos finos respira y lleva ondas viajeras sobre un espacio de marfil vacío.',
         en: 'Study No. 002: TIDAL. A hyperbolic paraboloid of thin wires breathes and carries travelling waves across an empty ivory space.',
+      },
+      type: 'website',
+      noindex: false,
+    },
+  },
+  {
+    id: 'umbra',
+    path: { es: '/studies/umbra/', en: '/en/studies/umbra/' },
+    module: 'src/studies/UmbraStudyPage.tsx',
+    lastmod: '2026-12-29',
+    head: {
+      title: {
+        es: 'UMBRA · winzu projects',
+        en: 'UMBRA · winzu projects',
+      },
+      description: {
+        es: 'Estudio Nº 003: UMBRA. LUMEN y UMBRA orbitan un centro invisible en sentidos opuestos; al alinearse, un eclipse oscurece todo el fondo.',
+        en: 'Study No. 003: UMBRA. LUMEN and UMBRA orbit an unseen centre in opposite directions; when they align, an eclipse darkens the whole field.',
       },
       type: 'website',
       noindex: false,

@@ -373,6 +373,40 @@
   min-width: 0;
 }
 
+.pj-studies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pj-study {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.pj-study svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.pj-study:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
 .pj__foot {
   margin-top: var(--space-4);
   display: flex;

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Locale } from '../routes/manifest'
+import { StudyMarks } from '../studies/StudyMarks'
 import { studies } from '../studies/registry'
 import { SPARK_VIEW, sparkline } from './chartGeometry'
 import {
@@ -225,7 +226,7 @@ function SoftwareColumn({
           ) : null}
         </>
       }
-      chart={null}
+      chart={<StudyMarks locale={locale} />}
     />
   )
 }
