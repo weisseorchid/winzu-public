@@ -31,17 +31,17 @@ function StudyMark({ id }: { id: StudyId }) {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path
-          d="M6.2 16.8c1.8-4.6 3.4-7.4 5.2-8.6"
+          d="M5.4 17.4c2.2-5.4 4.1-8.6 6.2-10"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.4"
+          strokeWidth="1.7"
           strokeLinecap="round"
         />
         <path
-          d="M12.4 17.2c1.6-3.8 3.1-6.2 4.8-7.4"
+          d="M12.2 17.8c1.9-4.6 3.7-7.4 5.8-8.8"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.4"
+          strokeWidth="1.7"
           strokeLinecap="round"
         />
       </svg>
@@ -51,17 +51,17 @@ function StudyMark({ id }: { id: StudyId }) {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path
-          d="M5 15.5c2.2-4.8 4.2-4.8 6.4 0s4.2 4.8 6.6 0"
+          d="M3.8 15.6c2.6-5.4 4.9-5.4 7.5 0s4.9 5.4 7.9 0"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.4"
+          strokeWidth="1.7"
           strokeLinecap="round"
         />
         <path
-          d="M5 10.2c2.2-3.4 4.2-3.4 6.4 0s4.2 3.4 6.6 0"
+          d="M3.8 9.4c2.6-3.8 4.9-3.8 7.5 0s4.9 3.8 7.9 0"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.4"
+          strokeWidth="1.7"
           strokeLinecap="round"
         />
       </svg>
@@ -69,8 +69,15 @@ function StudyMark({ id }: { id: StudyId }) {
   }
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <circle cx="10" cy="12" r="5.1" fill="currentColor" opacity="0.28" />
-      <circle cx="14.1" cy="12" r="5.1" fill="currentColor" />
+      <circle
+        cx="12"
+        cy="12"
+        r="8.1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <circle cx="12" cy="12" r="4.5" fill="currentColor" />
     </svg>
   )
 }

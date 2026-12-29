@@ -14,23 +14,29 @@ export interface UmbraEngine {
 }
 
 export const UMBRA_CYCLE_SECONDS = 78
-export const LUMEN_ORBIT = 0.46
-export const UMBRA_ORBIT = 0.54
-export const LUMEN_RADIUS = 0.17
-export const UMBRA_RADIUS = 0.275
+export const LUMEN_ORBIT = 0.38
+export const UMBRA_ORBIT = 0.38
+export const LUMEN_RADIUS = 0.27
+export const UMBRA_RADIUS = 0.21
 export const LUMEN_OMEGA = (Math.PI * 2) / 172
 export const UMBRA_OMEGA = (Math.PI * 2) / UMBRA_CYCLE_SECONDS - LUMEN_OMEGA
-export const LUMEN_PHASE = 0.72
+export const CONJUNCTION_TIME = 18
+export const CONJUNCTION_ANGLE = 0
+export const LUMEN_PHASE = CONJUNCTION_ANGLE - LUMEN_OMEGA * CONJUNCTION_TIME
 export const UMBRA_PHASE =
-  LUMEN_PHASE + ((Math.PI * 2) / UMBRA_CYCLE_SECONDS) * 17
+  LUMEN_PHASE + ((Math.PI * 2) / UMBRA_CYCLE_SECONDS) * CONJUNCTION_TIME
+/** Peak covered fraction of LUMEN when UMBRA sits inside it. */
+export const MAX_COVERAGE =
+  (UMBRA_RADIUS * UMBRA_RADIUS) / (LUMEN_RADIUS * LUMEN_RADIUS)
 
 const DPR_CAP = 2
-const FIT_PAD = 0.08
-const STATIC_TIME = 11.2
+const FIT_PAD = 0.1
+const STATIC_TIME = 12
 const WORLD_TAU = 1.35
 const IVORY = { r: 246, g: 243, b: 236 }
 const NIGHT = { r: 12, g: 11, b: 10 }
-const LUMEN_FILL = '#e6d3a8'
+const LUMEN_FILL = '#ffffff'
+const LUMEN_EDGE = 'rgba(28, 27, 25, 0.22)'
 const UMBRA_FILL = '#12110f'
 const COVER_EPS = 0.004
 
@@ -100,7 +106,8 @@ export function umbraCoverage(time: number) {
   const y2 = UMBRA_ORBIT * Math.sin(theta2)
   const distance = Math.hypot(x1 - x2, y1 - y2)
   const overlap = circleIntersectionArea(LUMEN_RADIUS, UMBRA_RADIUS, distance)
-  return clamp(overlap / (Math.PI * LUMEN_RADIUS * LUMEN_RADIUS), 0, 1)
+  const raw = clamp(overlap / (Math.PI * LUMEN_RADIUS * LUMEN_RADIUS), 0, 1)
+  return clamp(raw / MAX_COVERAGE, 0, 1)
 }
 
 export function umbraPhase(coverage: number, previous: number): UmbraPhase {
@@ -168,7 +175,7 @@ export function createUmbraEngine(canvas: HTMLCanvasElement): UmbraEngine {
     ctx.fill()
   }
 
-  const drawScene = (time: number, coverage: number, night: number) => {
+  const drawScene = (time: number, night: number) => {
     if (!ready) return
     const { cx, cy, scale } = layout()
     const theta1 = LUMEN_OMEGA * time + LUMEN_PHASE
@@ -186,17 +193,12 @@ export function createUmbraEngine(canvas: HTMLCanvasElement): UmbraEngine {
     ctx.fillRect(0, 0, cssWidth, cssHeight)
 
     drawDisc(lumenX, lumenY, lumenR, LUMEN_FILL)
+    ctx.beginPath()
+    ctx.arc(lumenX, lumenY, lumenR, 0, Math.PI * 2)
+    ctx.strokeStyle = LUMEN_EDGE
+    ctx.lineWidth = 1
+    ctx.stroke()
     drawDisc(umbraX, umbraY, umbraR, UMBRA_FILL)
-
-    const totality = smoothstep(0.92, 1, coverage)
-    const rim = Math.max(smoothstep(0.35, 0.9, night), totality)
-    if (rim > 0.02) {
-      ctx.beginPath()
-      ctx.arc(umbraX, umbraY, umbraR + 0.5, 0, Math.PI * 2)
-      ctx.strokeStyle = `rgba(246, 243, 236, ${0.16 + 0.42 * rim})`
-      ctx.lineWidth = 1.2
-      ctx.stroke()
-    }
   }
 
   const stepWorld = (coverage: number, dt: number, instant: boolean) => {
@@ -223,14 +225,14 @@ export function createUmbraEngine(canvas: HTMLCanvasElement): UmbraEngine {
       const coverage = umbraCoverage(elapsed)
       stepWorld(coverage, step, false)
       lastCoverage = coverage
-      drawScene(elapsed, coverage, world)
+      drawScene(elapsed, world)
     },
     drawStatic() {
       elapsed = STATIC_TIME
       const coverage = umbraCoverage(elapsed)
       lastCoverage = coverage
       stepWorld(coverage, 0, true)
-      drawScene(elapsed, coverage, world)
+      drawScene(elapsed, world)
     },
     coverage() {
       return lastCoverage

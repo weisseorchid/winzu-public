@@ -28,8 +28,8 @@ const es: Copy = {
   tidalStill: 'Paraboloide hiperbólico de hilos, en reposo',
   tidalLive: 'Paraboloide hiperbólico de hilos que respira y lleva ondas',
   sound: 'Sonido',
-  umbraStill: 'Eclipse parcial de LUMEN y UMBRA, en reposo',
-  umbraLive: 'LUMEN y UMBRA orbitan y producen eclipses',
+  umbraStill: 'Eclipse anular parcial de LUMEN y UMBRA, en reposo',
+  umbraLive: 'LUMEN y UMBRA orbitan y producen un eclipse anular',
 }
 
 const en: Copy = {
@@ -44,8 +44,8 @@ const en: Copy = {
   tidalStill: 'Hyperbolic paraboloid of wires, at rest',
   tidalLive: 'Breathing hyperbolic paraboloid of wires carrying waves',
   sound: 'Sound',
-  umbraStill: 'Partial eclipse of LUMEN and UMBRA, at rest',
-  umbraLive: 'LUMEN and UMBRA orbit and produce eclipses',
+  umbraStill: 'Partial annular eclipse of LUMEN and UMBRA, at rest',
+  umbraLive: 'LUMEN and UMBRA orbit and produce an annular eclipse',
 }
 
 export function studiesCopy(locale: Locale): Copy {

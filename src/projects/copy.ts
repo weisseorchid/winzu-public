@@ -69,7 +69,7 @@ type Copy = {
   code: string
   contributors: (repo: string) => string
   contributeTitle: string
-  coverage: (count: string, total: string, one: boolean) => string
+  coverage: string
   products: (one: boolean) => string
   studies: (one: boolean) => string
   bundle: string
@@ -86,10 +86,7 @@ const es: Copy = {
   code: 'Código',
   contributors: (repo) => `Colaboradores de ${repo} en GitHub`,
   contributeTitle: 'Colabora',
-  coverage: (count, total, one) =>
-    one
-      ? `${count} de las ${total} aseguradoras activas tiene productos analizados.`
-      : `${count} de las ${total} aseguradoras activas tienen productos analizados.`,
+  coverage: 'cobertura del mercado',
   products: (one) => (one ? 'producto analizado' : 'productos analizados'),
   studies: (one) => (one ? 'estudio publicado' : 'estudios publicados'),
   bundle: 'JS inicial (gzip)',
@@ -106,10 +103,7 @@ const en: Copy = {
   code: 'Code',
   contributors: (repo) => `Contributors to ${repo} on GitHub`,
   contributeTitle: 'Contribute',
-  coverage: (count, total, one) =>
-    one
-      ? `${count} of the ${total} active insurers has analysed products.`
-      : `${count} of the ${total} active insurers have analysed products.`,
+  coverage: 'market coverage',
   products: (one) => (one ? 'product analysed' : 'products analysed'),
   studies: (one) => (one ? 'published study' : 'published studies'),
   bundle: 'initial JS (gzip)',
