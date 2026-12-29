@@ -87,12 +87,31 @@ export const UmbraField = forwardRef<
       raf = 0
     }
 
+    const applyNight = (night: number) => {
+      const rootEl = document.documentElement
+      const current = rootEl.dataset.umbraInk
+      let ink = current === 'light' || current === 'dark' ? current : 'site'
+      if (ink === 'light') {
+        if (night < 0.5) ink = night >= 0.28 ? 'dark' : 'site'
+      } else if (night >= 0.56) {
+        ink = 'light'
+      } else if (night >= 0.28) {
+        ink = 'dark'
+      } else {
+        ink = 'site'
+      }
+      rootEl.dataset.umbra = ''
+      rootEl.dataset.umbraInk = ink
+      rootEl.style.setProperty('--umbra-night', night.toFixed(3))
+    }
+
     const tick = (now: number) => {
       if (!running || !engine) return
       const dt = last === 0 ? 1 / 60 : (now - last) / 1000
       last = now
       engine.frame(dt)
       sound.setCoverage(engine.coverage())
+      applyNight(engine.night())
       raf = requestAnimationFrame(tick)
     }
 
@@ -110,7 +129,10 @@ export const UmbraField = forwardRef<
       if (reduced) {
         stop()
         engine?.drawStatic()
-        if (engine) sound.setCoverage(engine.coverage())
+        if (engine) {
+          sound.setCoverage(engine.coverage())
+          applyNight(engine.night())
+        }
         return
       }
       if (hidden) {
@@ -156,6 +178,9 @@ export const UmbraField = forwardRef<
       sound.destroy()
       soundRef.current = null
       engine?.destroy()
+      document.documentElement.style.removeProperty('--umbra-night')
+      delete document.documentElement.dataset.umbra
+      delete document.documentElement.dataset.umbraInk
     }
   }, [])
 

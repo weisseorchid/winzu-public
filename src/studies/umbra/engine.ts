@@ -9,14 +9,15 @@ export interface UmbraEngine {
   frame: (dt: number) => void
   drawStatic: () => void
   coverage: () => number
+  night: () => number
   destroy: () => void
 }
 
 export const UMBRA_CYCLE_SECONDS = 78
 export const LUMEN_ORBIT = 0.46
 export const UMBRA_ORBIT = 0.54
-export const LUMEN_RADIUS = 0.145
-export const UMBRA_RADIUS = 0.245
+export const LUMEN_RADIUS = 0.17
+export const UMBRA_RADIUS = 0.275
 export const LUMEN_OMEGA = (Math.PI * 2) / 172
 export const UMBRA_OMEGA = (Math.PI * 2) / UMBRA_CYCLE_SECONDS - LUMEN_OMEGA
 export const LUMEN_PHASE = 0.72
@@ -24,12 +25,12 @@ export const UMBRA_PHASE =
   LUMEN_PHASE + ((Math.PI * 2) / UMBRA_CYCLE_SECONDS) * 17
 
 const DPR_CAP = 2
-const FIT_PAD = 0.14
+const FIT_PAD = 0.08
 const STATIC_TIME = 11.2
 const WORLD_TAU = 1.35
 const IVORY = { r: 246, g: 243, b: 236 }
 const NIGHT = { r: 12, g: 11, b: 10 }
-const LUMEN_FILL = '#f8f1e4'
+const LUMEN_FILL = '#e6d3a8'
 const UMBRA_FILL = '#12110f'
 const COVER_EPS = 0.004
 
@@ -187,20 +188,13 @@ export function createUmbraEngine(canvas: HTMLCanvasElement): UmbraEngine {
     drawDisc(lumenX, lumenY, lumenR, LUMEN_FILL)
     drawDisc(umbraX, umbraY, umbraR, UMBRA_FILL)
 
-    const totality = smoothstep(0.9, 1, coverage)
-    const rim = Math.max(night * 0.55, totality)
+    const totality = smoothstep(0.92, 1, coverage)
+    const rim = Math.max(smoothstep(0.35, 0.9, night), totality)
     if (rim > 0.02) {
       ctx.beginPath()
-      ctx.arc(umbraX, umbraY, umbraR + 0.6, 0, Math.PI * 2)
-      ctx.strokeStyle = `rgba(246, 243, 236, ${0.08 + 0.28 * rim})`
-      ctx.lineWidth = 1.15
-      ctx.stroke()
-    }
-    if (totality > 0.04) {
-      ctx.beginPath()
-      ctx.arc(umbraX, umbraY, umbraR + 2.4, 0, Math.PI * 2)
-      ctx.strokeStyle = `rgba(248, 241, 228, ${0.1 * totality})`
-      ctx.lineWidth = 1
+      ctx.arc(umbraX, umbraY, umbraR + 0.5, 0, Math.PI * 2)
+      ctx.strokeStyle = `rgba(246, 243, 236, ${0.16 + 0.42 * rim})`
+      ctx.lineWidth = 1.2
       ctx.stroke()
     }
   }
@@ -240,6 +234,9 @@ export function createUmbraEngine(canvas: HTMLCanvasElement): UmbraEngine {
     },
     coverage() {
       return lastCoverage
+    },
+    night() {
+      return world
     },
     destroy() {
       ready = false
