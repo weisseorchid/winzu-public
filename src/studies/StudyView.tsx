@@ -80,18 +80,16 @@ export function StudyView({
         </div>
       </div>
       <section className="study-notes" aria-label={aboutLabel}>
-        <div className="study-notes__about">
-          <div className="study-poem">
-            {poem.map((stanza) => (
-              <p className="study-poem__stanza" key={stanza.join('\n')}>
-                {stanza.map((line) => (
-                  <span className="study-poem__line" key={line}>
-                    {line}
-                  </span>
-                ))}
-              </p>
-            ))}
-          </div>
+        <div className="study-poem">
+          {poem.map((stanza) => (
+            <p className="study-poem__stanza" key={stanza.join('\n')}>
+              {stanza.map((line) => (
+                <span className="study-poem__line" key={line}>
+                  {line}
+                </span>
+              ))}
+            </p>
+          ))}
         </div>
         <StudyHow heading={howHeading} how={how} locale={locale} />
         <details className="study-notes__code">
