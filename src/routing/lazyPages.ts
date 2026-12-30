@@ -10,7 +10,7 @@ type PageId =
   | 'legalHub'
   | 'insurers'
   | 'studies'
-  | 'twoGestures'
+  | 'duals'
   | 'tidal'
   | 'umbra'
   | 'notFound'
@@ -40,9 +40,9 @@ const loaders: Record<PageId, () => Promise<PageModule>> = {
     import('../studies/StudiesPage').then((module) => ({
       default: module.StudiesPage,
     })),
-  twoGestures: () =>
-    import('../studies/TwoGesturesStudyPage').then((module) => ({
-      default: module.TwoGesturesStudyPage,
+  duals: () =>
+    import('../studies/DualsStudyPage').then((module) => ({
+      default: module.DualsStudyPage,
     })),
   tidal: () =>
     import('../studies/TidalStudyPage').then((module) => ({
@@ -67,7 +67,7 @@ const pageByRoute = {
   terms: 'legal',
   insurers: 'insurers',
   studies: 'studies',
-  'two-gestures': 'twoGestures',
+  duals: 'duals',
   tidal: 'tidal',
   umbra: 'umbra',
   'not-found': 'notFound',
@@ -136,7 +136,7 @@ export const LegalHubPage = lazyPage('legalHub') as LazyExoticComponent<
 >
 export const InsurersPage = lazyPage('insurers')
 export const StudiesPage = lazyPage('studies')
-export const TwoGesturesStudyPage = lazyPage('twoGestures')
+export const DualsStudyPage = lazyPage('duals')
 export const TidalStudyPage = lazyPage('tidal')
 export const UmbraStudyPage = lazyPage('umbra')
 export const NotFoundPage = lazyPage('notFound')

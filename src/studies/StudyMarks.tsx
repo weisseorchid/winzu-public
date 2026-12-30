@@ -27,7 +27,7 @@ export function StudyMarks({ locale }: { locale: Locale }) {
 }
 
 function StudyMark({ id }: { id: StudyId }) {
-  if (id === 'two-gestures') {
+  if (id === 'duals') {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path

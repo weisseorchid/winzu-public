@@ -1,4 +1,4 @@
-import { TwoGestures } from '../components/TwoGestures/TwoGestures'
+import { Duals } from '../studies/duals/Duals'
 import { useMessages } from '../i18n/useMessages'
 import './HomePage.css'
 
@@ -10,7 +10,7 @@ export function HomePage() {
       <h1 id="page-title" className="sr-only" tabIndex={-1}>
         {t('home.title')}
       </h1>
-      <TwoGestures />
+      <Duals />
     </div>
   )
 }

@@ -143,20 +143,14 @@ function assertRouting() {
     ['/studies/', 'studies', '/studies/', 'es'],
     ['/en/studies', 'studies', '/en/studies/', 'en'],
     ['/en/studies/', 'studies', '/en/studies/', 'en'],
-    ['/studies/two-gestures', 'two-gestures', '/studies/two-gestures/', 'es'],
-    ['/studies/two-gestures/', 'two-gestures', '/studies/two-gestures/', 'es'],
-    [
-      '/en/studies/two-gestures',
-      'two-gestures',
-      '/en/studies/two-gestures/',
-      'en',
-    ],
-    [
-      '/en/studies/two-gestures/',
-      'two-gestures',
-      '/en/studies/two-gestures/',
-      'en',
-    ],
+    ['/studies/duals', 'duals', '/studies/duals/', 'es'],
+    ['/studies/duals/', 'duals', '/studies/duals/', 'es'],
+    ['/en/studies/duals', 'duals', '/en/studies/duals/', 'en'],
+    ['/en/studies/duals/', 'duals', '/en/studies/duals/', 'en'],
+    ['/studies/two-gestures', 'duals', '/studies/duals/', 'es'],
+    ['/studies/two-gestures/', 'duals', '/studies/duals/', 'es'],
+    ['/en/studies/two-gestures', 'duals', '/en/studies/duals/', 'en'],
+    ['/en/studies/two-gestures/', 'duals', '/en/studies/duals/', 'en'],
     ['/studies/tidal', 'tidal', '/studies/tidal/', 'es'],
     ['/studies/tidal/', 'tidal', '/studies/tidal/', 'es'],
     ['/en/studies/tidal', 'tidal', '/en/studies/tidal/', 'en'],
@@ -265,8 +259,8 @@ function verifyOutput() {
     assertIncludes(target.file, html, `hreflang="en"`)
     assertIncludes(target.file, html, `hreflang="x-default"`)
     if (target.pathname === '/' || target.pathname === '/en/') {
-      assertIncludes(target.file, html, 'class="two-gestures"')
-      assertIncludes(target.file, html, 'class="two-gestures__canvas"')
+      assertIncludes(target.file, html, 'class="duals"')
+      assertIncludes(target.file, html, 'class="duals__canvas"')
       assertIncludes(target.file, html, 'aria-hidden="true"')
       assertIncludes(target.file, html, 'id="page-title"')
       assertIncludes(target.file, html, 'class="sr-only"')
@@ -359,10 +353,10 @@ function verifyOutput() {
       assertStudies(target.file, html, target.locale)
     }
     if (
-      target.pathname === '/studies/two-gestures/' ||
-      target.pathname === '/en/studies/two-gestures/'
+      target.pathname === '/studies/duals/' ||
+      target.pathname === '/en/studies/duals/'
     ) {
-      assertTwoGesturesStudy(target.file, html, target.locale)
+      assertDualsStudy(target.file, html, target.locale)
     }
     if (
       target.pathname === '/studies/tidal/' ||
@@ -477,6 +471,9 @@ function redirectLinkText(target, english) {
   }
   if (target === '/projects/' || target === '/en/projects/') {
     return english ? 'Go to projects' : 'Ir a proyectos'
+  }
+  if (target === '/studies/duals/' || target === '/en/studies/duals/') {
+    return english ? 'Go to DUALS' : 'Ir a DUALS'
   }
   return english ? 'Go to insurance data' : 'Ir a datos de seguros'
 }
@@ -718,11 +715,7 @@ function assertStudies(file, html, locale) {
     html,
     locale === 'es' ? 'Estudio Nº 003' : 'Study Nº 003',
   )
-  assertIncludes(
-    file,
-    html,
-    locale === 'es' ? '>Dos gestos<' : '>Two Gestures<',
-  )
+  assertIncludes(file, html, '>DUALS<')
   assertIncludes(file, html, '>TIDAL<')
   assertIncludes(file, html, '>UMBRA<')
   assertIncludes(
@@ -735,9 +728,7 @@ function assertStudies(file, html, locale) {
   assertIncludes(
     file,
     html,
-    locale === 'es'
-      ? 'href="/studies/two-gestures/"'
-      : 'href="/en/studies/two-gestures/"',
+    locale === 'es' ? 'href="/studies/duals/"' : 'href="/en/studies/duals/"',
   )
   assertIncludes(
     file,
@@ -757,15 +748,46 @@ function assertStudies(file, html, locale) {
   )
 }
 
-function assertTwoGesturesStudy(file, html, locale) {
+function assertDualsStudy(file, html, locale) {
   assertIncludes(file, html, 'class="study-view"')
-  assertIncludes(file, html, 'class="two-gestures"')
-  assertIncludes(file, html, 'class="two-gestures__canvas"')
+  assertIncludes(file, html, 'class="duals"')
+  assertIncludes(file, html, 'class="duals__canvas"')
+  assertIncludes(file, html, 'DUALS, 2026')
+  assertIncludes(file, html, 'class="study-poem"')
   assertIncludes(
     file,
     html,
-    locale === 'es' ? '>Dos gestos</h1>' : '>Two Gestures</h1>',
+    locale === 'es'
+      ? 'aria-label="Sobre la obra"'
+      : 'aria-label="About the work"',
   )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'El caos busca el orden,' : 'Chaos craves for order,',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Del alma del hombre' : 'Of the soul of men',
+  )
+  assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
+  assertIncludes(file, html, 'steerBrush')
+  assertIncludes(file, html, '<math')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Cerdas con inercia' : 'Bristles with inertia',
+  )
+  assertIncludes(
+    file,
+    html,
+    'https://github.com/weisseorchid/winzu-public/blob/main/src/studies/duals/engine.ts#L',
+  )
+  assertIncludes(file, html, '<details class="study-notes__code">')
+  if (html.includes('class="study-notes__label"')) {
+    throw new Error(`${file} still shows the about label on the DUALS poem`)
+  }
   assertIncludes(
     file,
     html,
@@ -774,7 +796,7 @@ function assertTwoGesturesStudy(file, html, locale) {
   assertLangLink(
     file,
     html,
-    locale === 'es' ? '/en/studies/two-gestures/' : '/studies/two-gestures/',
+    locale === 'es' ? '/en/studies/duals/' : '/studies/duals/',
     locale === 'es' ? 'en' : 'es',
   )
 }
@@ -783,16 +805,42 @@ function assertUmbraStudy(file, html, locale) {
   assertIncludes(file, html, 'class="study-view"')
   assertIncludes(file, html, 'class="umbra-field"')
   assertIncludes(file, html, 'class="umbra-field__canvas"')
-  assertIncludes(file, html, '>UMBRA</h1>')
+  assertIncludes(file, html, 'UMBRA, 2026')
+  assertIncludes(file, html, 'class="study-poem"')
   assertIncludes(
     file,
     html,
     locale === 'es'
-      ? 'La danza de la luz y la sombra'
-      : 'The dance of light and shadow',
+      ? 'aria-label="Sobre la obra"'
+      : 'aria-label="About the work"',
   )
-  assertIncludes(file, html, locale === 'es' ? '>Sonido<' : '>Sound<')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'La sombra busca a la luz,' : 'Shadow seeks the light,',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Y vuelven a ser dos' : 'And become two again',
+  )
+  assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
+  assertIncludes(file, html, 'orbitPoint')
+  assertIncludes(file, html, 'applyCoverage')
+  assertIncludes(
+    file,
+    html,
+    'https://github.com/weisseorchid/winzu-public/blob/main/src/studies/umbra/engine.ts#L',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'aria-label="Sonido"' : 'aria-label="Sound"',
+  )
   assertIncludes(file, html, 'aria-pressed="false"')
+  if (html.includes('class="study-notes__label"')) {
+    throw new Error(`${file} still shows the about label on the UMBRA poem`)
+  }
   assertIncludes(
     file,
     html,
@@ -810,14 +858,47 @@ function assertTidalStudy(file, html, locale) {
   assertIncludes(file, html, 'class="study-view"')
   assertIncludes(file, html, 'class="tidal-field"')
   assertIncludes(file, html, 'class="tidal-field__canvas"')
-  assertIncludes(file, html, '>TIDAL</h1>')
+  assertIncludes(file, html, 'TIDAL, 2026')
+  assertIncludes(file, html, 'class="study-poem"')
   assertIncludes(
     file,
     html,
-    locale === 'es' ? 'Matemáticas en movimiento' : 'Mathematics in motion',
+    locale === 'es'
+      ? 'aria-label="Sobre la obra"'
+      : 'aria-label="About the work"',
   )
-  assertIncludes(file, html, locale === 'es' ? 'Estructural' : 'Structural')
-  assertIncludes(file, html, locale === 'es' ? 'Fluido' : 'Fluid')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'La recta sueña con curvarse,'
+      : 'The straight line longs to bend,',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'De un mar sin orillas' : 'Of a shoreless sea',
+  )
+  assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
+  assertIncludes(file, html, 'surfaceZ')
+  assertIncludes(
+    file,
+    html,
+    'https://github.com/weisseorchid/winzu-public/blob/main/src/studies/tidal/engine.ts#L',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'aria-label="Estructural"' : 'aria-label="Structural"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'aria-label="Fluido"' : 'aria-label="Fluid"',
+  )
+  if (html.includes('class="study-notes__label"')) {
+    throw new Error(`${file} still shows the about label on the TIDAL poem`)
+  }
   assertIncludes(
     file,
     html,

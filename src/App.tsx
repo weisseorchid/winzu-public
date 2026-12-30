@@ -29,7 +29,7 @@ import {
   ProjectsPage,
   StudiesPage,
   TidalStudyPage,
-  TwoGesturesStudyPage,
+  DualsStudyPage,
   UmbraStudyPage,
 } from './routing/lazyPages'
 import { navigate, onInternalLink } from './routing/navigate'
@@ -49,7 +49,7 @@ const DOCUMENT_ROUTES = new Set<RouteId>([
   'not-found',
 ])
 
-const STUDY_ROUTES = new Set<RouteId>(['two-gestures', 'tidal', 'umbra'])
+const STUDY_ROUTES = new Set<RouteId>(['duals', 'tidal', 'umbra'])
 
 registerBuiltInProviders()
 
@@ -144,9 +144,9 @@ function App() {
             <StudiesPage />
           </PageRoute>
         ) : null}
-        {route === 'two-gestures' ? (
+        {route === 'duals' ? (
           <PageRoute locale={locale} label={t('studies.loading')}>
-            <TwoGesturesStudyPage />
+            <DualsStudyPage />
           </PageRoute>
         ) : null}
         {route === 'tidal' ? (

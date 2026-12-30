@@ -33,6 +33,7 @@
     "d3-geo": "^3.1.2",
     "oxlint": "^1.90.0",
     "prettier": "^3.10.1",
+    "shiki": "^4.8.3",
     "topojson-client": "^3.1.0",
     "typescript": "~7.0.2",
     "vite": "^8.3.6"

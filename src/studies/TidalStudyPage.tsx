@@ -1,14 +1,20 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useMessages } from '../i18n/useMessages'
 import { routePath } from '../routing/route'
 import { studiesCopy } from './copy'
-import { studyById, studyCaption, studyTitle } from './registry'
+import { resolveHow } from './how'
+import { studyById, studyCartelaTitle, studyPoem } from './registry'
+import { FluidIcon, StructuralIcon } from './StudyIcons'
 import { StudyView } from './StudyView'
 import './TidalStudyPage.css'
+import tidalEngine from './tidal/engine.ts?gallery'
+import tidalCites from './tidal/engine.ts?cite'
+import { tidalHow } from './tidal/how'
 import { TidalField } from './tidal/TidalField'
 import type { TidalMode } from './tidal/engine'
 
 const study = studyById('tidal')
+const tidalCiteFiles = { 'src/studies/tidal/engine.ts': tidalCites }
 
 export function TidalStudyPage() {
   const { locale } = useMessages()
@@ -18,10 +24,22 @@ export function TidalStudyPage() {
   return (
     <StudyView
       backHref={routePath('studies', locale)}
-      backLabel={text.back}
+      backLabel={text.backToStudies}
+      title={studyCartelaTitle(study, locale)}
       numberLabel={text.studyNumber(study.number)}
-      title={studyTitle(study, locale)}
-      caption={studyCaption(study, locale)}
+      numberShort={text.studyNumberShort(study.number)}
+      medium={study.medium[locale]}
+      dimensions={study.dimensions[locale]}
+      compactLine={study.compactLine[locale]}
+      aboutLabel={text.about}
+      poem={studyPoem(study, locale)}
+      howHeading={text.howItWorks}
+      how={resolveHow(tidalHow, locale, tidalCiteFiles)}
+      locale={locale}
+      excerpts={[tidalEngine]}
+      viewCodeLabel={text.viewCode}
+      sourceLabel={text.viewSource}
+      codeFilesLabel={text.codeFiles}
       toolbar={
         <div
           className="study-mode"
@@ -32,12 +50,16 @@ export function TidalStudyPage() {
             checked={mode === 'structural'}
             label={text.structural}
             onSelect={() => setMode('structural')}
-          />
+          >
+            <StructuralIcon />
+          </ModeOption>
           <ModeOption
             checked={mode === 'fluid'}
             label={text.fluid}
             onSelect={() => setMode('fluid')}
-          />
+          >
+            <FluidIcon />
+          </ModeOption>
         </div>
       }
     >
@@ -54,17 +76,21 @@ function ModeOption({
   checked,
   label,
   onSelect,
+  children,
 }: {
   checked: boolean
   label: string
   onSelect: () => void
+  children: ReactNode
 }) {
   return (
     <button
       type="button"
-      className="study-mode__option"
+      className="study-icon"
       role="radio"
       aria-checked={checked}
+      aria-label={label}
+      title={label}
       tabIndex={checked ? 0 : -1}
       onClick={onSelect}
       onKeyDown={(event) => {
@@ -90,7 +116,7 @@ function ModeOption({
         next?.click()
       }}
     >
-      {label}
+      {children}
     </button>
   )
 }

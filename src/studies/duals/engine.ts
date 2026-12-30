@@ -59,7 +59,7 @@ interface Point {
   y: number
 }
 
-export interface GesturesEngine {
+export interface DualsEngine {
   resize: (cssWidth: number, cssHeight: number, dpr: number) => void
   frame: (dt: number) => void
   drawStatic: () => void
@@ -149,14 +149,14 @@ function makeBrush(
   }
 }
 
-export function createGesturesEngine({
+export function createDualsEngine({
   visible,
   ink,
-}: EngineCanvases): GesturesEngine {
+}: EngineCanvases): DualsEngine {
   const visibleCtx = visible.getContext('2d', { alpha: true })
   const inkCtx = ink.getContext('2d', { alpha: true })
   if (!visibleCtx || !inkCtx) {
-    throw new Error('TwoGestures requires 2D canvas contexts')
+    throw new Error('DUALS requires 2D canvas contexts')
   }
 
   let cssWidth = 1
@@ -506,6 +506,7 @@ export function createGesturesEngine({
       if (!wet && bristle.ink < 0.3 && edge > 0.28 && gap < 0.7) continue
       if (!wet && brush.ink < 0.32 && outer > 0.45 && gap < 0.55) continue
 
+      // #region gallery
       const shade = wet
         ? 0.96 + bristle.seed * 0.04
         : 0.92 + bristle.seed * 0.08
@@ -527,6 +528,7 @@ export function createGesturesEngine({
       inkCtx.moveTo(bristle.px, bristle.py)
       inkCtx.lineTo(bristle.x, bristle.y)
       inkCtx.stroke()
+      // #endregion gallery
     }
   }
 

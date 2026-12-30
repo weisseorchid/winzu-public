@@ -177,18 +177,18 @@ export const routes = [
     },
   },
   {
-    id: 'two-gestures',
-    path: { es: '/studies/two-gestures/', en: '/en/studies/two-gestures/' },
-    module: 'src/studies/TwoGesturesStudyPage.tsx',
+    id: 'duals',
+    path: { es: '/studies/duals/', en: '/en/studies/duals/' },
+    module: 'src/studies/DualsStudyPage.tsx',
     lastmod: '2026-12-25',
     head: {
       title: {
-        es: 'Dos gestos · winzu projects',
-        en: 'Two Gestures · winzu projects',
+        es: 'DUALS · winzu projects',
+        en: 'DUALS · winzu projects',
       },
       description: {
-        es: 'Estudio Nº 001: Dos gestos. Dos pinceles recorren un lienzo de marfil y dejan trazos de tinta que se desvanecen, sin interacción.',
-        en: 'Study No. 001: Two Gestures. Two brushes travel an ivory canvas and leave ink strokes that fade, with no pointer input at all.',
+        es: 'Estudio Nº 001: DUALS. Dos pinceles recorren un lienzo de marfil y dejan trazos de tinta que se desvanecen, sin interacción.',
+        en: 'Study No. 001: DUALS. Two brushes travel an ivory canvas and leave ink strokes that fade away, with no pointer input at all.',
       },
       type: 'website',
       noindex: false,
@@ -287,6 +287,8 @@ export const redirects = [
   { from: '/en/about/', to: '/en/projects/' },
   { from: '/datos/', to: INSURERS_PATH.es },
   { from: '/datos/seguros/', to: INSURERS_PATH.es },
+  { from: '/studies/two-gestures/', to: '/studies/duals/' },
+  { from: '/en/studies/two-gestures/', to: '/en/studies/duals/' },
 ] as const
 
 export function assertHeadCopy(): void {

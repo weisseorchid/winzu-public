@@ -13,6 +13,33 @@ declare module '*.md?raw' {
   export default src
 }
 
+declare module '*?raw' {
+  const src: string
+  export default src
+}
+
+declare module '*?gallery' {
+  const excerpt: {
+    path: string
+    file: string
+    href: string
+    html: string
+  }
+  export default excerpt
+}
+
+declare module '*?cite' {
+  const cites: Record<
+    string,
+    {
+      start: number
+      end: number
+      href: string
+    }
+  >
+  export default cites
+}
+
 /** ISO timestamp from the insurers data package, injected by Vite at build time. */
 declare const __WINZU_DATASET_MODIFIED__: string
 

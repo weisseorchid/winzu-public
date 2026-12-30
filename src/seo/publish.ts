@@ -111,6 +111,9 @@ function redirectLink(target: string, locale: Locale): string {
   if (target === '/projects/' || target === '/en/projects/') {
     return locale === 'es' ? 'Ir a proyectos' : 'Go to projects'
   }
+  if (target === '/studies/duals/' || target === '/en/studies/duals/') {
+    return locale === 'es' ? 'Ir a DUALS' : 'Go to DUALS'
+  }
   return locale === 'es' ? 'Ir a datos de seguros' : 'Go to insurance data'
 }
 

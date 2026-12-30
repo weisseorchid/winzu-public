@@ -1,43 +1,106 @@
 import type { ReactNode } from 'react'
+import type { Locale } from '../routes/manifest'
 import { onInternalLink } from '../routing/navigate'
+import { BackIcon } from './StudyIcons'
+import { StudyCode, type StudyExcerpt } from './StudyCode'
+import { StudyHow } from './StudyHow'
+import type { ResolvedHow } from './how'
+import type { StudyPoem } from './registry'
 import './StudyView.css'
 
 export function StudyView({
   backHref,
   backLabel,
-  numberLabel,
   title,
-  caption,
+  numberLabel,
+  numberShort,
+  medium,
+  dimensions,
+  compactLine,
+  aboutLabel,
+  poem,
+  howHeading,
+  how,
+  locale,
+  excerpts,
+  viewCodeLabel,
+  sourceLabel,
+  codeFilesLabel,
   toolbar,
   children,
 }: {
   backHref: string
   backLabel: string
-  numberLabel: string
   title: string
-  caption: string
+  numberLabel: string
+  numberShort: string
+  medium: string
+  dimensions: string
+  compactLine: string
+  aboutLabel: string
+  poem: StudyPoem
+  howHeading: string
+  how: ResolvedHow
+  locale: Locale
+  excerpts: readonly StudyExcerpt[]
+  viewCodeLabel: string
+  sourceLabel: string
+  codeFilesLabel: string
   toolbar?: ReactNode
   children: ReactNode
 }) {
   return (
     <article className="study-view">
-      <header className="study-view__chrome">
-        <p className="study-view__back">
-          <a href={backHref} onClick={onInternalLink}>
-            <span aria-hidden="true">←</span>
-            {backLabel}
+      <div className="study-view__hero">
+        <div className="study-view__stage">
+          <a
+            className="study-icon study-icon--back"
+            href={backHref}
+            aria-label={backLabel}
+            title={backLabel}
+            onClick={onInternalLink}
+          >
+            <BackIcon />
           </a>
-        </p>
-        <div className="study-view__heading">
-          <p className="study-view__number">{numberLabel}</p>
-          <h1 id="page-title" className="study-view__title" tabIndex={-1}>
-            {title}
-          </h1>
-          <p className="study-view__caption">{caption}</p>
+          {toolbar ? <div className="study-view__tools">{toolbar}</div> : null}
+          {children}
         </div>
-        {toolbar ? <div className="study-view__toolbar">{toolbar}</div> : null}
-      </header>
-      <div className="study-view__stage">{children}</div>
+        <div className="study-cartela">
+          <h1 id="page-title" className="study-cartela__title" tabIndex={-1}>
+            {title}
+            <span className="study-cartela__number-inline">
+              {' '}
+              · {numberShort}
+            </span>
+          </h1>
+          <p className="study-cartela__number">{numberLabel}</p>
+          <p className="study-cartela__medium">{medium}</p>
+          <p className="study-cartela__dimensions">{dimensions}</p>
+          <p className="study-cartela__compact">{compactLine}</p>
+        </div>
+      </div>
+      <section className="study-notes" aria-label={aboutLabel}>
+        <div className="study-poem">
+          {poem.map((stanza) => (
+            <p className="study-poem__stanza" key={stanza.join('\n')}>
+              {stanza.map((line) => (
+                <span className="study-poem__line" key={line}>
+                  {line}
+                </span>
+              ))}
+            </p>
+          ))}
+        </div>
+        <StudyHow heading={howHeading} how={how} locale={locale} />
+        <details className="study-notes__code">
+          <summary>{viewCodeLabel}</summary>
+          <StudyCode
+            files={excerpts}
+            sourceLabel={sourceLabel}
+            tabListLabel={codeFilesLabel}
+          />
+        </details>
+      </section>
     </article>
   )
 }

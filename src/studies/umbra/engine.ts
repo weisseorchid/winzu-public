@@ -101,6 +101,21 @@ export function circleIntersectionArea(
   return a2 * alpha + b2 * beta - lens
 }
 
+export function umbraPhase(coverage: number, previous: number): UmbraPhase {
+  if (coverage >= 1 - COVER_EPS) return 'totality'
+  if (coverage <= COVER_EPS) return 'separation'
+  return coverage >= previous ? 'convergence' : 'reemergence'
+}
+
+// #region gallery
+function orbitPoint(time: number, orbit: number, omega: number, phase: number) {
+  const theta = omega * time + phase
+  return {
+    x: orbit * Math.cos(theta),
+    y: orbit * Math.sin(theta),
+  }
+}
+
 export function umbraCoverage(
   lumenRadius: number,
   umbraRadius: number,
@@ -117,20 +132,7 @@ export function umbraCoverage(
   if (maxCoverage <= 0) return 0
   return clamp(raw / maxCoverage, 0, 1)
 }
-
-export function umbraPhase(coverage: number, previous: number): UmbraPhase {
-  if (coverage >= 1 - COVER_EPS) return 'totality'
-  if (coverage <= COVER_EPS) return 'separation'
-  return coverage >= previous ? 'convergence' : 'reemergence'
-}
-
-function orbitPoint(time: number, orbit: number, omega: number, phase: number) {
-  const theta = omega * time + phase
-  return {
-    x: orbit * Math.cos(theta),
-    y: orbit * Math.sin(theta),
-  }
-}
+// #endregion gallery
 
 export function createUmbraEngine(canvas: HTMLCanvasElement): UmbraEngine {
   const ctx = canvas.getContext('2d', { alpha: false })
