@@ -41,6 +41,7 @@ html[data-umbra][data-umbra-ink='dark'] .study-notes__label,
 html[data-umbra][data-umbra-ink='dark'] .study-notes__text,
 html[data-umbra][data-umbra-ink='dark'] .study-how,
 html[data-umbra][data-umbra-ink='dark'] .study-how__heading,
+html[data-umbra][data-umbra-ink='dark'] .study-how__title,
 html[data-umbra][data-umbra-ink='dark'] .study-notes__code summary,
 html[data-umbra][data-umbra-ink='dark'] .site-footer__row,
 html[data-umbra][data-umbra-ink='dark'] .site-nav__trigger,
@@ -53,6 +54,7 @@ html[data-umbra][data-umbra-ink='light'] .study-notes__label,
 html[data-umbra][data-umbra-ink='light'] .study-notes__text,
 html[data-umbra][data-umbra-ink='light'] .study-how,
 html[data-umbra][data-umbra-ink='light'] .study-how__heading,
+html[data-umbra][data-umbra-ink='light'] .study-how__title,
 html[data-umbra][data-umbra-ink='light'] .study-notes__code summary,
 html[data-umbra][data-umbra-ink='light'] .site-footer__row,
 html[data-umbra][data-umbra-ink='light'] .site-nav__trigger,
@@ -64,12 +66,14 @@ html[data-umbra][data-umbra-ink='light'] .lang {
 html[data-umbra][data-umbra-ink='dark']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):not(.study-icon):not(.study-code__github),
+  ):not(.pj-link):not(.pj__who):not(.study-icon):not(.study-code__github):not(
+    .study-how__link
+  ),
 html[data-umbra][data-umbra-ink='dark']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):not(.study-icon):not(
-    .study-code__github
+  ):not(.pj-link):not(.pj__who):not(.study-icon):not(.study-code__github):not(
+    .study-how__link
   ):hover {
   color: #1c1b19;
 }
@@ -81,6 +85,7 @@ html[data-umbra][data-umbra-ink='light'] .study-notes__label,
 html[data-umbra][data-umbra-ink='light'] .study-notes__text,
 html[data-umbra][data-umbra-ink='light'] .study-how,
 html[data-umbra][data-umbra-ink='light'] .study-how__heading,
+html[data-umbra][data-umbra-ink='light'] .study-how__title,
 html[data-umbra][data-umbra-ink='light'] .study-notes__code summary,
 html[data-umbra][data-umbra-ink='light'] .site-footer__row,
 html[data-umbra][data-umbra-ink='light'] .site-nav__trigger,
@@ -92,12 +97,14 @@ html[data-umbra][data-umbra-ink='light'] .lang {
 html[data-umbra][data-umbra-ink='light']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):not(.study-icon):not(.study-code__github),
+  ):not(.pj-link):not(.pj__who):not(.study-icon):not(.study-code__github):not(
+    .study-how__link
+  ),
 html[data-umbra][data-umbra-ink='light']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):not(.study-icon):not(
-    .study-code__github
+  ):not(.pj-link):not(.pj__who):not(.study-icon):not(.study-code__github):not(
+    .study-how__link
   ):hover {
   color: #f6f3ec;
 }

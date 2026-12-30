@@ -41,12 +41,12 @@ export const studies: readonly StudyEntry[] = [
       en: 'Canvas 2D · TypeScript · 0 dependencies',
     },
     dimensions: {
-      es: '44 cerdas por pincel · 1 kB',
-      en: '44 bristles per brush · 1 kB',
+      es: '44 cerdas por pincel · 3 kB',
+      en: '44 bristles per brush · 3 kB',
     },
     compactLine: {
-      es: 'Canvas 2D · 44 cerdas · 1 kB',
-      en: 'Canvas 2D · 44 bristles · 1 kB',
+      es: 'Canvas 2D · 44 cerdas · 3 kB',
+      en: 'Canvas 2D · 44 bristles · 3 kB',
     },
     poem: {
       es: [
@@ -83,12 +83,12 @@ export const studies: readonly StudyEntry[] = [
       en: 'Canvas 2D · TypeScript · 0 dependencies',
     },
     dimensions: {
-      es: '45 hilos · 4 kB',
-      en: '45 wires · 4 kB',
+      es: '45 hilos · 5 kB',
+      en: '45 wires · 5 kB',
     },
     compactLine: {
-      es: 'Canvas 2D · 45 hilos · 4 kB',
-      en: 'Canvas 2D · 45 wires · 4 kB',
+      es: 'Canvas 2D · 45 hilos · 5 kB',
+      en: 'Canvas 2D · 45 wires · 5 kB',
     },
     soWhat: {
       es: 'Una superficie sin sustancia. Un paraboloide hiperbólico hecho solo de rectas: cada hilo es una regla, y la curvatura nace en el cruce. La superficie respira; las ondas viajan sin materia que las sostenga.',
@@ -111,12 +111,12 @@ export const studies: readonly StudyEntry[] = [
       en: 'Canvas 2D · TypeScript · 0 dependencies',
     },
     dimensions: {
-      es: 'Ciclo de 78 s · 5 kB',
-      en: '78 s cycle · 5 kB',
+      es: 'Ciclo de 78 s · 7 kB',
+      en: '78 s cycle · 7 kB',
     },
     compactLine: {
-      es: 'Canvas 2D · 78 s · 5 kB',
-      en: 'Canvas 2D · 78 s · 5 kB',
+      es: 'Canvas 2D · 78 s · 7 kB',
+      en: 'Canvas 2D · 78 s · 7 kB',
     },
     soWhat: {
       es: 'La danza de la luz y la sombra. El eclipse no es un objeto que cubre a otro, sino un suceso que oscurece el mundo entero. LUMEN y UMBRA orbitan un centro invisible; al alinearse, el fondo se vuelve noche.',

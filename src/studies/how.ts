@@ -10,10 +10,11 @@ export type StudyCiteMap = Record<
 >
 
 export type StudyHowEntry = {
+  title: string
   fn: string
   file: string
   also?: readonly { fn: string; file: string }[]
-  formula?: string
+  formula: string
   body: string
 }
 

@@ -40,6 +40,7 @@ export function UmbraStudyPage() {
       soWhat={studySoWhat(study, locale)}
       howHeading={text.howItWorks}
       how={resolveHow(umbraHow, locale, umbraCiteFiles)}
+      locale={locale}
       excerpts={[umbraEngine, umbraCss]}
       viewCodeLabel={text.viewCode}
       sourceLabel={text.viewSource}

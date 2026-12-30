@@ -35,6 +35,7 @@ export function TidalStudyPage() {
       soWhat={studySoWhat(study, locale)}
       howHeading={text.howItWorks}
       how={resolveHow(tidalHow, locale, tidalCiteFiles)}
+      locale={locale}
       excerpts={[tidalEngine]}
       viewCodeLabel={text.viewCode}
       sourceLabel={text.viewSource}

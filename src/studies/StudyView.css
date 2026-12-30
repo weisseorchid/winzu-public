@@ -180,6 +180,15 @@
   line-height: 1.75;
 }
 
+.study-how__title {
+  margin: 0 0 var(--space-2);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
 .study-poem__stanza {
   margin: 0;
 }
@@ -234,14 +243,17 @@
   margin: 0 0 var(--space-2);
 }
 
-.study-how__fn a {
-  color: var(--text);
-  text-decoration: none;
+.study-how__link,
+.study-how__link:hover {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--text-muted) 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 
-.study-how__fn a:hover,
-.study-how__fn a:focus-visible {
-  text-decoration: underline;
+.study-how__link:hover {
+  color: var(--text);
 }
 
 .study-how__fn code {
@@ -252,12 +264,15 @@
 
 .study-how__formula {
   margin: 0 0 var(--space-2);
+  min-height: 1.6em;
   color: var(--text);
-  font-family:
-    ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Menlo, Consolas, monospace;
-  font-size: 0.875rem;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  overflow: visible;
+}
+
+.study-how__formula math {
+  display: block;
 }
 
 .study-notes__code {
@@ -418,6 +433,20 @@
   margin-bottom: var(--space-3);
 }
 
+@media (min-width: 641px) {
+  .study-notes--poem .study-notes__about {
+    padding-block: var(--space-7) var(--space-7);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .study-notes--poem .study-poem {
+    margin-inline: auto;
+    font-size: 1.75rem;
+    line-height: 1.7;
+    text-align: center;
+  }
+}
+
 @media (min-width: 900px) {
   .study-how {
     max-width: none;
@@ -430,6 +459,14 @@
   .study-how__entries {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--space-7);
+    row-gap: var(--space-6);
+  }
+
+  .study-how__entry {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    align-content: start;
   }
 }
 

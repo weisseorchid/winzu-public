@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { Locale } from '../routes/manifest'
 import { onInternalLink } from '../routing/navigate'
 import { BackIcon } from './StudyIcons'
 import { StudyCode, type StudyExcerpt } from './StudyCode'
@@ -21,6 +22,7 @@ export function StudyView({
   poem,
   howHeading,
   how,
+  locale,
   excerpts,
   viewCodeLabel,
   sourceLabel,
@@ -41,6 +43,7 @@ export function StudyView({
   poem?: StudyPoem
   howHeading: string
   how: ResolvedHow
+  locale: Locale
   excerpts: readonly StudyExcerpt[]
   viewCodeLabel: string
   sourceLabel: string
@@ -102,7 +105,7 @@ export function StudyView({
             </>
           )}
         </div>
-        <StudyHow heading={howHeading} how={how} />
+        <StudyHow heading={howHeading} how={how} locale={locale} />
         <details className="study-notes__code">
           <summary>{viewCodeLabel}</summary>
           <StudyCode

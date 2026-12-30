@@ -773,6 +773,12 @@ function assertDualsStudy(file, html, locale) {
   )
   assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
   assertIncludes(file, html, 'steerBrush')
+  assertIncludes(file, html, '<math')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Cerdas con inercia' : 'Bristles with inertia',
+  )
   assertIncludes(
     file,
     html,

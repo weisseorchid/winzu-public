@@ -31,6 +31,7 @@ export function DualsStudyPage() {
       poem={studyPoem(study, locale)}
       howHeading={text.howItWorks}
       how={resolveHow(dualsHow, locale, dualsCiteFiles)}
+      locale={locale}
       excerpts={[dualsEngine]}
       viewCodeLabel={text.viewCode}
       sourceLabel={text.viewSource}
