@@ -133,6 +133,29 @@
   color: var(--text);
 }
 
+.study-sound {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.study-sound[aria-pressed='true'] {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.study-sound:hover {
+  color: var(--text);
+}
+
 @media (min-width: 768px) {
   .study-view__chrome {
     grid-template-columns: auto minmax(0, 1fr) auto;

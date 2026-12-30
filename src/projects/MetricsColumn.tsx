@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Locale } from '../routes/manifest'
+import { StudyMarks } from '../studies/StudyMarks'
 import { studies } from '../studies/registry'
 import { SPARK_VIEW, sparkline } from './chartGeometry'
 import {
@@ -60,16 +61,11 @@ function InsuranceColumn({
   if (!data) return null
   const coverage =
     isNumber(data.coveragePct) &&
-    isNumber(data.insurersWithProducts) &&
     isNumber(data.insurersTotal) &&
     data.insurersTotal > 0
       ? {
           value: formatPercent(data.coveragePct, locale),
-          sentence: text.coverage(
-            formatInt(data.insurersWithProducts, locale),
-            formatInt(data.insurersTotal, locale),
-            data.insurersWithProducts === 1,
-          ),
+          label: text.coverage,
         }
       : null
   const products = isNumber(data.productsAnalysed)
@@ -103,13 +99,14 @@ function InsuranceColumn({
       : null
   return (
     <Column
+      row
       showStats={Boolean(coverage || products)}
       stats={
         <>
           {coverage ? (
             <li className="pj-stat pj-stat--main">
               <span className="pj-n">{coverage.value}</span>
-              <span className="pj-l">{coverage.sentence}</span>
+              <span className="pj-l">{coverage.label}</span>
             </li>
           ) : null}
           {products ? (
@@ -181,7 +178,6 @@ function InsuranceColumn({
           </figure>
         ) : null
       }
-      row={false}
     />
   )
 }
@@ -225,7 +221,7 @@ function SoftwareColumn({
           ) : null}
         </>
       }
-      chart={null}
+      chart={<StudyMarks locale={locale} />}
     />
   )
 }

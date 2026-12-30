@@ -1,11 +1,11 @@
 import type { Locale, RouteId } from '../routes/manifest'
 
-export type StudyId = 'two-gestures' | 'tidal'
+export type StudyId = 'two-gestures' | 'tidal' | 'umbra'
 
 export type StudyEntry = {
   id: StudyId
   number: string
-  route: Extract<RouteId, 'two-gestures' | 'tidal'>
+  route: Extract<RouteId, 'two-gestures' | 'tidal' | 'umbra'>
   title: { readonly es: string; readonly en: string }
   caption: { readonly es: string; readonly en: string }
 }
@@ -30,6 +30,16 @@ export const studies: readonly StudyEntry[] = [
     caption: {
       es: 'Matemáticas en movimiento',
       en: 'Mathematics in motion',
+    },
+  },
+  {
+    id: 'umbra',
+    number: '003',
+    route: 'umbra',
+    title: { es: 'UMBRA', en: 'UMBRA' },
+    caption: {
+      es: 'La danza de la luz y la sombra',
+      en: 'The dance of light and shadow',
     },
   },
 ]

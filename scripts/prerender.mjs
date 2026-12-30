@@ -161,6 +161,10 @@ function assertRouting() {
     ['/studies/tidal/', 'tidal', '/studies/tidal/', 'es'],
     ['/en/studies/tidal', 'tidal', '/en/studies/tidal/', 'en'],
     ['/en/studies/tidal/', 'tidal', '/en/studies/tidal/', 'en'],
+    ['/studies/umbra', 'umbra', '/studies/umbra/', 'es'],
+    ['/studies/umbra/', 'umbra', '/studies/umbra/', 'es'],
+    ['/en/studies/umbra', 'umbra', '/en/studies/umbra/', 'en'],
+    ['/en/studies/umbra/', 'umbra', '/en/studies/umbra/', 'en'],
     ['/data', 'insights', '/insights/', 'es'],
     ['/data/', 'insights', '/insights/', 'es'],
     ['/en/data', 'insights', '/en/insights/', 'en'],
@@ -365,6 +369,12 @@ function verifyOutput() {
       target.pathname === '/en/studies/tidal/'
     ) {
       assertTidalStudy(target.file, html, target.locale)
+    }
+    if (
+      target.pathname === '/studies/umbra/' ||
+      target.pathname === '/en/studies/umbra/'
+    ) {
+      assertUmbraStudy(target.file, html, target.locale)
     }
     if (target.pathname === '/legal/' || target.pathname === '/en/legal/') {
       assertIncludes(target.file, html, 'legal-hub')
@@ -647,6 +657,12 @@ function assertProjects(file, html, locale) {
     html,
     locale === 'es' ? 'estudios publicados' : 'published studies',
   )
+  assertIncludes(file, html, 'class="pj-studies"')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'href="/studies/umbra/"' : 'href="/en/studies/umbra/"',
+  )
   if (metrics.software?.bundle?.landingJsGzipBytes != null) {
     assertIncludes(
       file,
@@ -700,9 +716,22 @@ function assertStudies(file, html, locale) {
   assertIncludes(
     file,
     html,
+    locale === 'es' ? 'Estudio Nº 003' : 'Study Nº 003',
+  )
+  assertIncludes(
+    file,
+    html,
     locale === 'es' ? '>Dos gestos<' : '>Two Gestures<',
   )
   assertIncludes(file, html, '>TIDAL<')
+  assertIncludes(file, html, '>UMBRA<')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'La danza de la luz y la sombra'
+      : 'The dance of light and shadow',
+  )
   assertIncludes(
     file,
     html,
@@ -714,6 +743,11 @@ function assertStudies(file, html, locale) {
     file,
     html,
     locale === 'es' ? 'href="/studies/tidal/"' : 'href="/en/studies/tidal/"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'href="/studies/umbra/"' : 'href="/en/studies/umbra/"',
   )
   assertLangLink(
     file,
@@ -741,6 +775,33 @@ function assertTwoGesturesStudy(file, html, locale) {
     file,
     html,
     locale === 'es' ? '/en/studies/two-gestures/' : '/studies/two-gestures/',
+    locale === 'es' ? 'en' : 'es',
+  )
+}
+
+function assertUmbraStudy(file, html, locale) {
+  assertIncludes(file, html, 'class="study-view"')
+  assertIncludes(file, html, 'class="umbra-field"')
+  assertIncludes(file, html, 'class="umbra-field__canvas"')
+  assertIncludes(file, html, '>UMBRA</h1>')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'La danza de la luz y la sombra'
+      : 'The dance of light and shadow',
+  )
+  assertIncludes(file, html, locale === 'es' ? '>Sonido<' : '>Sound<')
+  assertIncludes(file, html, 'aria-pressed="false"')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'href="/studies/"' : 'href="/en/studies/"',
+  )
+  assertLangLink(
+    file,
+    html,
+    locale === 'es' ? '/en/studies/umbra/' : '/studies/umbra/',
     locale === 'es' ? 'en' : 'es',
   )
 }

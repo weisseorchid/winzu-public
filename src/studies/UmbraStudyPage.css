@@ -1,0 +1,117 @@
+@import './StudyView.css';
+@import './umbra/UmbraField.css';
+
+html[data-umbra] {
+  --umbra-night: 0;
+  --umbra-page: color-mix(
+    in srgb,
+    var(--paper),
+    #0c0b0a calc(var(--umbra-night) * 100%)
+  );
+  background: var(--umbra-page);
+}
+
+html[data-umbra] body,
+html[data-umbra] .app,
+html[data-umbra] .header,
+html[data-umbra] .main,
+html[data-umbra] .study-view,
+html[data-umbra] .study-view__chrome,
+html[data-umbra] .study-view__stage,
+html[data-umbra] .umbra-field,
+html[data-umbra] .site-footer {
+  background: var(--umbra-page);
+}
+
+html[data-umbra] .header,
+html[data-umbra] .site-footer {
+  border-color: color-mix(
+    in srgb,
+    var(--border),
+    #2a2824 calc(var(--umbra-night) * 100%)
+  );
+}
+
+html[data-umbra][data-umbra-ink='dark'] .study-view__title,
+html[data-umbra][data-umbra-ink='dark'] .study-view__caption,
+html[data-umbra][data-umbra-ink='dark'] .study-view__number,
+html[data-umbra][data-umbra-ink='dark'] .study-view__back a,
+html[data-umbra][data-umbra-ink='dark'] .study-sound,
+html[data-umbra][data-umbra-ink='dark'] .site-footer__row,
+html[data-umbra][data-umbra-ink='dark'] .site-nav__trigger,
+html[data-umbra][data-umbra-ink='dark'] .site-nav__link,
+html[data-umbra][data-umbra-ink='dark'] .lang,
+html[data-umbra][data-umbra-ink='light'] .study-view__title,
+html[data-umbra][data-umbra-ink='light'] .study-view__caption,
+html[data-umbra][data-umbra-ink='light'] .study-view__number,
+html[data-umbra][data-umbra-ink='light'] .study-view__back a,
+html[data-umbra][data-umbra-ink='light'] .study-sound,
+html[data-umbra][data-umbra-ink='light'] .site-footer__row,
+html[data-umbra][data-umbra-ink='light'] .site-nav__trigger,
+html[data-umbra][data-umbra-ink='light'] .site-nav__link,
+html[data-umbra][data-umbra-ink='light'] .lang {
+  color: #1c1b19;
+}
+
+html[data-umbra][data-umbra-ink='dark']
+  a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
+    .lang
+  ):not(.pj-link):not(.pj__who),
+html[data-umbra][data-umbra-ink='dark']
+  a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
+    .lang
+  ):not(.pj-link):not(.pj__who):hover {
+  color: #1c1b19;
+}
+
+html[data-umbra][data-umbra-ink='light'] .study-view__title,
+html[data-umbra][data-umbra-ink='light'] .study-view__caption,
+html[data-umbra][data-umbra-ink='light'] .study-view__number,
+html[data-umbra][data-umbra-ink='light'] .study-view__back a,
+html[data-umbra][data-umbra-ink='light'] .study-sound,
+html[data-umbra][data-umbra-ink='light'] .site-footer__row,
+html[data-umbra][data-umbra-ink='light'] .site-nav__trigger,
+html[data-umbra][data-umbra-ink='light'] .site-nav__link,
+html[data-umbra][data-umbra-ink='light'] .lang {
+  color: #f6f3ec;
+}
+
+html[data-umbra][data-umbra-ink='light']
+  a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
+    .lang
+  ):not(.pj-link):not(.pj__who),
+html[data-umbra][data-umbra-ink='light']
+  a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
+    .lang
+  ):not(.pj-link):not(.pj__who):hover {
+  color: #f6f3ec;
+}
+
+html[data-umbra][data-umbra-ink='dark'] .study-sound,
+html[data-umbra][data-umbra-ink='light'] .study-sound {
+  border-color: currentColor;
+}
+
+html[data-umbra][data-umbra-ink='light'] .study-sound[aria-pressed='true'] {
+  background: #1c1b19;
+  color: #f6f3ec;
+}
+
+html[data-umbra][data-umbra-ink='light'] .winzu-logo__mark {
+  filter: brightness(0) invert(1);
+}
+
+html[data-umbra][data-umbra-ink='light'] :focus-visible {
+  outline-color: #f6f3ec;
+}
+
+@media (max-width: 767px) {
+  html[data-umbra] .js .site-nav__menu.is-open {
+    background: var(--umbra-page);
+    border-color: color-mix(
+      in srgb,
+      var(--border),
+      #2a2824 calc(var(--umbra-night) * 100%)
+    );
+  }
+}
