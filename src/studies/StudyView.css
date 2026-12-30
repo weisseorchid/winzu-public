@@ -268,8 +268,9 @@
   font-family:
     ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Menlo, Consolas, monospace;
   font-size: 13px;
-  line-height: 1.55;
+  line-height: 1.6;
   tab-size: 2;
+  white-space: pre;
 }
 
 .study-code__body .shiki code {
@@ -279,8 +280,7 @@
 }
 
 .study-code__body .line {
-  display: block;
-  padding-inline-end: var(--space-3);
+  display: inline;
 }
 
 .study-code__body .line::before {
