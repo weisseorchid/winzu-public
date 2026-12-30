@@ -63,22 +63,30 @@ export const UmbraField = forwardRef<
     let cssHeight = 0
     let dpr = 1
 
+    const snapToPixelGrid = () => {
+      canvas.style.transform = 'none'
+      const rect = canvas.getBoundingClientRect()
+      const dx = Math.round(rect.left) - rect.left
+      const dy = Math.round(rect.top) - rect.top
+      canvas.style.transform = `translate(${dx}px, ${dy}px)`
+    }
+
     const cacheSize = (width: number, height: number) => {
-      const nextWidth = Math.max(1, width)
-      const nextHeight = Math.max(1, height)
+      const nextWidth = Math.max(1, Math.floor(width))
+      const nextHeight = Math.max(1, Math.floor(height))
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2)
       if (
-        nextWidth === cssWidth &&
-        nextHeight === cssHeight &&
-        nextDpr === dpr
+        nextWidth !== cssWidth ||
+        nextHeight !== cssHeight ||
+        nextDpr !== dpr
       ) {
-        return
+        cssWidth = nextWidth
+        cssHeight = nextHeight
+        dpr = nextDpr
+        engine?.resize(cssWidth, cssHeight, dpr)
+        if (reduced) engine?.drawStatic()
       }
-      cssWidth = nextWidth
-      cssHeight = nextHeight
-      dpr = nextDpr
-      engine?.resize(cssWidth, cssHeight, dpr)
-      if (reduced) engine?.drawStatic()
+      snapToPixelGrid()
     }
 
     const stop = () => {
@@ -142,11 +150,9 @@ export const UmbraField = forwardRef<
       start()
     }
 
-    const resizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[0]
-      if (!entry) return
-      const { width, height } = entry.contentRect
-      cacheSize(width, height)
+    const resizeObserver = new ResizeObserver(() => {
+      const rect = root.getBoundingClientRect()
+      cacheSize(rect.width, rect.height)
       syncPlayback()
     })
     resizeObserver.observe(root)

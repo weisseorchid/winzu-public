@@ -72,12 +72,12 @@ function StudyMark({ id }: { id: StudyId }) {
       <circle
         cx="12"
         cy="12"
-        r="8.1"
+        r="8.3"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.7"
+        strokeWidth="1.2"
       />
-      <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+      <circle cx="12" cy="12" r="7.25" fill="currentColor" />
     </svg>
   )
 }

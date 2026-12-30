@@ -17,28 +17,28 @@ export const UMBRA_CYCLE_SECONDS = 78
 export const LUMEN_ORBIT = 0.38
 export const UMBRA_ORBIT = 0.38
 export const LUMEN_RADIUS = 0.27
-export const UMBRA_RADIUS = 0.21
+export const RING_CSS_PX = 1
 export const LUMEN_OMEGA = (Math.PI * 2) / 172
 export const UMBRA_OMEGA = (Math.PI * 2) / UMBRA_CYCLE_SECONDS - LUMEN_OMEGA
-export const CONJUNCTION_TIME = 18
+export const CONJUNCTION_TIME = 22
 export const CONJUNCTION_ANGLE = 0
 export const LUMEN_PHASE = CONJUNCTION_ANGLE - LUMEN_OMEGA * CONJUNCTION_TIME
 export const UMBRA_PHASE =
   LUMEN_PHASE + ((Math.PI * 2) / UMBRA_CYCLE_SECONDS) * CONJUNCTION_TIME
-/** Peak covered fraction of LUMEN when UMBRA sits inside it. */
-export const MAX_COVERAGE =
-  (UMBRA_RADIUS * UMBRA_RADIUS) / (LUMEN_RADIUS * LUMEN_RADIUS)
 
 const DPR_CAP = 2
 const FIT_PAD = 0.1
-const STATIC_TIME = 12
+const STATIC_TIME = 16
 const WORLD_TAU = 1.35
 const IVORY = { r: 246, g: 243, b: 236 }
 const NIGHT = { r: 12, g: 11, b: 10 }
-const LUMEN_FILL = '#ffffff'
-const LUMEN_EDGE = 'rgba(28, 27, 25, 0.22)'
-const UMBRA_FILL = '#12110f'
+const LUMEN_RGB = { r: 255, g: 255, b: 255 }
+const UMBRA_RGB = { r: 18, g: 17, b: 15 }
+const EDGE_RGB = { r: 28, g: 27, b: 25 }
+const EDGE_ALPHA = 0.22
+const HAIRLINE_NIGHT = 0.42
 const COVER_EPS = 0.004
+const COINCIDE_CSS_PX = 0.35
 
 type Rgb = { r: number; g: number; b: number }
 
@@ -65,6 +65,10 @@ function rgbCss(color: Rgb) {
 function smoothstep(edge0: number, edge1: number, value: number) {
   const t = clamp((value - edge0) / (edge1 - edge0), 0, 1)
   return t * t * (3 - 2 * t)
+}
+
+function snapPixelCenter(device: number) {
+  return Math.round(device - 0.5) + 0.5
 }
 
 /** Exact intersection area of two discs. */
@@ -97,17 +101,29 @@ export function circleIntersectionArea(
   return a2 * alpha + b2 * beta - lens
 }
 
-export function umbraCoverage(time: number) {
+export function umbraCoverage(
+  time: number,
+  lumenRadius: number,
+  umbraRadius: number,
+  scale: number,
+) {
   const theta1 = LUMEN_OMEGA * time + LUMEN_PHASE
   const theta2 = -UMBRA_OMEGA * time + UMBRA_PHASE
   const x1 = LUMEN_ORBIT * Math.cos(theta1)
   const y1 = LUMEN_ORBIT * Math.sin(theta1)
   const x2 = UMBRA_ORBIT * Math.cos(theta2)
   const y2 = UMBRA_ORBIT * Math.sin(theta2)
-  const distance = Math.hypot(x1 - x2, y1 - y2)
-  const overlap = circleIntersectionArea(LUMEN_RADIUS, UMBRA_RADIUS, distance)
-  const raw = clamp(overlap / (Math.PI * LUMEN_RADIUS * LUMEN_RADIUS), 0, 1)
-  return clamp(raw / MAX_COVERAGE, 0, 1)
+  const distance = Math.hypot(x1 - x2, y1 - y2) * scale
+  const lumenArea = Math.PI * lumenRadius * lumenRadius
+  if (lumenArea <= 0) return 0
+  const overlap = circleIntersectionArea(lumenRadius, umbraRadius, distance)
+  const raw = clamp(overlap / lumenArea, 0, 1)
+  const maxCoverage =
+    lumenRadius > 0
+      ? (umbraRadius * umbraRadius) / (lumenRadius * lumenRadius)
+      : 0
+  if (maxCoverage <= 0) return 0
+  return clamp(raw / maxCoverage, 0, 1)
 }
 
 export function umbraPhase(coverage: number, previous: number): UmbraPhase {
@@ -134,8 +150,8 @@ export function createUmbraEngine(canvas: HTMLCanvasElement): UmbraEngine {
     nextHeight: number,
     nextDpr: number,
   ) => {
-    const width = Math.max(1, nextWidth)
-    const height = Math.max(1, nextHeight)
+    const width = Math.max(1, Math.floor(nextWidth))
+    const height = Math.max(1, Math.floor(nextHeight))
     const nextPixelRatio = clamp(nextDpr, 1, DPR_CAP)
     if (
       ready &&
@@ -150,55 +166,115 @@ export function createUmbraEngine(canvas: HTMLCanvasElement): UmbraEngine {
     dpr = nextPixelRatio
     canvas.width = Math.max(1, Math.round(cssWidth * dpr))
     canvas.height = Math.max(1, Math.round(cssHeight * dpr))
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    canvas.style.width = `${cssWidth}px`
+    canvas.style.height = `${cssHeight}px`
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.imageSmoothingEnabled = false
     ready = true
   }
 
   const layout = () => {
-    const outer = Math.max(
-      LUMEN_ORBIT + LUMEN_RADIUS,
-      UMBRA_ORBIT + UMBRA_RADIUS,
-    )
+    const outer = LUMEN_ORBIT + LUMEN_RADIUS
     const avail = Math.min(cssWidth, cssHeight) * (1 - FIT_PAD * 2)
     const scale = avail / (outer * 2)
+    const lumenRadiusPx = LUMEN_RADIUS * scale
+    const umbraRadiusPx = Math.max(0, lumenRadiusPx - RING_CSS_PX)
+    const ringDevice = Math.max(1, Math.round(dpr * RING_CSS_PX))
+    const lumenDevice = Math.max(
+      ringDevice + 1,
+      Math.round(lumenRadiusPx * dpr),
+    )
+    let umbraDevice = Math.max(1, Math.round(umbraRadiusPx * dpr))
+    if (lumenDevice - umbraDevice !== ringDevice) {
+      umbraDevice = Math.max(1, lumenDevice - ringDevice)
+    }
     return {
       cx: cssWidth * 0.5,
       cy: cssHeight * 0.5,
       scale,
+      lumenRadiusPx: lumenDevice / dpr,
+      umbraRadiusPx: umbraDevice / dpr,
+      lumenDevice,
+      umbraDevice,
+      ringDevice,
     }
   }
 
-  const drawDisc = (x: number, y: number, radius: number, fill: string) => {
-    ctx.beginPath()
-    ctx.arc(x, y, radius, 0, Math.PI * 2)
+  const currentCoverage = (time: number) => {
+    const { scale, lumenRadiusPx, umbraRadiusPx } = layout()
+    return umbraCoverage(time, lumenRadiusPx, umbraRadiusPx, scale)
+  }
+
+  const fillDisc = (cx: number, cy: number, radius: number, fill: string) => {
+    const r2 = radius * radius
+    const minY = Math.max(0, Math.floor(cy - radius - 1))
+    const maxY = Math.min(canvas.height - 1, Math.ceil(cy + radius + 1))
     ctx.fillStyle = fill
-    ctx.fill()
+    for (let y = minY; y <= maxY; y += 1) {
+      const dy = y + 0.5 - cy
+      const span = r2 - dy * dy
+      if (span < 0) continue
+      const dx = Math.sqrt(span)
+      const x0 = Math.max(0, Math.ceil(cx - dx - 0.5))
+      const x1 = Math.min(canvas.width - 1, Math.floor(cx + dx - 0.5))
+      if (x1 >= x0) ctx.fillRect(x0, y, x1 - x0 + 1, 1)
+    }
+  }
+
+  const paintDiscField = (
+    lumenX: number,
+    lumenY: number,
+    umbraX: number,
+    umbraY: number,
+    lumenR: number,
+    umbraR: number,
+    ring: number,
+    background: Rgb,
+    hairline: boolean,
+  ) => {
+    if (hairline) {
+      const edge = mixRgb(background, EDGE_RGB, EDGE_ALPHA)
+      fillDisc(lumenX, lumenY, lumenR + ring, rgbCss(edge))
+    }
+    fillDisc(lumenX, lumenY, lumenR, rgbCss(LUMEN_RGB))
+    fillDisc(umbraX, umbraY, umbraR, rgbCss(UMBRA_RGB))
   }
 
   const drawScene = (time: number, night: number) => {
     if (!ready) return
-    const { cx, cy, scale } = layout()
+    const { cx, cy, scale, lumenDevice, umbraDevice, ringDevice } = layout()
     const theta1 = LUMEN_OMEGA * time + LUMEN_PHASE
     const theta2 = -UMBRA_OMEGA * time + UMBRA_PHASE
-    const lumenX = cx + LUMEN_ORBIT * Math.cos(theta1) * scale
-    const lumenY = cy + LUMEN_ORBIT * Math.sin(theta1) * scale
-    const umbraX = cx + UMBRA_ORBIT * Math.cos(theta2) * scale
-    const umbraY = cy + UMBRA_ORBIT * Math.sin(theta2) * scale
-    const lumenR = LUMEN_RADIUS * scale
-    const umbraR = UMBRA_RADIUS * scale
+    let lumenX = (cx + LUMEN_ORBIT * Math.cos(theta1) * scale) * dpr
+    let lumenY = (cy + LUMEN_ORBIT * Math.sin(theta1) * scale) * dpr
+    let umbraX = (cx + UMBRA_ORBIT * Math.cos(theta2) * scale) * dpr
+    let umbraY = (cy + UMBRA_ORBIT * Math.sin(theta2) * scale) * dpr
+    const gap = Math.hypot(lumenX - umbraX, lumenY - umbraY)
+    if (gap <= COINCIDE_CSS_PX * dpr) {
+      const sharedX = snapPixelCenter((lumenX + umbraX) * 0.5)
+      const sharedY = snapPixelCenter((lumenY + umbraY) * 0.5)
+      lumenX = sharedX
+      lumenY = sharedY
+      umbraX = sharedX
+      umbraY = sharedY
+    }
     const background = mixRgb(IVORY, NIGHT, night)
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.imageSmoothingEnabled = false
     ctx.fillStyle = rgbCss(background)
-    ctx.fillRect(0, 0, cssWidth, cssHeight)
-
-    drawDisc(lumenX, lumenY, lumenR, LUMEN_FILL)
-    ctx.beginPath()
-    ctx.arc(lumenX, lumenY, lumenR, 0, Math.PI * 2)
-    ctx.strokeStyle = LUMEN_EDGE
-    ctx.lineWidth = 1
-    ctx.stroke()
-    drawDisc(umbraX, umbraY, umbraR, UMBRA_FILL)
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    paintDiscField(
+      lumenX,
+      lumenY,
+      umbraX,
+      umbraY,
+      lumenDevice,
+      umbraDevice,
+      ringDevice,
+      background,
+      night < HAIRLINE_NIGHT,
+    )
   }
 
   const stepWorld = (coverage: number, dt: number, instant: boolean) => {
@@ -220,16 +296,16 @@ export function createUmbraEngine(canvas: HTMLCanvasElement): UmbraEngine {
     },
     frame(dt) {
       if (!ready) return
-      const step = clamp(dt, 0.008, 0.05) * pace
+      const step = clamp(dt, 0.008, 0.12) * pace
       elapsed += step
-      const coverage = umbraCoverage(elapsed)
+      const coverage = currentCoverage(elapsed)
       stepWorld(coverage, step, false)
       lastCoverage = coverage
       drawScene(elapsed, world)
     },
     drawStatic() {
       elapsed = STATIC_TIME
-      const coverage = umbraCoverage(elapsed)
+      const coverage = currentCoverage(elapsed)
       lastCoverage = coverage
       stepWorld(coverage, 0, true)
       drawScene(elapsed, world)
