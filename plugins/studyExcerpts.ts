@@ -5,6 +5,8 @@ import type { Plugin } from 'vite'
 
 const QUERY = '?gallery'
 const PREFIX = '\0gallery:'
+const CITE_QUERY = '?cite'
+const CITE_PREFIX = '\0cite:'
 
 const galleryTheme: ThemeRegistration = {
   name: 'winzu-gallery',
@@ -92,6 +94,81 @@ function githubHref(path: string): string {
   return `https://github.com/weisseorchid/winzu-public/blob/main/${path}`
 }
 
+function isDeclLine(line: string): boolean {
+  return /^(?:\s*)(?:export\s+)?(?:async\s+)?(?:function\s+[A-Za-z_][\w]*\s*\(|(?:const|let)\s+[A-Za-z_][\w]*\s*=)/.test(
+    line,
+  )
+}
+
+function declarationName(line: string): string | null {
+  const fn = line.match(
+    /^(?:\s*)(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_][\w]*)\s*\(/,
+  )
+  if (fn) return fn[1]
+  const binding = line.match(
+    /^(?:\s*)(?:export\s+)?(?:const|let)\s+([A-Za-z_][\w]*)\s*=\s*(?:async\s*)?(?:\(|function\b|[A-Za-z_][\w]*\s*=>)/,
+  )
+  return binding?.[1] ?? null
+}
+
+function findFunctionRange(
+  source: string,
+  name: string,
+): { start: number; end: number } | null {
+  const lines = source.split('\n')
+  const start = lines.findIndex((line) => declarationName(line) === name)
+  if (start < 0) return null
+
+  let brace = 0
+  let seenBrace = false
+  for (let i = start; i < lines.length; i += 1) {
+    for (const ch of lines[i]) {
+      if (ch === '{') {
+        brace += 1
+        seenBrace = true
+      } else if (ch === '}') {
+        brace -= 1
+      }
+    }
+    if (seenBrace && brace === 0) {
+      return { start: start + 1, end: i + 1 }
+    }
+    if (!seenBrace && i > start) {
+      const next = lines[i]
+      if (
+        next.trim() === '' ||
+        next.trim().startsWith('//') ||
+        next.trim().startsWith('/*') ||
+        isDeclLine(next)
+      ) {
+        return { start: start + 1, end: i }
+      }
+    }
+  }
+
+  let end = lines.length - 1
+  while (end > start && lines[end].trim() === '') end -= 1
+  return { start: start + 1, end: end + 1 }
+}
+
+function citeMap(source: string, path: string) {
+  const names = new Set<string>()
+  for (const line of source.split('\n')) {
+    const name = declarationName(line)
+    if (name) names.add(name)
+  }
+  const cites: Record<string, { start: number; end: number; href: string }> = {}
+  for (const name of names) {
+    const range = findFunctionRange(source, name)
+    if (!range) continue
+    cites[name] = {
+      ...range,
+      href: `${githubHref(path)}#L${range.start}-L${range.end}`,
+    }
+  }
+  return cites
+}
+
 export function studyExcerpts(): Plugin {
   const root = process.cwd()
 
@@ -99,6 +176,15 @@ export function studyExcerpts(): Plugin {
     name: 'study-excerpts',
     enforce: 'pre',
     async resolveId(id, importer) {
+      if (id.endsWith(CITE_QUERY)) {
+        const bare = id.slice(0, -CITE_QUERY.length)
+        const resolved = await this.resolve(bare, importer, { skipSelf: true })
+        if (!resolved) {
+          this.error(`Cannot resolve gallery citations ${id}`)
+          return null
+        }
+        return CITE_PREFIX + resolved.id.split('?')[0] + '.js'
+      }
       if (!id.endsWith(QUERY)) return null
       const bare = id.slice(0, -QUERY.length)
       const resolved = await this.resolve(bare, importer, { skipSelf: true })
@@ -110,6 +196,13 @@ export function studyExcerpts(): Plugin {
       return PREFIX + resolved.id.split('?')[0] + '.js'
     },
     async load(id) {
+      if (id.startsWith(CITE_PREFIX)) {
+        const file = id.slice(CITE_PREFIX.length).replace(/\.js$/, '')
+        this.addWatchFile(file)
+        const source = readFileSync(file, 'utf8')
+        const path = relative(root, file).split('\\').join('/')
+        return `export default ${JSON.stringify(citeMap(source, path))}`
+      }
       if (!id.startsWith(PREFIX)) return null
       const file = id.slice(PREFIX.length).replace(/\.js$/, '')
       this.addWatchFile(file)
@@ -130,15 +223,22 @@ export function studyExcerpts(): Plugin {
       return `export default ${JSON.stringify(payload)}`
     },
     handleHotUpdate(ctx) {
-      const galleryId = PREFIX + ctx.file + '.js'
-      const mod = ctx.server.moduleGraph.getModuleById(galleryId)
-      if (!mod) return
-      ctx.server.moduleGraph.invalidateModule(mod)
-      return [mod, ...ctx.modules]
+      const ids = [PREFIX + ctx.file + '.js', CITE_PREFIX + ctx.file + '.js']
+      const mods = ids
+        .map((id) => ctx.server.moduleGraph.getModuleById(id))
+        .filter((mod) => mod != null)
+      if (mods.length === 0) return
+      for (const mod of mods) ctx.server.moduleGraph.invalidateModule(mod)
+      return [...mods, ...ctx.modules]
     },
   }
 }
 
 export function isGalleryRequest(id: string): boolean {
-  return id.includes(QUERY) || id.startsWith(PREFIX)
+  return (
+    id.includes(QUERY) ||
+    id.includes(CITE_QUERY) ||
+    id.startsWith(PREFIX) ||
+    id.startsWith(CITE_PREFIX)
+  )
 }

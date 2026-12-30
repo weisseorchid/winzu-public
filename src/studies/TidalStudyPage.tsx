@@ -2,15 +2,19 @@ import { useState, type ReactNode } from 'react'
 import { useMessages } from '../i18n/useMessages'
 import { routePath } from '../routing/route'
 import { studiesCopy } from './copy'
+import { resolveHow } from './how'
 import { studyById, studyCartelaTitle, studySoWhat } from './registry'
 import { FluidIcon, StructuralIcon } from './StudyIcons'
 import { StudyView } from './StudyView'
 import './TidalStudyPage.css'
 import tidalEngine from './tidal/engine.ts?gallery'
+import tidalCites from './tidal/engine.ts?cite'
+import { tidalHow } from './tidal/how'
 import { TidalField } from './tidal/TidalField'
 import type { TidalMode } from './tidal/engine'
 
 const study = studyById('tidal')
+const tidalCiteFiles = { 'src/studies/tidal/engine.ts': tidalCites }
 
 export function TidalStudyPage() {
   const { locale } = useMessages()
@@ -29,6 +33,8 @@ export function TidalStudyPage() {
       compactLine={study.compactLine[locale]}
       aboutLabel={text.about}
       soWhat={studySoWhat(study, locale)}
+      howHeading={text.howItWorks}
+      how={resolveHow(tidalHow, locale, tidalCiteFiles)}
       excerpts={[tidalEngine]}
       viewCodeLabel={text.viewCode}
       sourceLabel={text.viewSource}

@@ -2,15 +2,23 @@ import { useRef, useState } from 'react'
 import { useMessages } from '../i18n/useMessages'
 import { routePath } from '../routing/route'
 import { studiesCopy } from './copy'
+import { resolveHow } from './how'
 import { studyById, studyCartelaTitle, studySoWhat } from './registry'
 import { SpeakerIcon, SpeakerMutedIcon } from './StudyIcons'
 import { StudyView } from './StudyView'
 import umbraEngine from './umbra/engine.ts?gallery'
+import umbraCites from './umbra/engine.ts?cite'
+import umbraSoundCites from './umbra/sound.ts?cite'
+import { umbraHow } from './umbra/how'
 import umbraCss from './UmbraStudyPage.css?gallery'
 import { UmbraField, type UmbraFieldHandle } from './umbra/UmbraField'
 import './UmbraStudyPage.css'
 
 const study = studyById('umbra')
+const umbraCiteFiles = {
+  'src/studies/umbra/engine.ts': umbraCites,
+  'src/studies/umbra/sound.ts': umbraSoundCites,
+}
 
 export function UmbraStudyPage() {
   const { locale } = useMessages()
@@ -30,6 +38,8 @@ export function UmbraStudyPage() {
       compactLine={study.compactLine[locale]}
       aboutLabel={text.about}
       soWhat={studySoWhat(study, locale)}
+      howHeading={text.howItWorks}
+      how={resolveHow(umbraHow, locale, umbraCiteFiles)}
       excerpts={[umbraEngine, umbraCss]}
       viewCodeLabel={text.viewCode}
       sourceLabel={text.viewSource}

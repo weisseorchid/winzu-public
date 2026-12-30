@@ -771,6 +771,14 @@ function assertDualsStudy(file, html, locale) {
     html,
     locale === 'es' ? 'Del alma del hombre' : 'Of the soul of men',
   )
+  assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
+  assertIncludes(file, html, 'steerBrush')
+  assertIncludes(
+    file,
+    html,
+    'https://github.com/weisseorchid/winzu-public/blob/main/src/studies/duals/engine.ts#L',
+  )
+  assertIncludes(file, html, '<details class="study-notes__code">')
   if (html.includes('class="study-notes__label"')) {
     throw new Error(`${file} still shows the about label on the DUALS poem`)
   }
@@ -798,6 +806,14 @@ function assertUmbraStudy(file, html, locale) {
     locale === 'es'
       ? 'La danza de la luz y la sombra'
       : 'The dance of light and shadow',
+  )
+  assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
+  assertIncludes(file, html, 'orbitPoint')
+  assertIncludes(file, html, 'applyCoverage')
+  assertIncludes(
+    file,
+    html,
+    'https://github.com/weisseorchid/winzu-public/blob/main/src/studies/umbra/engine.ts#L',
   )
   assertIncludes(
     file,
@@ -829,6 +845,13 @@ function assertTidalStudy(file, html, locale) {
     locale === 'es'
       ? 'Una superficie sin sustancia'
       : 'A surface without substance',
+  )
+  assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
+  assertIncludes(file, html, 'surfaceZ')
+  assertIncludes(
+    file,
+    html,
+    'https://github.com/weisseorchid/winzu-public/blob/main/src/studies/tidal/engine.ts#L',
   )
   assertIncludes(
     file,

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { onInternalLink } from '../routing/navigate'
 import { BackIcon } from './StudyIcons'
 import { StudyCode, type StudyExcerpt } from './StudyCode'
+import { StudyHow } from './StudyHow'
+import type { ResolvedHow } from './how'
 import type { StudyPoem } from './registry'
 import './StudyView.css'
 
@@ -17,6 +19,8 @@ export function StudyView({
   aboutLabel,
   soWhat,
   poem,
+  howHeading,
+  how,
   excerpts,
   viewCodeLabel,
   sourceLabel,
@@ -35,6 +39,8 @@ export function StudyView({
   aboutLabel: string
   soWhat?: string
   poem?: StudyPoem
+  howHeading: string
+  how: ResolvedHow
   excerpts: readonly StudyExcerpt[]
   viewCodeLabel: string
   sourceLabel: string
@@ -96,14 +102,8 @@ export function StudyView({
             </>
           )}
         </div>
-        <div className="study-notes__code study-notes__code--wide">
-          <StudyCode
-            files={excerpts}
-            sourceLabel={sourceLabel}
-            tabListLabel={codeFilesLabel}
-          />
-        </div>
-        <details className="study-notes__code study-notes__code--narrow">
+        <StudyHow heading={howHeading} how={how} />
+        <details className="study-notes__code">
           <summary>{viewCodeLabel}</summary>
           <StudyCode
             files={excerpts}

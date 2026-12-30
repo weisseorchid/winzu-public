@@ -9,6 +9,7 @@ type Copy = {
   back: string
   backToStudies: string
   about: string
+  howItWorks: string
   viewCode: string
   viewSource: string
   codeFiles: string
@@ -31,6 +32,7 @@ const es: Copy = {
   back: 'Estudios',
   backToStudies: 'Volver a estudios',
   about: 'Sobre la obra',
+  howItWorks: 'Cómo funciona',
   viewCode: 'Ver código',
   viewSource: 'Ver el código completo en GitHub',
   codeFiles: 'Archivos de código',
@@ -53,6 +55,7 @@ const en: Copy = {
   back: 'Studies',
   backToStudies: 'Back to studies',
   about: 'About the work',
+  howItWorks: 'How it works',
   viewCode: 'View code',
   viewSource: 'View full source on GitHub',
   codeFiles: 'Code files',
