@@ -506,6 +506,7 @@ export function createGesturesEngine({
       if (!wet && bristle.ink < 0.3 && edge > 0.28 && gap < 0.7) continue
       if (!wet && brush.ink < 0.32 && outer > 0.45 && gap < 0.55) continue
 
+      // #region gallery
       const shade = wet
         ? 0.96 + bristle.seed * 0.04
         : 0.92 + bristle.seed * 0.08
@@ -527,6 +528,7 @@ export function createGesturesEngine({
       inkCtx.moveTo(bristle.px, bristle.py)
       inkCtx.lineTo(bristle.x, bristle.y)
       inkCtx.stroke()
+      // #endregion gallery
     }
   }
 

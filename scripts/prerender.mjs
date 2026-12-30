@@ -764,7 +764,7 @@ function assertTwoGesturesStudy(file, html, locale) {
   assertIncludes(
     file,
     html,
-    locale === 'es' ? '>Dos gestos</h1>' : '>Two Gestures</h1>',
+    locale === 'es' ? 'Dos gestos, 2026' : 'Two Gestures, 2026',
   )
   assertIncludes(
     file,
@@ -783,7 +783,7 @@ function assertUmbraStudy(file, html, locale) {
   assertIncludes(file, html, 'class="study-view"')
   assertIncludes(file, html, 'class="umbra-field"')
   assertIncludes(file, html, 'class="umbra-field__canvas"')
-  assertIncludes(file, html, '>UMBRA</h1>')
+  assertIncludes(file, html, 'UMBRA, 2026')
   assertIncludes(
     file,
     html,
@@ -791,7 +791,11 @@ function assertUmbraStudy(file, html, locale) {
       ? 'La danza de la luz y la sombra'
       : 'The dance of light and shadow',
   )
-  assertIncludes(file, html, locale === 'es' ? '>Sonido<' : '>Sound<')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'aria-label="Sonido"' : 'aria-label="Sound"',
+  )
   assertIncludes(file, html, 'aria-pressed="false"')
   assertIncludes(
     file,
@@ -810,14 +814,24 @@ function assertTidalStudy(file, html, locale) {
   assertIncludes(file, html, 'class="study-view"')
   assertIncludes(file, html, 'class="tidal-field"')
   assertIncludes(file, html, 'class="tidal-field__canvas"')
-  assertIncludes(file, html, '>TIDAL</h1>')
+  assertIncludes(file, html, 'TIDAL, 2026')
   assertIncludes(
     file,
     html,
-    locale === 'es' ? 'Matemáticas en movimiento' : 'Mathematics in motion',
+    locale === 'es'
+      ? 'Una superficie sin sustancia'
+      : 'A surface without substance',
   )
-  assertIncludes(file, html, locale === 'es' ? 'Estructural' : 'Structural')
-  assertIncludes(file, html, locale === 'es' ? 'Fluido' : 'Fluid')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'aria-label="Estructural"' : 'aria-label="Structural"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'aria-label="Fluido"' : 'aria-label="Fluid"',
+  )
   assertIncludes(
     file,
     html,

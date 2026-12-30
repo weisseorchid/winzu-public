@@ -16,8 +16,9 @@ html[data-umbra] .app,
 html[data-umbra] .header,
 html[data-umbra] .main,
 html[data-umbra] .study-view,
-html[data-umbra] .study-view__chrome,
+html[data-umbra] .study-view__hero,
 html[data-umbra] .study-view__stage,
+html[data-umbra] .study-notes,
 html[data-umbra] .umbra-field,
 html[data-umbra] .site-footer {
   background: var(--umbra-page);
@@ -32,20 +33,24 @@ html[data-umbra] .site-footer {
   );
 }
 
-html[data-umbra][data-umbra-ink='dark'] .study-view__title,
-html[data-umbra][data-umbra-ink='dark'] .study-view__caption,
-html[data-umbra][data-umbra-ink='dark'] .study-view__number,
-html[data-umbra][data-umbra-ink='dark'] .study-view__back a,
-html[data-umbra][data-umbra-ink='dark'] .study-sound,
+html[data-umbra][data-umbra-ink='dark'] .study-cartela,
+html[data-umbra][data-umbra-ink='dark'] .study-cartela__title,
+html[data-umbra][data-umbra-ink='dark'] .study-notes,
+html[data-umbra][data-umbra-ink='dark'] .study-notes__label,
+html[data-umbra][data-umbra-ink='dark'] .study-notes__text,
+html[data-umbra][data-umbra-ink='dark'] .study-notes__excerpt,
+html[data-umbra][data-umbra-ink='dark'] .study-notes__code--narrow summary,
 html[data-umbra][data-umbra-ink='dark'] .site-footer__row,
 html[data-umbra][data-umbra-ink='dark'] .site-nav__trigger,
 html[data-umbra][data-umbra-ink='dark'] .site-nav__link,
 html[data-umbra][data-umbra-ink='dark'] .lang,
-html[data-umbra][data-umbra-ink='light'] .study-view__title,
-html[data-umbra][data-umbra-ink='light'] .study-view__caption,
-html[data-umbra][data-umbra-ink='light'] .study-view__number,
-html[data-umbra][data-umbra-ink='light'] .study-view__back a,
-html[data-umbra][data-umbra-ink='light'] .study-sound,
+html[data-umbra][data-umbra-ink='light'] .study-cartela,
+html[data-umbra][data-umbra-ink='light'] .study-cartela__title,
+html[data-umbra][data-umbra-ink='light'] .study-notes,
+html[data-umbra][data-umbra-ink='light'] .study-notes__label,
+html[data-umbra][data-umbra-ink='light'] .study-notes__text,
+html[data-umbra][data-umbra-ink='light'] .study-notes__excerpt,
+html[data-umbra][data-umbra-ink='light'] .study-notes__code--narrow summary,
 html[data-umbra][data-umbra-ink='light'] .site-footer__row,
 html[data-umbra][data-umbra-ink='light'] .site-nav__trigger,
 html[data-umbra][data-umbra-ink='light'] .site-nav__link,
@@ -56,19 +61,21 @@ html[data-umbra][data-umbra-ink='light'] .lang {
 html[data-umbra][data-umbra-ink='dark']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who),
+  ):not(.pj-link):not(.pj__who):not(.study-icon),
 html[data-umbra][data-umbra-ink='dark']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):hover {
+  ):not(.pj-link):not(.pj__who):not(.study-icon):hover {
   color: #1c1b19;
 }
 
-html[data-umbra][data-umbra-ink='light'] .study-view__title,
-html[data-umbra][data-umbra-ink='light'] .study-view__caption,
-html[data-umbra][data-umbra-ink='light'] .study-view__number,
-html[data-umbra][data-umbra-ink='light'] .study-view__back a,
-html[data-umbra][data-umbra-ink='light'] .study-sound,
+html[data-umbra][data-umbra-ink='light'] .study-cartela,
+html[data-umbra][data-umbra-ink='light'] .study-cartela__title,
+html[data-umbra][data-umbra-ink='light'] .study-notes,
+html[data-umbra][data-umbra-ink='light'] .study-notes__label,
+html[data-umbra][data-umbra-ink='light'] .study-notes__text,
+html[data-umbra][data-umbra-ink='light'] .study-notes__excerpt,
+html[data-umbra][data-umbra-ink='light'] .study-notes__code--narrow summary,
 html[data-umbra][data-umbra-ink='light'] .site-footer__row,
 html[data-umbra][data-umbra-ink='light'] .site-nav__trigger,
 html[data-umbra][data-umbra-ink='light'] .site-nav__link,
@@ -79,21 +86,31 @@ html[data-umbra][data-umbra-ink='light'] .lang {
 html[data-umbra][data-umbra-ink='light']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who),
+  ):not(.pj-link):not(.pj__who):not(.study-icon),
 html[data-umbra][data-umbra-ink='light']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):hover {
+  ):not(.pj-link):not(.pj__who):not(.study-icon):hover {
   color: #f6f3ec;
 }
 
-html[data-umbra][data-umbra-ink='dark'] .study-sound,
-html[data-umbra][data-umbra-ink='light'] .study-sound {
-  border-color: currentColor;
+html[data-umbra][data-umbra-ink='dark'] .study-icon {
+  color: color-mix(in srgb, #1c1b19 62%, transparent);
 }
 
-html[data-umbra][data-umbra-ink='light'] .study-sound[aria-pressed='true'] {
-  background: #1c1b19;
+html[data-umbra][data-umbra-ink='dark'] .study-icon:hover,
+html[data-umbra][data-umbra-ink='dark'] .study-icon:focus-visible,
+html[data-umbra][data-umbra-ink='dark'] .study-icon[aria-pressed='true'] {
+  color: #1c1b19;
+}
+
+html[data-umbra][data-umbra-ink='light'] .study-icon {
+  color: color-mix(in srgb, #f6f3ec 62%, transparent);
+}
+
+html[data-umbra][data-umbra-ink='light'] .study-icon:hover,
+html[data-umbra][data-umbra-ink='light'] .study-icon:focus-visible,
+html[data-umbra][data-umbra-ink='light'] .study-icon[aria-pressed='true'] {
   color: #f6f3ec;
 }
 

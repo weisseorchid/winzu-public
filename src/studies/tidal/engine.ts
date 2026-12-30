@@ -106,6 +106,7 @@ export function createTidalEngine(canvas: HTMLCanvasElement): TidalEngine {
     ready = true
   }
 
+  // #region gallery
   const curvature = (time: number) =>
     K0 + BREATH_A * Math.sin(BREATH_OMEGA * time)
 
@@ -126,6 +127,12 @@ export function createTidalEngine(canvas: HTMLCanvasElement): TidalEngine {
       FLUID_AMP * envelope * Math.sin(FLUID_OMEGA * time + FLUID_Q * (u + v))
     )
   }
+
+  const wirePhase = (family: 1 | 2, time: number, u: number) =>
+    family === 1
+      ? WAVE_OMEGA_1 * time + WAVE_Q_1 * u * Math.PI * 2
+      : WAVE_OMEGA_2 * time + WAVE_Q_2 * u * Math.PI * 2
+  // #endregion gallery
 
   const toCamera = (
     x: number,
@@ -278,10 +285,7 @@ export function createTidalEngine(canvas: HTMLCanvasElement): TidalEngine {
         const camera = sampleWire(family, i, time, k, fluid)
         const mid = camera[Math.floor(camera.length / 2)]
         const u = i / (LINE_COUNT - 1)
-        const phase =
-          family === 1
-            ? WAVE_OMEGA_1 * time + WAVE_Q_1 * u * Math.PI * 2
-            : WAVE_OMEGA_2 * time + WAVE_Q_2 * u * Math.PI * 2
+        const phase = wirePhase(family, time, u)
         wires.push({
           family,
           index: i,
@@ -321,8 +325,8 @@ export function createTidalEngine(canvas: HTMLCanvasElement): TidalEngine {
       for (let j = 0; j < LINE_COUNT; j += 1) {
         const v = j / (LINE_COUNT - 1)
         const y = lerp(-DOMAIN, DOMAIN, v)
-        const phi1 = WAVE_OMEGA_1 * time + WAVE_Q_1 * u * Math.PI * 2
-        const phi2 = WAVE_OMEGA_2 * time + WAVE_Q_2 * v * Math.PI * 2
+        const phi1 = wirePhase(1, time, u)
+        const phi2 = wirePhase(2, time, v)
         const glow = Math.max(crest(phi1), crest(phi2)) * 0.9
         if (glow < 0.14) continue
         const z = surfaceZ(x, y, time, k, fluid)
