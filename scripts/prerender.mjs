@@ -753,6 +753,27 @@ function assertDualsStudy(file, html, locale) {
   assertIncludes(file, html, 'class="duals"')
   assertIncludes(file, html, 'class="duals__canvas"')
   assertIncludes(file, html, 'DUALS, 2026')
+  assertIncludes(file, html, 'class="study-poem"')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'aria-label="Sobre la obra"'
+      : 'aria-label="About the work"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'El caos busca el orden,' : 'Chaos craves for order,',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Del alma del hombre' : 'Of the soul of men',
+  )
+  if (html.includes('class="study-notes__label"')) {
+    throw new Error(`${file} still shows the about label on the DUALS poem`)
+  }
   assertIncludes(
     file,
     html,

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { onInternalLink } from '../routing/navigate'
 import { BackIcon } from './StudyIcons'
 import { StudyCode, type StudyExcerpt } from './StudyCode'
+import type { StudyPoem } from './registry'
 import './StudyView.css'
 
 export function StudyView({
@@ -15,6 +16,7 @@ export function StudyView({
   compactLine,
   aboutLabel,
   soWhat,
+  poem,
   excerpts,
   viewCodeLabel,
   sourceLabel,
@@ -31,7 +33,8 @@ export function StudyView({
   dimensions: string
   compactLine: string
   aboutLabel: string
-  soWhat: string
+  soWhat?: string
+  poem?: StudyPoem
   excerpts: readonly StudyExcerpt[]
   viewCodeLabel: string
   sourceLabel: string
@@ -69,10 +72,29 @@ export function StudyView({
           <p className="study-cartela__compact">{compactLine}</p>
         </div>
       </div>
-      <section className="study-notes">
+      <section
+        className={poem ? 'study-notes study-notes--poem' : 'study-notes'}
+        aria-label={poem ? aboutLabel : undefined}
+      >
         <div className="study-notes__about">
-          <p className="study-notes__label">{aboutLabel}</p>
-          <p className="study-notes__text">{soWhat}</p>
+          {poem ? (
+            <div className="study-poem">
+              {poem.map((stanza) => (
+                <p className="study-poem__stanza" key={stanza.join('\n')}>
+                  {stanza.map((line) => (
+                    <span className="study-poem__line" key={line}>
+                      {line}
+                    </span>
+                  ))}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <>
+              <p className="study-notes__label">{aboutLabel}</p>
+              <p className="study-notes__text">{soWhat}</p>
+            </>
+          )}
         </div>
         <div className="study-notes__code study-notes__code--wide">
           <StudyCode

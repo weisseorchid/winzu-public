@@ -4,6 +4,11 @@ export type StudyId = 'duals' | 'tidal' | 'umbra'
 
 type Copy = { readonly es: string; readonly en: string }
 
+/** Stanzas of poem lines. Other studies can switch from prose later. */
+export type StudyPoem = readonly (readonly string[])[]
+
+type LocalizedPoem = { readonly es: StudyPoem; readonly en: StudyPoem }
+
 export type StudyEntry = {
   id: StudyId
   number: string
@@ -14,7 +19,8 @@ export type StudyEntry = {
   medium: Copy
   dimensions: Copy
   compactLine: Copy
-  soWhat: Copy
+  soWhat?: Copy
+  poem?: LocalizedPoem
   sourcePath: string
 }
 
@@ -42,9 +48,23 @@ export const studies: readonly StudyEntry[] = [
       es: 'Canvas 2D · 44 cerdas · 1 kB',
       en: 'Canvas 2D · 44 bristles · 1 kB',
     },
-    soWhat: {
-      es: 'PAINT es el gesto. Dos pinceles recorren el papel sin mano visible: uno húmedo, uno seco. La tinta permanece un momento, se adelgaza y desaparece. No queda trazo que se pueda guardar.',
-      en: 'PAINT is gesture. Two brushes travel the paper with no visible hand: one wet, one dry. The ink remains for a moment, thins, and vanishes. No stroke can be kept.',
+    poem: {
+      es: [
+        [
+          'El caos busca el orden,',
+          'Engreído y triste su compás',
+          'Que todo lo rompe.',
+        ],
+        ['La tinta y la sangre', 'Cuentan una historia', 'Del alma del hombre'],
+      ],
+      en: [
+        [
+          'Chaos craves for order,',
+          'In a proud and sad dance',
+          'That breaks it all',
+        ],
+        ['Ink and blood together', 'Tell us a story', 'Of the soul of men'],
+      ],
     },
     sourcePath: 'src/studies/duals/engine.ts',
   },
@@ -122,4 +142,16 @@ export function studyCaption(study: StudyEntry, locale: Locale): string {
 
 export function studyCartelaTitle(study: StudyEntry, locale: Locale): string {
   return `${study.title[locale]}, ${study.year}`
+}
+
+export function studySoWhat(study: StudyEntry, locale: Locale): string {
+  const text = study.soWhat?.[locale]
+  if (!text) throw new Error(`Study ${study.id} has no so-what text`)
+  return text
+}
+
+export function studyPoem(study: StudyEntry, locale: Locale): StudyPoem {
+  const poem = study.poem?.[locale]
+  if (!poem) throw new Error(`Study ${study.id} has no poem`)
+  return poem
 }

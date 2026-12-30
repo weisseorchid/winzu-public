@@ -3,7 +3,7 @@ import dualsEngine from './duals/engine.ts?gallery'
 import { useMessages } from '../i18n/useMessages'
 import { routePath } from '../routing/route'
 import { studiesCopy } from './copy'
-import { studyById, studyCartelaTitle } from './registry'
+import { studyById, studyCartelaTitle, studyPoem } from './registry'
 import { StudyView } from './StudyView'
 import './DualsStudyPage.css'
 
@@ -24,7 +24,7 @@ export function DualsStudyPage() {
       dimensions={study.dimensions[locale]}
       compactLine={study.compactLine[locale]}
       aboutLabel={text.about}
-      soWhat={study.soWhat[locale]}
+      poem={studyPoem(study, locale)}
       excerpts={[dualsEngine]}
       viewCodeLabel={text.viewCode}
       sourceLabel={text.viewSource}

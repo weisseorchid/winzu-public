@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useMessages } from '../i18n/useMessages'
 import { routePath } from '../routing/route'
 import { studiesCopy } from './copy'
-import { studyById, studyCartelaTitle } from './registry'
+import { studyById, studyCartelaTitle, studySoWhat } from './registry'
 import { FluidIcon, StructuralIcon } from './StudyIcons'
 import { StudyView } from './StudyView'
 import './TidalStudyPage.css'
@@ -28,7 +28,7 @@ export function TidalStudyPage() {
       dimensions={study.dimensions[locale]}
       compactLine={study.compactLine[locale]}
       aboutLabel={text.about}
-      soWhat={study.soWhat[locale]}
+      soWhat={studySoWhat(study, locale)}
       excerpts={[tidalEngine]}
       viewCodeLabel={text.viewCode}
       sourceLabel={text.viewSource}
