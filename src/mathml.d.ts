@@ -15,6 +15,7 @@ declare module 'react' {
       mfrac: HTMLAttributes<MathMLElement>
       msub: HTMLAttributes<MathMLElement>
       msup: HTMLAttributes<MathMLElement>
+      mspace: HTMLAttributes<MathMLElement> & { width?: string }
       mtext: HTMLAttributes<MathMLElement>
     }
   }

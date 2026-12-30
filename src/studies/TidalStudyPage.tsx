@@ -3,7 +3,7 @@ import { useMessages } from '../i18n/useMessages'
 import { routePath } from '../routing/route'
 import { studiesCopy } from './copy'
 import { resolveHow } from './how'
-import { studyById, studyCartelaTitle, studySoWhat } from './registry'
+import { studyById, studyCartelaTitle, studyPoem } from './registry'
 import { FluidIcon, StructuralIcon } from './StudyIcons'
 import { StudyView } from './StudyView'
 import './TidalStudyPage.css'
@@ -32,7 +32,7 @@ export function TidalStudyPage() {
       dimensions={study.dimensions[locale]}
       compactLine={study.compactLine[locale]}
       aboutLabel={text.about}
-      soWhat={studySoWhat(study, locale)}
+      poem={studyPoem(study, locale)}
       howHeading={text.howItWorks}
       how={resolveHow(tidalHow, locale, tidalCiteFiles)}
       locale={locale}

@@ -153,24 +153,6 @@
   background: var(--paper);
 }
 
-.study-notes__label {
-  margin: 0 0 var(--space-3);
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  font-variant: all-small-caps;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  line-height: 1.4;
-}
-
-.study-notes__text {
-  margin: 0;
-  max-width: 65ch;
-  color: var(--text);
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
 .study-poem {
   margin: 0;
   max-width: 28rem;
@@ -449,16 +431,17 @@
 }
 
 @media (min-width: 641px) {
-  .study-notes--poem .study-notes__about {
+  .study-notes__about {
     padding-block: var(--space-7) var(--space-7);
     border-bottom: 1px solid var(--border);
   }
 
-  .study-notes--poem .study-poem {
+  .study-poem {
+    width: fit-content;
     margin-inline: auto;
     font-size: 1.75rem;
     line-height: 1.7;
-    text-align: center;
+    text-align: left;
   }
 }
 

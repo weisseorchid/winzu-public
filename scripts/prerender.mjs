@@ -806,12 +806,23 @@ function assertUmbraStudy(file, html, locale) {
   assertIncludes(file, html, 'class="umbra-field"')
   assertIncludes(file, html, 'class="umbra-field__canvas"')
   assertIncludes(file, html, 'UMBRA, 2026')
+  assertIncludes(file, html, 'class="study-poem"')
   assertIncludes(
     file,
     html,
     locale === 'es'
-      ? 'La danza de la luz y la sombra'
-      : 'The dance of light and shadow',
+      ? 'aria-label="Sobre la obra"'
+      : 'aria-label="About the work"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'La sombra busca a la luz,' : 'Shadow seeks the light,',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Y vuelven a ser dos' : 'And become two again',
   )
   assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
   assertIncludes(file, html, 'orbitPoint')
@@ -827,6 +838,9 @@ function assertUmbraStudy(file, html, locale) {
     locale === 'es' ? 'aria-label="Sonido"' : 'aria-label="Sound"',
   )
   assertIncludes(file, html, 'aria-pressed="false"')
+  if (html.includes('class="study-notes__label"')) {
+    throw new Error(`${file} still shows the about label on the UMBRA poem`)
+  }
   assertIncludes(
     file,
     html,
@@ -845,12 +859,25 @@ function assertTidalStudy(file, html, locale) {
   assertIncludes(file, html, 'class="tidal-field"')
   assertIncludes(file, html, 'class="tidal-field__canvas"')
   assertIncludes(file, html, 'TIDAL, 2026')
+  assertIncludes(file, html, 'class="study-poem"')
   assertIncludes(
     file,
     html,
     locale === 'es'
-      ? 'Una superficie sin sustancia'
-      : 'A surface without substance',
+      ? 'aria-label="Sobre la obra"'
+      : 'aria-label="About the work"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'La recta sueña con curvarse,'
+      : 'The straight line longs to bend,',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'De un mar sin orillas' : 'Of a shoreless sea',
   )
   assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
   assertIncludes(file, html, 'surfaceZ')
@@ -869,6 +896,9 @@ function assertTidalStudy(file, html, locale) {
     html,
     locale === 'es' ? 'aria-label="Fluido"' : 'aria-label="Fluid"',
   )
+  if (html.includes('class="study-notes__label"')) {
+    throw new Error(`${file} still shows the about label on the TIDAL poem`)
+  }
   assertIncludes(
     file,
     html,

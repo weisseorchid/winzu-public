@@ -18,7 +18,6 @@ export function StudyView({
   dimensions,
   compactLine,
   aboutLabel,
-  soWhat,
   poem,
   howHeading,
   how,
@@ -39,8 +38,7 @@ export function StudyView({
   dimensions: string
   compactLine: string
   aboutLabel: string
-  soWhat?: string
-  poem?: StudyPoem
+  poem: StudyPoem
   howHeading: string
   how: ResolvedHow
   locale: Locale
@@ -81,29 +79,19 @@ export function StudyView({
           <p className="study-cartela__compact">{compactLine}</p>
         </div>
       </div>
-      <section
-        className={poem ? 'study-notes study-notes--poem' : 'study-notes'}
-        aria-label={poem ? aboutLabel : undefined}
-      >
+      <section className="study-notes" aria-label={aboutLabel}>
         <div className="study-notes__about">
-          {poem ? (
-            <div className="study-poem">
-              {poem.map((stanza) => (
-                <p className="study-poem__stanza" key={stanza.join('\n')}>
-                  {stanza.map((line) => (
-                    <span className="study-poem__line" key={line}>
-                      {line}
-                    </span>
-                  ))}
-                </p>
-              ))}
-            </div>
-          ) : (
-            <>
-              <p className="study-notes__label">{aboutLabel}</p>
-              <p className="study-notes__text">{soWhat}</p>
-            </>
-          )}
+          <div className="study-poem">
+            {poem.map((stanza) => (
+              <p className="study-poem__stanza" key={stanza.join('\n')}>
+                {stanza.map((line) => (
+                  <span className="study-poem__line" key={line}>
+                    {line}
+                  </span>
+                ))}
+              </p>
+            ))}
+          </div>
         </div>
         <StudyHow heading={howHeading} how={how} locale={locale} />
         <details className="study-notes__code">

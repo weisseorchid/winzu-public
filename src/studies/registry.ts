@@ -4,7 +4,7 @@ export type StudyId = 'duals' | 'tidal' | 'umbra'
 
 type Copy = { readonly es: string; readonly en: string }
 
-/** Stanzas of poem lines. Other studies can switch from prose later. */
+/** Stanzas of poem lines. */
 export type StudyPoem = readonly (readonly string[])[]
 
 type LocalizedPoem = { readonly es: StudyPoem; readonly en: StudyPoem }
@@ -19,8 +19,7 @@ export type StudyEntry = {
   medium: Copy
   dimensions: Copy
   compactLine: Copy
-  soWhat?: Copy
-  poem?: LocalizedPoem
+  poem: LocalizedPoem
   sourcePath: string
 }
 
@@ -90,9 +89,23 @@ export const studies: readonly StudyEntry[] = [
       es: 'Canvas 2D · 45 hilos · 5 kB',
       en: 'Canvas 2D · 45 wires · 5 kB',
     },
-    soWhat: {
-      es: 'Una superficie sin sustancia. Un paraboloide hiperbólico hecho solo de rectas: cada hilo es una regla, y la curvatura nace en el cruce. La superficie respira; las ondas viajan sin materia que las sostenga.',
-      en: 'A surface without substance. A hyperbolic paraboloid made only of straight lines: each wire is a ruler, and curvature appears where they cross. The surface breathes; waves travel with nothing to hold them.',
+    poem: {
+      es: [
+        [
+          'La recta sueña con curvarse,',
+          'Serena y tensa en su vaivén',
+          'Que nada sostiene.',
+        ],
+        ['El hilo y el vacío', 'Guardan la memoria', 'De un mar sin orillas'],
+      ],
+      en: [
+        [
+          'The straight line longs to bend,',
+          'Calm and taut in a sway',
+          'That nothing holds',
+        ],
+        ['Thread and void together', 'Keep the memory', 'Of a shoreless sea'],
+      ],
     },
     sourcePath: 'src/studies/tidal/engine.ts',
   },
@@ -118,9 +131,27 @@ export const studies: readonly StudyEntry[] = [
       es: 'Canvas 2D · 78 s · 7 kB',
       en: 'Canvas 2D · 78 s · 7 kB',
     },
-    soWhat: {
-      es: 'La danza de la luz y la sombra. El eclipse no es un objeto que cubre a otro, sino un suceso que oscurece el mundo entero. LUMEN y UMBRA orbitan un centro invisible; al alinearse, el fondo se vuelve noche.',
-      en: 'The dance of light and shadow. The eclipse is not one object covering another, but an event that darkens the whole world. LUMEN and UMBRA orbit an unseen centre; when they align, the field becomes night.',
+    poem: {
+      es: [
+        [
+          'La sombra busca a la luz,',
+          'Lenta y callada en su ronda',
+          'Que todo lo apaga.',
+        ],
+        ['El día y la noche', 'Se abrazan un instante', 'Y vuelven a ser dos'],
+      ],
+      en: [
+        [
+          'Shadow seeks the light,',
+          'In a slow and silent turn',
+          'That dims it all',
+        ],
+        [
+          'Day and night together',
+          'Embrace for a moment',
+          'And become two again',
+        ],
+      ],
     },
     sourcePath: 'src/studies/umbra/engine.ts',
   },
@@ -144,14 +175,6 @@ export function studyCartelaTitle(study: StudyEntry, locale: Locale): string {
   return `${study.title[locale]}, ${study.year}`
 }
 
-export function studySoWhat(study: StudyEntry, locale: Locale): string {
-  const text = study.soWhat?.[locale]
-  if (!text) throw new Error(`Study ${study.id} has no so-what text`)
-  return text
-}
-
 export function studyPoem(study: StudyEntry, locale: Locale): StudyPoem {
-  const poem = study.poem?.[locale]
-  if (!poem) throw new Error(`Study ${study.id} has no poem`)
-  return poem
+  return study.poem[locale]
 }

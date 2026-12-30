@@ -166,7 +166,7 @@ function MathBody({ id }: { id: string }) {
                     <mn>1</mn>
                     <mo>+</mo>
                     <mi mathvariant="normal">sin</mi>
-                    <mo>{APPLY}</mo>
+                    <mspace width="0.2em" />
                     <mi>φ</mi>
                   </mrow>
                   <mn>2</mn>

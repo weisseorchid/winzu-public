@@ -3,7 +3,7 @@ import { useMessages } from '../i18n/useMessages'
 import { routePath } from '../routing/route'
 import { studiesCopy } from './copy'
 import { resolveHow } from './how'
-import { studyById, studyCartelaTitle, studySoWhat } from './registry'
+import { studyById, studyCartelaTitle, studyPoem } from './registry'
 import { SpeakerIcon, SpeakerMutedIcon } from './StudyIcons'
 import { StudyView } from './StudyView'
 import umbraEngine from './umbra/engine.ts?gallery'
@@ -37,7 +37,7 @@ export function UmbraStudyPage() {
       dimensions={study.dimensions[locale]}
       compactLine={study.compactLine[locale]}
       aboutLabel={text.about}
-      soWhat={studySoWhat(study, locale)}
+      poem={studyPoem(study, locale)}
       howHeading={text.howItWorks}
       how={resolveHow(umbraHow, locale, umbraCiteFiles)}
       locale={locale}
