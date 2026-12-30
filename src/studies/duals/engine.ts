@@ -59,7 +59,7 @@ interface Point {
   y: number
 }
 
-export interface GesturesEngine {
+export interface DualsEngine {
   resize: (cssWidth: number, cssHeight: number, dpr: number) => void
   frame: (dt: number) => void
   drawStatic: () => void
@@ -149,14 +149,14 @@ function makeBrush(
   }
 }
 
-export function createGesturesEngine({
+export function createDualsEngine({
   visible,
   ink,
-}: EngineCanvases): GesturesEngine {
+}: EngineCanvases): DualsEngine {
   const visibleCtx = visible.getContext('2d', { alpha: true })
   const inkCtx = ink.getContext('2d', { alpha: true })
   if (!visibleCtx || !inkCtx) {
-    throw new Error('TwoGestures requires 2D canvas contexts')
+    throw new Error('DUALS requires 2D canvas contexts')
   }
 
   let cssWidth = 1

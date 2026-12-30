@@ -18,6 +18,16 @@ declare module '*?raw' {
   export default src
 }
 
+declare module '*?gallery' {
+  const excerpt: {
+    path: string
+    file: string
+    href: string
+    html: string
+  }
+  export default excerpt
+}
+
 /** ISO timestamp from the insurers data package, injected by Vite at build time. */
 declare const __WINZU_DATASET_MODIFIED__: string
 

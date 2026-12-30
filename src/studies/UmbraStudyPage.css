@@ -1,6 +1,7 @@
 @import './StudyView.css';
 @import './umbra/UmbraField.css';
 
+/* #region gallery */
 html[data-umbra] {
   --umbra-night: 0;
   --umbra-page: color-mix(
@@ -38,7 +39,6 @@ html[data-umbra][data-umbra-ink='dark'] .study-cartela__title,
 html[data-umbra][data-umbra-ink='dark'] .study-notes,
 html[data-umbra][data-umbra-ink='dark'] .study-notes__label,
 html[data-umbra][data-umbra-ink='dark'] .study-notes__text,
-html[data-umbra][data-umbra-ink='dark'] .study-notes__excerpt,
 html[data-umbra][data-umbra-ink='dark'] .study-notes__code--narrow summary,
 html[data-umbra][data-umbra-ink='dark'] .site-footer__row,
 html[data-umbra][data-umbra-ink='dark'] .site-nav__trigger,
@@ -49,7 +49,6 @@ html[data-umbra][data-umbra-ink='light'] .study-cartela__title,
 html[data-umbra][data-umbra-ink='light'] .study-notes,
 html[data-umbra][data-umbra-ink='light'] .study-notes__label,
 html[data-umbra][data-umbra-ink='light'] .study-notes__text,
-html[data-umbra][data-umbra-ink='light'] .study-notes__excerpt,
 html[data-umbra][data-umbra-ink='light'] .study-notes__code--narrow summary,
 html[data-umbra][data-umbra-ink='light'] .site-footer__row,
 html[data-umbra][data-umbra-ink='light'] .site-nav__trigger,
@@ -61,11 +60,13 @@ html[data-umbra][data-umbra-ink='light'] .lang {
 html[data-umbra][data-umbra-ink='dark']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):not(.study-icon),
+  ):not(.pj-link):not(.pj__who):not(.study-icon):not(.study-code__github),
 html[data-umbra][data-umbra-ink='dark']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):not(.study-icon):hover {
+  ):not(.pj-link):not(.pj__who):not(.study-icon):not(
+    .study-code__github
+  ):hover {
   color: #1c1b19;
 }
 
@@ -74,7 +75,6 @@ html[data-umbra][data-umbra-ink='light'] .study-cartela__title,
 html[data-umbra][data-umbra-ink='light'] .study-notes,
 html[data-umbra][data-umbra-ink='light'] .study-notes__label,
 html[data-umbra][data-umbra-ink='light'] .study-notes__text,
-html[data-umbra][data-umbra-ink='light'] .study-notes__excerpt,
 html[data-umbra][data-umbra-ink='light'] .study-notes__code--narrow summary,
 html[data-umbra][data-umbra-ink='light'] .site-footer__row,
 html[data-umbra][data-umbra-ink='light'] .site-nav__trigger,
@@ -86,11 +86,13 @@ html[data-umbra][data-umbra-ink='light'] .lang {
 html[data-umbra][data-umbra-ink='light']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):not(.study-icon),
+  ):not(.pj-link):not(.pj__who):not(.study-icon):not(.study-code__github),
 html[data-umbra][data-umbra-ink='light']
   a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):not(.study-icon):hover {
+  ):not(.pj-link):not(.pj__who):not(.study-icon):not(
+    .study-code__github
+  ):hover {
   color: #f6f3ec;
 }
 
@@ -121,6 +123,7 @@ html[data-umbra][data-umbra-ink='light'] .winzu-logo__mark {
 html[data-umbra][data-umbra-ink='light'] :focus-visible {
   outline-color: #f6f3ec;
 }
+/* #endregion gallery */
 
 @media (max-width: 767px) {
   html[data-umbra] .js .site-nav__menu.is-open {

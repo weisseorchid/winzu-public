@@ -30,7 +30,7 @@
   background: var(--paper);
 }
 
-.study-view__stage .two-gestures,
+.study-view__stage .duals,
 .study-view__stage .tidal-field,
 .study-view__stage .umbra-field {
   position: absolute;
@@ -174,27 +174,124 @@
   display: none;
 }
 
-.study-notes__excerpt {
-  margin: 0;
-  padding: 0;
+.study-code {
+  --study-code-bg: #252321;
+  --study-code-bar: #1e1c1a;
+  --study-code-text: #e8e2d6;
+  --study-code-muted: #a39e93;
+  --study-code-line: #a39e93;
+  min-width: 0;
   max-width: 100%;
-  overflow-x: auto;
-  color: var(--text-secondary);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--study-code-bg);
+  color: var(--study-code-text);
+}
+
+.study-code__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 36px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  background: var(--study-code-bar);
+}
+
+.study-code__file,
+.study-code__tab {
+  margin: 0;
+  color: var(--study-code-muted);
   font-family:
     ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Menlo, Consolas, monospace;
   font-size: 0.75rem;
-  line-height: 1.5;
+  line-height: 1.3;
+}
+
+.study-code__tabs {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  gap: var(--space-1);
+}
+
+.study-code__tab {
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.study-code__tab[aria-selected='true'] {
+  color: var(--study-code-text);
+  border-bottom-color: var(--study-code-text);
+}
+
+.study-code__tab:hover,
+.study-code__tab:focus-visible {
+  color: var(--study-code-text);
+}
+
+.study-code__github {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--study-code-muted);
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+}
+
+.study-code__github:hover,
+.study-code__github:focus-visible {
+  color: var(--study-code-text);
+}
+
+.study-code__panel {
+  min-width: 0;
+}
+
+.study-code__body {
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.study-code__body .shiki {
+  margin: 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) 0;
+  overflow: visible;
+  background: transparent !important;
+  color: var(--study-code-text);
+  font-family:
+    ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.55;
   tab-size: 2;
-  white-space: pre;
 }
 
-.study-notes__excerpt code {
+.study-code__body .shiki code {
+  display: block;
   font: inherit;
+  counter-reset: line;
 }
 
-.study-notes__source {
-  margin: var(--space-3) 0 0;
-  font-size: 0.8125rem;
+.study-code__body .line {
+  display: block;
+  padding-inline-end: var(--space-3);
+}
+
+.study-code__body .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 2.25rem;
+  margin-inline-end: var(--space-3);
+  color: var(--study-code-line);
+  text-align: end;
+  user-select: none;
 }
 
 .study-notes__code--narrow summary {
@@ -274,5 +371,14 @@
 
   .study-notes__code--narrow {
     display: block;
+  }
+
+  .study-code__github {
+    width: 44px;
+    height: 44px;
+  }
+
+  .study-code__body .shiki {
+    font-size: 12px;
   }
 }

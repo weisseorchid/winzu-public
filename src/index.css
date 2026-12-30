@@ -448,7 +448,7 @@ a.btn--outline:hover {
 
 a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):not(.study-icon) {
+  ):not(.pj-link):not(.pj__who):not(.study-icon):not(.study-code__github) {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -457,7 +457,9 @@ a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
 
 a:not(.winzu-logo):not(.site-nav__link):not(.skip-link):not(.btn):not(
     .lang
-  ):not(.pj-link):not(.pj__who):not(.study-icon):hover {
+  ):not(.pj-link):not(.pj__who):not(.study-icon):not(
+    .study-code__github
+  ):hover {
   color: var(--link-hover);
   text-decoration-thickness: 2px;
 }

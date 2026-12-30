@@ -1,6 +1,6 @@
 import type { Locale, RouteId } from '../routes/manifest'
 
-export type StudyId = 'two-gestures' | 'tidal' | 'umbra'
+export type StudyId = 'duals' | 'tidal' | 'umbra'
 
 type Copy = { readonly es: string; readonly en: string }
 
@@ -8,7 +8,7 @@ export type StudyEntry = {
   id: StudyId
   number: string
   year: number
-  route: Extract<RouteId, 'two-gestures' | 'tidal' | 'umbra'>
+  route: Extract<RouteId, 'duals' | 'tidal' | 'umbra'>
   title: Copy
   caption: Copy
   medium: Copy
@@ -21,11 +21,11 @@ export type StudyEntry = {
 /** Interactive studies, in catalogue order. Add a row here to list a new piece. */
 export const studies: readonly StudyEntry[] = [
   {
-    id: 'two-gestures',
+    id: 'duals',
     number: '001',
     year: 2026,
-    route: 'two-gestures',
-    title: { es: 'Dos gestos', en: 'Two Gestures' },
+    route: 'duals',
+    title: { es: 'DUALS', en: 'DUALS' },
     caption: {
       es: 'Dos pinceles dejan tinta que se desvanece.',
       en: 'Two brushes leave ink that fades.',
@@ -35,18 +35,18 @@ export const studies: readonly StudyEntry[] = [
       en: 'Canvas 2D · TypeScript · 0 dependencies',
     },
     dimensions: {
-      es: '44 cerdas por pincel · 6 kB',
-      en: '44 bristles per brush · 6 kB',
+      es: '44 cerdas por pincel · 1 kB',
+      en: '44 bristles per brush · 1 kB',
     },
     compactLine: {
-      es: 'Canvas 2D · 44 cerdas · 6 kB',
-      en: 'Canvas 2D · 44 bristles · 6 kB',
+      es: 'Canvas 2D · 44 cerdas · 1 kB',
+      en: 'Canvas 2D · 44 bristles · 1 kB',
     },
     soWhat: {
       es: 'PAINT es el gesto. Dos pinceles recorren el papel sin mano visible: uno húmedo, uno seco. La tinta permanece un momento, se adelgaza y desaparece. No queda trazo que se pueda guardar.',
       en: 'PAINT is gesture. Two brushes travel the paper with no visible hand: one wet, one dry. The ink remains for a moment, thins, and vanishes. No stroke can be kept.',
     },
-    sourcePath: 'src/components/TwoGestures/engine.ts',
+    sourcePath: 'src/studies/duals/engine.ts',
   },
   {
     id: 'tidal',
@@ -63,12 +63,12 @@ export const studies: readonly StudyEntry[] = [
       en: 'Canvas 2D · TypeScript · 0 dependencies',
     },
     dimensions: {
-      es: '45 hilos · 6 kB',
-      en: '45 wires · 6 kB',
+      es: '45 hilos · 4 kB',
+      en: '45 wires · 4 kB',
     },
     compactLine: {
-      es: 'Canvas 2D · 45 hilos · 6 kB',
-      en: 'Canvas 2D · 45 wires · 6 kB',
+      es: 'Canvas 2D · 45 hilos · 4 kB',
+      en: 'Canvas 2D · 45 wires · 4 kB',
     },
     soWhat: {
       es: 'Una superficie sin sustancia. Un paraboloide hiperbólico hecho solo de rectas: cada hilo es una regla, y la curvatura nace en el cruce. La superficie respira; las ondas viajan sin materia que las sostenga.',
@@ -91,12 +91,12 @@ export const studies: readonly StudyEntry[] = [
       en: 'Canvas 2D · TypeScript · 0 dependencies',
     },
     dimensions: {
-      es: 'Ciclo de 78 s · 6 kB',
-      en: '78 s cycle · 6 kB',
+      es: 'Ciclo de 78 s · 5 kB',
+      en: '78 s cycle · 5 kB',
     },
     compactLine: {
-      es: 'Canvas 2D · 78 s · 6 kB',
-      en: 'Canvas 2D · 78 s · 6 kB',
+      es: 'Canvas 2D · 78 s · 5 kB',
+      en: 'Canvas 2D · 78 s · 5 kB',
     },
     soWhat: {
       es: 'La danza de la luz y la sombra. El eclipse no es un objeto que cubre a otro, sino un suceso que oscurece el mundo entero. LUMEN y UMBRA orbitan un centro invisible; al alinearse, el fondo se vuelve noche.',

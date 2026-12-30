@@ -143,20 +143,14 @@ function assertRouting() {
     ['/studies/', 'studies', '/studies/', 'es'],
     ['/en/studies', 'studies', '/en/studies/', 'en'],
     ['/en/studies/', 'studies', '/en/studies/', 'en'],
-    ['/studies/two-gestures', 'two-gestures', '/studies/two-gestures/', 'es'],
-    ['/studies/two-gestures/', 'two-gestures', '/studies/two-gestures/', 'es'],
-    [
-      '/en/studies/two-gestures',
-      'two-gestures',
-      '/en/studies/two-gestures/',
-      'en',
-    ],
-    [
-      '/en/studies/two-gestures/',
-      'two-gestures',
-      '/en/studies/two-gestures/',
-      'en',
-    ],
+    ['/studies/duals', 'duals', '/studies/duals/', 'es'],
+    ['/studies/duals/', 'duals', '/studies/duals/', 'es'],
+    ['/en/studies/duals', 'duals', '/en/studies/duals/', 'en'],
+    ['/en/studies/duals/', 'duals', '/en/studies/duals/', 'en'],
+    ['/studies/two-gestures', 'duals', '/studies/duals/', 'es'],
+    ['/studies/two-gestures/', 'duals', '/studies/duals/', 'es'],
+    ['/en/studies/two-gestures', 'duals', '/en/studies/duals/', 'en'],
+    ['/en/studies/two-gestures/', 'duals', '/en/studies/duals/', 'en'],
     ['/studies/tidal', 'tidal', '/studies/tidal/', 'es'],
     ['/studies/tidal/', 'tidal', '/studies/tidal/', 'es'],
     ['/en/studies/tidal', 'tidal', '/en/studies/tidal/', 'en'],
@@ -265,8 +259,8 @@ function verifyOutput() {
     assertIncludes(target.file, html, `hreflang="en"`)
     assertIncludes(target.file, html, `hreflang="x-default"`)
     if (target.pathname === '/' || target.pathname === '/en/') {
-      assertIncludes(target.file, html, 'class="two-gestures"')
-      assertIncludes(target.file, html, 'class="two-gestures__canvas"')
+      assertIncludes(target.file, html, 'class="duals"')
+      assertIncludes(target.file, html, 'class="duals__canvas"')
       assertIncludes(target.file, html, 'aria-hidden="true"')
       assertIncludes(target.file, html, 'id="page-title"')
       assertIncludes(target.file, html, 'class="sr-only"')
@@ -359,10 +353,10 @@ function verifyOutput() {
       assertStudies(target.file, html, target.locale)
     }
     if (
-      target.pathname === '/studies/two-gestures/' ||
-      target.pathname === '/en/studies/two-gestures/'
+      target.pathname === '/studies/duals/' ||
+      target.pathname === '/en/studies/duals/'
     ) {
-      assertTwoGesturesStudy(target.file, html, target.locale)
+      assertDualsStudy(target.file, html, target.locale)
     }
     if (
       target.pathname === '/studies/tidal/' ||
@@ -477,6 +471,9 @@ function redirectLinkText(target, english) {
   }
   if (target === '/projects/' || target === '/en/projects/') {
     return english ? 'Go to projects' : 'Ir a proyectos'
+  }
+  if (target === '/studies/duals/' || target === '/en/studies/duals/') {
+    return english ? 'Go to DUALS' : 'Ir a DUALS'
   }
   return english ? 'Go to insurance data' : 'Ir a datos de seguros'
 }
@@ -718,11 +715,7 @@ function assertStudies(file, html, locale) {
     html,
     locale === 'es' ? 'Estudio Nº 003' : 'Study Nº 003',
   )
-  assertIncludes(
-    file,
-    html,
-    locale === 'es' ? '>Dos gestos<' : '>Two Gestures<',
-  )
+  assertIncludes(file, html, '>DUALS<')
   assertIncludes(file, html, '>TIDAL<')
   assertIncludes(file, html, '>UMBRA<')
   assertIncludes(
@@ -735,9 +728,7 @@ function assertStudies(file, html, locale) {
   assertIncludes(
     file,
     html,
-    locale === 'es'
-      ? 'href="/studies/two-gestures/"'
-      : 'href="/en/studies/two-gestures/"',
+    locale === 'es' ? 'href="/studies/duals/"' : 'href="/en/studies/duals/"',
   )
   assertIncludes(
     file,
@@ -757,15 +748,11 @@ function assertStudies(file, html, locale) {
   )
 }
 
-function assertTwoGesturesStudy(file, html, locale) {
+function assertDualsStudy(file, html, locale) {
   assertIncludes(file, html, 'class="study-view"')
-  assertIncludes(file, html, 'class="two-gestures"')
-  assertIncludes(file, html, 'class="two-gestures__canvas"')
-  assertIncludes(
-    file,
-    html,
-    locale === 'es' ? 'Dos gestos, 2026' : 'Two Gestures, 2026',
-  )
+  assertIncludes(file, html, 'class="duals"')
+  assertIncludes(file, html, 'class="duals__canvas"')
+  assertIncludes(file, html, 'DUALS, 2026')
   assertIncludes(
     file,
     html,
@@ -774,7 +761,7 @@ function assertTwoGesturesStudy(file, html, locale) {
   assertLangLink(
     file,
     html,
-    locale === 'es' ? '/en/studies/two-gestures/' : '/studies/two-gestures/',
+    locale === 'es' ? '/en/studies/duals/' : '/studies/duals/',
     locale === 'es' ? 'en' : 'es',
   )
 }

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+import { isGalleryRequest, studyExcerpts } from './plugins/studyExcerpts.ts'
 
 const ASSET_EXT = /\.(avif|png|webp|gif|jpe?g|svg)$/i
 
@@ -24,6 +25,7 @@ function ssrClientAssets(): Plugin {
       manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
     },
     load(id) {
+      if (isGalleryRequest(id)) return null
       const clean = id.split('?')[0] ?? id
       if (clean.endsWith('.css')) return 'export default {}'
       if (!ASSET_EXT.test(clean)) return null
@@ -78,7 +80,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     __WINZU_DATASET_MODIFIED__: JSON.stringify(datasetModified()),
     __WINZU_DATASET_LICENSE__: JSON.stringify(datasetLicenseUrl()),
   },
-  plugins: [react(), ssrClientAssets()],
+  plugins: [studyExcerpts(), react(), ssrClientAssets()],
   build: {
     manifest: !isSsrBuild,
     rolldownOptions: isSsrBuild

@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useMessages } from '../../i18n/useMessages'
-import { createGesturesEngine, type GesturesEngine } from './engine'
-import './TwoGestures.css'
+import { createDualsEngine, type DualsEngine } from './engine'
+import './Duals.css'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
-export function TwoGestures() {
+export function Duals() {
   const { t } = useMessages()
   const rootRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -16,9 +16,9 @@ export function TwoGestures() {
     if (!root || !canvas) return
 
     const ink = document.createElement('canvas')
-    let engine: GesturesEngine | null = null
+    let engine: DualsEngine | null = null
     try {
-      engine = createGesturesEngine({ visible: canvas, ink })
+      engine = createDualsEngine({ visible: canvas, ink })
     } catch {
       return
     }
@@ -123,16 +123,8 @@ export function TwoGestures() {
   }, [])
 
   return (
-    <section
-      ref={rootRef}
-      className="two-gestures"
-      aria-label={t('home.gestures')}
-    >
-      <canvas
-        ref={canvasRef}
-        className="two-gestures__canvas"
-        aria-hidden="true"
-      />
+    <section ref={rootRef} className="duals" aria-label={t('home.gestures')}>
+      <canvas ref={canvasRef} className="duals__canvas" aria-hidden="true" />
     </section>
   )
 }

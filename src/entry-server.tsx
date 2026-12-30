@@ -49,6 +49,9 @@ export async function render(pathname: string): Promise<RenderedPage> {
       </RouteProvider>
     </StrictMode>,
     {
+      // Keep completed study pages inline. The default 12800-byte chunk
+      // splits highlighted excerpts into a hidden swap segment.
+      progressiveChunkSize: 512000,
       onError(error) {
         errors.push(error)
         console.error(error)

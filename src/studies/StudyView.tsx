@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { ExternalText } from '../components/ExternalText'
 import { onInternalLink } from '../routing/navigate'
 import { BackIcon } from './StudyIcons'
+import { StudyCode, type StudyExcerpt } from './StudyCode'
 import './StudyView.css'
 
 export function StudyView({
@@ -15,10 +15,10 @@ export function StudyView({
   compactLine,
   aboutLabel,
   soWhat,
-  excerpt,
+  excerpts,
   viewCodeLabel,
-  sourceHref,
   sourceLabel,
+  codeFilesLabel,
   toolbar,
   children,
 }: {
@@ -32,10 +32,10 @@ export function StudyView({
   compactLine: string
   aboutLabel: string
   soWhat: string
-  excerpt: string
+  excerpts: readonly StudyExcerpt[]
   viewCodeLabel: string
-  sourceHref: string
   sourceLabel: string
+  codeFilesLabel: string
   toolbar?: ReactNode
   children: ReactNode
 }) {
@@ -75,25 +75,19 @@ export function StudyView({
           <p className="study-notes__text">{soWhat}</p>
         </div>
         <div className="study-notes__code study-notes__code--wide">
-          <pre className="study-notes__excerpt">
-            <code>{excerpt}</code>
-          </pre>
-          <p className="study-notes__source">
-            <a href={sourceHref} rel="noreferrer">
-              <ExternalText>{sourceLabel}</ExternalText>
-            </a>
-          </p>
+          <StudyCode
+            files={excerpts}
+            sourceLabel={sourceLabel}
+            tabListLabel={codeFilesLabel}
+          />
         </div>
         <details className="study-notes__code study-notes__code--narrow">
           <summary>{viewCodeLabel}</summary>
-          <pre className="study-notes__excerpt">
-            <code>{excerpt}</code>
-          </pre>
-          <p className="study-notes__source">
-            <a href={sourceHref} rel="noreferrer">
-              <ExternalText>{sourceLabel}</ExternalText>
-            </a>
-          </p>
+          <StudyCode
+            files={excerpts}
+            sourceLabel={sourceLabel}
+            tabListLabel={codeFilesLabel}
+          />
         </details>
       </section>
     </article>

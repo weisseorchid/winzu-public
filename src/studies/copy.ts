@@ -11,6 +11,7 @@ type Copy = {
   about: string
   viewCode: string
   viewSource: string
+  codeFiles: string
   modeLabel: string
   structural: string
   fluid: string
@@ -32,6 +33,7 @@ const es: Copy = {
   about: 'Sobre la obra',
   viewCode: 'Ver código',
   viewSource: 'Ver el código completo en GitHub',
+  codeFiles: 'Archivos de código',
   modeLabel: 'Modo de la superficie',
   structural: 'Estructural',
   fluid: 'Fluido',
@@ -53,6 +55,7 @@ const en: Copy = {
   about: 'About the work',
   viewCode: 'View code',
   viewSource: 'View full source on GitHub',
+  codeFiles: 'Code files',
   modeLabel: 'Surface mode',
   structural: 'Structural',
   fluid: 'Fluid',

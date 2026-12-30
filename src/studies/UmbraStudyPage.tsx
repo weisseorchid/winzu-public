@@ -2,16 +2,15 @@ import { useRef, useState } from 'react'
 import { useMessages } from '../i18n/useMessages'
 import { routePath } from '../routing/route'
 import { studiesCopy } from './copy'
-import { galleryExcerpt, studySourceUrl } from './galleryExcerpt'
 import { studyById, studyCartelaTitle } from './registry'
 import { SpeakerIcon, SpeakerMutedIcon } from './StudyIcons'
 import { StudyView } from './StudyView'
-import umbraEngineSource from './umbra/engine.ts?raw'
+import umbraEngine from './umbra/engine.ts?gallery'
+import umbraCss from './UmbraStudyPage.css?gallery'
 import { UmbraField, type UmbraFieldHandle } from './umbra/UmbraField'
 import './UmbraStudyPage.css'
 
 const study = studyById('umbra')
-const excerpt = galleryExcerpt(umbraEngineSource)
 
 export function UmbraStudyPage() {
   const { locale } = useMessages()
@@ -31,10 +30,10 @@ export function UmbraStudyPage() {
       compactLine={study.compactLine[locale]}
       aboutLabel={text.about}
       soWhat={study.soWhat[locale]}
-      excerpt={excerpt}
+      excerpts={[umbraEngine, umbraCss]}
       viewCodeLabel={text.viewCode}
-      sourceHref={studySourceUrl(study.sourcePath)}
       sourceLabel={text.viewSource}
+      codeFilesLabel={text.codeFiles}
       toolbar={
         <button
           type="button"

@@ -2,17 +2,15 @@ import { useState, type ReactNode } from 'react'
 import { useMessages } from '../i18n/useMessages'
 import { routePath } from '../routing/route'
 import { studiesCopy } from './copy'
-import { galleryExcerpt, studySourceUrl } from './galleryExcerpt'
 import { studyById, studyCartelaTitle } from './registry'
 import { FluidIcon, StructuralIcon } from './StudyIcons'
 import { StudyView } from './StudyView'
 import './TidalStudyPage.css'
-import tidalEngineSource from './tidal/engine.ts?raw'
+import tidalEngine from './tidal/engine.ts?gallery'
 import { TidalField } from './tidal/TidalField'
 import type { TidalMode } from './tidal/engine'
 
 const study = studyById('tidal')
-const excerpt = galleryExcerpt(tidalEngineSource)
 
 export function TidalStudyPage() {
   const { locale } = useMessages()
@@ -31,10 +29,10 @@ export function TidalStudyPage() {
       compactLine={study.compactLine[locale]}
       aboutLabel={text.about}
       soWhat={study.soWhat[locale]}
-      excerpt={excerpt}
+      excerpts={[tidalEngine]}
       viewCodeLabel={text.viewCode}
-      sourceHref={studySourceUrl(study.sourcePath)}
       sourceLabel={text.viewSource}
+      codeFilesLabel={text.codeFiles}
       toolbar={
         <div
           className="study-mode"
