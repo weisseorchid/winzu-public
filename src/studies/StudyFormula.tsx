@@ -1,29 +1,33 @@
 import type { Locale } from '../routes/manifest'
 
-export function StudyFormula({ id, locale }: { id: string; locale: Locale }) {
+const DOT = '·'
+const APPLY = '\u2061'
+
+export function StudyFormula({ id }: { id: string; locale: Locale }) {
   return (
     <div className="study-how__formula">
-      <MathBody id={id} locale={locale} />
+      <MathBody id={id} />
     </div>
   )
 }
 
-function MathBody({ id, locale }: { id: string; locale: Locale }) {
+function MathBody({ id }: { id: string }) {
   switch (id) {
     case 'steerBrush':
       return (
         <math display="block">
           <mrow>
-            <mi>x</mi>
-            <mo>=</mo>
-            <msub>
-              <mi>c</mi>
-              <mi>x</mi>
-            </msub>
-            <mo>+</mo>
-            <mi>r</mi>
-            <mi>cos</mi>
             <mi>θ</mi>
+            <mo>←</mo>
+            <mi>θ</mi>
+            <mo>+</mo>
+            <mi>ω</mi>
+            <mo>{APPLY}</mo>
+            <mo>(</mo>
+            <mi>φ</mi>
+            <mo>)</mo>
+            <mo>{DOT}</mo>
+            <mi>Δt</mi>
           </mrow>
         </math>
       )
@@ -34,6 +38,7 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
             <mi>a</mi>
             <mo>=</mo>
             <mi>k</mi>
+            <mo>{DOT}</mo>
             <mo>(</mo>
             <msub>
               <mi>x</mi>
@@ -44,6 +49,7 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
             <mo>)</mo>
             <mo>−</mo>
             <mi>c</mi>
+            <mo>{DOT}</mo>
             <mi>v</mi>
           </mrow>
         </math>
@@ -58,12 +64,15 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
               <mi>w</mi>
               <mn>0</mn>
             </msub>
+            <mo>{DOT}</mo>
             <mo>(</mo>
             <mn>0.86</mn>
             <mo>+</mo>
             <mn>0.2</mn>
+            <mo>{DOT}</mo>
             <mi>p</mi>
             <mo>)</mo>
+            <mo>{DOT}</mo>
             <mi>ℓ</mi>
           </mrow>
         </math>
@@ -75,6 +84,7 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
             <mi>α</mi>
             <mo>←</mo>
             <mi>α</mi>
+            <mo>{DOT}</mo>
             <mo>(</mo>
             <mn>1</mn>
             <mo>−</mo>
@@ -95,9 +105,12 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
             <mn>1.18</mn>
             <mo>+</mo>
             <mn>0.34</mn>
-            <mi>sin</mi>
+            <mo>{DOT}</mo>
+            <mi mathvariant="normal">sin</mi>
+            <mo>{APPLY}</mo>
             <mo>(</mo>
             <mn>0.28</mn>
+            <mo>{DOT}</mo>
             <mi>t</mi>
             <mo>)</mo>
           </mrow>
@@ -110,7 +123,9 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
             <mi>z</mi>
             <mo>=</mo>
             <mi>k</mi>
+            <mo>{DOT}</mo>
             <mi>x</mi>
+            <mo>{DOT}</mo>
             <mi>y</mi>
           </mrow>
         </math>
@@ -122,11 +137,13 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
             <mi>φ</mi>
             <mo>=</mo>
             <mi>ω</mi>
+            <mo>{DOT}</mo>
             <mi>t</mi>
             <mo>+</mo>
             <mi>q</mi>
+            <mo>{DOT}</mo>
             <mi>u</mi>
-            <mo>·</mo>
+            <mo>{DOT}</mo>
             <mn>2</mn>
             <mi>π</mi>
           </mrow>
@@ -148,7 +165,8 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
                   <mrow>
                     <mn>1</mn>
                     <mo>+</mo>
-                    <mi>sin</mi>
+                    <mi mathvariant="normal">sin</mi>
+                    <mo>{APPLY}</mo>
                     <mi>φ</mi>
                   </mrow>
                   <mn>2</mn>
@@ -185,7 +203,7 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
             </mfrac>
             <mo>=</mo>
             <mn>78</mn>
-            <mtext>&#xA0;s</mtext>
+            <mtext>{'\u00A0'}s</mtext>
           </mrow>
         </math>
       )
@@ -193,7 +211,7 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
       return (
         <math display="block">
           <mrow>
-            <mi>{locale === 'es' ? 'c' : 'c'}</mi>
+            <mi>c</mi>
             <mo>=</mo>
             <mfrac>
               <msub>
@@ -224,6 +242,7 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
             <mo>−</mo>
             <mi>n</mi>
             <mo>)</mo>
+            <mo>{DOT}</mo>
             <mo>(</mo>
             <mn>1</mn>
             <mo>−</mo>
@@ -247,7 +266,7 @@ function MathBody({ id, locale }: { id: string; locale: Locale }) {
             <mi>d</mi>
             <mo>≤</mo>
             <mn>1.5</mn>
-            <mtext>&#xA0;px</mtext>
+            <mtext>{'\u00A0'}px</mtext>
           </mrow>
         </math>
       )

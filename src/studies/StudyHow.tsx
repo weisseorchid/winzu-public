@@ -20,22 +20,28 @@ export function StudyHow({
       <ol className="study-how__entries">
         {how.entries.map((entry) => (
           <li className="study-how__entry" key={entry.fn}>
-            <h3 className="study-how__title">{entry.title}</h3>
-            <p className="study-how__fn">
-              <a className="study-how__link" href={entry.href} rel="noreferrer">
-                <code>{entry.fn}</code>
-              </a>
-              {entry.also?.map((item) => (
+            <div className="study-how__head">
+              <h3 className="study-how__title">{entry.title}</h3>
+              <p className="study-how__fn">
                 <a
                   className="study-how__link"
-                  key={item.fn}
-                  href={item.href}
+                  href={entry.href}
                   rel="noreferrer"
                 >
-                  <code>{item.fn}</code>
+                  <code>{entry.fn}</code>
                 </a>
-              ))}
-            </p>
+                {entry.also?.map((item) => (
+                  <a
+                    className="study-how__link"
+                    key={item.fn}
+                    href={item.href}
+                    rel="noreferrer"
+                  >
+                    <code>{item.fn}</code>
+                  </a>
+                ))}
+              </p>
+            </div>
             <StudyFormula id={entry.formula} locale={locale} />
             <p className="study-how__body">{entry.body}</p>
           </li>

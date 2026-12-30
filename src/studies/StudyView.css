@@ -180,8 +180,15 @@
   line-height: 1.75;
 }
 
+.study-how__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
 .study-how__title {
-  margin: 0 0 var(--space-2);
+  margin: 0;
   color: var(--text);
   font-size: 1rem;
   font-weight: 600;
@@ -236,11 +243,18 @@
   list-style: none;
 }
 
+.study-how__entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .study-how__fn {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
-  margin: 0 0 var(--space-2);
+  margin: 0;
 }
 
 .study-how__link,
@@ -263,16 +277,17 @@
 }
 
 .study-how__formula {
-  margin: 0 0 var(--space-2);
+  margin: 0;
   min-height: 1.6em;
   color: var(--text);
-  font-size: 1.05rem;
+  font-size: 1.125rem;
   line-height: 1.4;
   overflow: visible;
 }
 
 .study-how__formula math {
   display: block;
+  text-align: left;
 }
 
 .study-notes__code {
@@ -459,14 +474,7 @@
   .study-how__entries {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--space-7);
-    row-gap: var(--space-6);
-  }
-
-  .study-how__entry {
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-row: span 4;
-    align-content: start;
+    row-gap: var(--space-7);
   }
 }
 

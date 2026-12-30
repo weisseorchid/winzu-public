@@ -9,7 +9,7 @@ declare module 'react' {
     interface IntrinsicElements {
       math: MathProps
       mrow: HTMLAttributes<MathMLElement>
-      mi: HTMLAttributes<MathMLElement>
+      mi: HTMLAttributes<MathMLElement> & { mathvariant?: string }
       mo: HTMLAttributes<MathMLElement>
       mn: HTMLAttributes<MathMLElement>
       mfrac: HTMLAttributes<MathMLElement>
