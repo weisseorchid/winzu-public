@@ -27,7 +27,6 @@ type Layout = {
 }
 
 type Palette = {
-  paper: string
   ink: string
   text: string
   secondary: string
@@ -179,12 +178,19 @@ export function createGlassEngine(
   }
 
   const placePill = () => {
-    const r = lensRadius() * stretch.value
-    const x = lensX.value
-    const y = lensY.value - r - 10
+    const r = lensRadius() * Math.max(stretch.value, squash.value)
     const pillW = pill.offsetWidth || 88
-    const left = Math.min(layout.cssW - pillW - 4, Math.max(4, x - pillW / 2))
-    const top = Math.max(4, y - (pill.offsetHeight || 36))
+    const pillH = pill.offsetHeight || 36
+    const left = Math.min(
+      layout.cssW - pillW - 4,
+      Math.max(4, lensX.value - pillW / 2),
+    )
+    const above = lensY.value - r - 8 - pillH
+    const below = lensY.value + r + 8
+    const top = Math.min(
+      layout.cssH - pillH - 4,
+      Math.max(4, above >= 4 ? above : below),
+    )
     pill.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`
     pill.hidden = !lensVisible
     const point = points[yearIndex]
@@ -520,7 +526,6 @@ function readPalette(node: Element): Palette {
   const read = (name: string, fallback: string) =>
     styles.getPropertyValue(name).trim() || fallback
   return {
-    paper: read('--paper', '#f6f3ec'),
     ink: read('--ink', '#1c1b19'),
     text: read('--text', '#1a1a1a'),
     secondary: read('--text-secondary', '#4a4741'),
@@ -547,7 +552,7 @@ function drawChart(
   const { cssW, cssH, dpr } = layout
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, cssW, cssH)
-  ctx.fillStyle = palette.paper
+  ctx.fillStyle = palette.surface
   ctx.fillRect(0, 0, cssW, cssH)
 
   if (points.length === 0) return
@@ -560,33 +565,21 @@ function drawChart(
       ? layout.padL + layout.plotW / 2
       : layout.padL + (index / (points.length - 1)) * layout.plotW
 
-  ctx.strokeStyle = 'rgba(28, 27, 25, 0.07)'
-  ctx.lineWidth = 1
   ctx.fillStyle = palette.muted
   ctx.font = '12px "Segoe UI", system-ui, sans-serif'
   ctx.textAlign = 'right'
   ctx.textBaseline = 'middle'
-  for (const tick of [0, 0.25, 0.5, 0.75, 1]) {
+  for (const tick of [0, 0.5, 1]) {
     const y = yFor(tick * yMax)
-    ctx.beginPath()
-    ctx.moveTo(layout.padL, y)
-    ctx.lineTo(cssW - layout.padR, y)
-    ctx.stroke()
-    if (tick === 0 || tick === 0.5 || tick === 1) {
-      ctx.fillText(format(Math.round(tick * yMax)), layout.padL - 6, y)
-    }
+    ctx.fillText(format(Math.round(tick * yMax)), layout.padL - 6, y)
   }
 
-  const yearTick = layout.compact ? 10 : 5
-  ctx.strokeStyle = 'rgba(28, 27, 25, 0.05)'
-  points.forEach((point, index) => {
-    if (point.year % yearTick !== 0) return
-    const x = xFor(index)
-    ctx.beginPath()
-    ctx.moveTo(x, layout.padT)
-    ctx.lineTo(x, layout.padT + layout.plotH)
-    ctx.stroke()
-  })
+  ctx.strokeStyle = 'rgba(28, 27, 25, 0.16)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(layout.padL, yFor(0))
+  ctx.lineTo(cssW - layout.padR, yFor(0))
+  ctx.stroke()
 
   const curvePts: CurvePoint[] = points.map((_, index) => ({
     x: xFor(index),
@@ -745,42 +738,15 @@ function drawLens(
         1 / MAGNIFY + (1 - 1 / MAGNIFY) * bend ** 0.85 + rim * 0.42 * r
       const sx = srcX + dx * scale
       const sy = srcY + dy * scale
-      let rr: number
-      let gg: number
-      let bb: number
-      if (r > 0.62) {
-        const chroma = 0.018 + rim * 0.11
-        bilinearInto(
-          sample,
-          srcData,
-          readW,
-          readH,
-          srcX + dx * scale * (1 + chroma),
-          srcY + dy * scale * (1 + chroma),
-        )
-        rr = sample.r
-        bilinearInto(sample, srcData, readW, readH, sx, sy)
-        gg = sample.g
-        bilinearInto(
-          sample,
-          srcData,
-          readW,
-          readH,
-          srcX + dx * scale * (1 - chroma),
-          srcY + dy * scale * (1 - chroma),
-        )
-        bb = sample.b
-      } else {
-        bilinearInto(sample, srcData, readW, readH, sx, sy)
-        rr = sample.r
-        gg = sample.g
-        bb = sample.b
-      }
+      bilinearInto(sample, srcData, readW, readH, sx, sy)
+      const rr = sample.r
+      const gg = sample.g
+      const bb = sample.b
       const highlight = Math.max(0, -nx * 0.45 - ny * 0.85) * rim
       const shade = Math.max(0, nx * 0.35 + ny * 0.8) * rim
-      dst[i] = clampByte(rr + highlight * 86 - shade * 48)
-      dst[i + 1] = clampByte(gg + highlight * 88 - shade * 48)
-      dst[i + 2] = clampByte(bb + highlight * 92 - shade * 44)
+      dst[i] = clampByte(rr + highlight * 36 - shade * 28)
+      dst[i + 1] = clampByte(gg + highlight * 36 - shade * 28)
+      dst[i + 2] = clampByte(bb + highlight * 38 - shade * 26)
       dst[i + 3] = Math.round(255 * (1 - smoothstep(0.94, 1, r)))
     }
   }
@@ -800,18 +766,23 @@ function drawLens(
   dest.scale(rxPx, ryPx)
   dest.beginPath()
   dest.arc(0, 0, 1, 0, Math.PI * 2)
-  dest.strokeStyle = 'rgba(255, 255, 255, 0.42)'
-  dest.lineWidth = 1.6 / Math.max(rxPx, ryPx)
+  dest.strokeStyle = 'rgba(28, 27, 25, 0.18)'
+  dest.lineWidth = 1.2 / Math.max(rxPx, ryPx)
   dest.stroke()
   dest.beginPath()
-  dest.arc(0, 0, 0.9, -2.55, -0.55)
-  dest.strokeStyle = 'rgba(255, 255, 255, 0.88)'
-  dest.lineWidth = 2.4 / Math.max(rxPx, ryPx)
+  dest.arc(0, 0, 0.97, 0, Math.PI * 2)
+  dest.strokeStyle = 'rgba(255, 255, 255, 0.7)'
+  dest.lineWidth = 1.4 / Math.max(rxPx, ryPx)
   dest.stroke()
   dest.beginPath()
-  dest.arc(0, 0, 0.9, 0.45, 2.2)
-  dest.strokeStyle = 'rgba(28, 27, 25, 0.16)'
-  dest.lineWidth = 2.1 / Math.max(rxPx, ryPx)
+  dest.arc(0, 0, 0.88, -2.55, -0.55)
+  dest.strokeStyle = 'rgba(255, 255, 255, 0.95)'
+  dest.lineWidth = 2.6 / Math.max(rxPx, ryPx)
+  dest.stroke()
+  dest.beginPath()
+  dest.arc(0, 0, 0.88, 0.45, 2.2)
+  dest.strokeStyle = 'rgba(28, 27, 25, 0.2)'
+  dest.lineWidth = 2.2 / Math.max(rxPx, ryPx)
   dest.stroke()
   dest.restore()
   dest.setTransform(layout.dpr, 0, 0, layout.dpr, 0, 0)
