@@ -36,7 +36,8 @@
 
 .study-view__stage .duals,
 .study-view__stage .tidal-field,
-.study-view__stage .umbra-field {
+.study-view__stage .umbra-field,
+.study-view__stage .fracture-field {
   position: absolute;
   inset: 0;
 }
