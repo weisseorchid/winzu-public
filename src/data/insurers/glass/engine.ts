@@ -40,7 +40,7 @@ type Palette = {
 const DRAW_MS = 920
 const LENS_DESKTOP = 80
 const LENS_MOBILE = 64
-const MAGNIFY = 1.82
+const MAGNIFY = 1.95
 
 export type GlassEngine = {
   setPoints: (points: YearPoint[]) => void
@@ -86,7 +86,7 @@ export function createGlassEngine(
     throw new Error('Lens canvas 2D is unavailable')
   }
   let lensImage: ImageData | null = null
-  let sourceTile: ImageData | null = null
+  let chartPixels: ImageData | null = null
 
   let points: YearPoint[] = []
   let format = (value: number) => String(value)
@@ -219,6 +219,7 @@ export function createGlassEngine(
       values: valuesFor(blend.value),
     })
     chartDirty = false
+    chartPixels = offCtx.getImageData(0, 0, offscreen.width, offscreen.height)
   }
 
   const paint = () => {
@@ -226,10 +227,18 @@ export function createGlassEngine(
     visible.setTransform(1, 0, 0, 1, 0, 0)
     visible.drawImage(offscreen, 0, 0)
     if (lensVisible && points.length > 0) {
-      const drawn = drawLens(
+      if (!chartPixels) {
+        chartPixels = offCtx.getImageData(
+          0,
+          0,
+          offscreen.width,
+          offscreen.height,
+        )
+      }
+      lensImage = drawLens(
         visible,
-        offCtx,
         offscreen,
+        chartPixels,
         lensCanvas,
         lensCtx,
         layout,
@@ -240,10 +249,7 @@ export function createGlassEngine(
         squash.value,
         angle.value,
         lensImage,
-        sourceTile,
       )
-      lensImage = drawn.lensImage
-      sourceTile = drawn.sourceTile
     }
     placePill()
   }
@@ -357,6 +363,7 @@ export function createGlassEngine(
     canvas.style.height = `${nextH}px`
     offscreen.width = canvas.width
     offscreen.height = canvas.height
+    chartPixels = null
     visible.setTransform(nextDpr, 0, 0, nextDpr, 0, 0)
     offCtx.setTransform(nextDpr, 0, 0, nextDpr, 0, 0)
     chartDirty = true
@@ -492,7 +499,7 @@ function makeLayout(cssW: number, cssH: number, dpr: number): Layout {
   const compact = cssW < 520
   const padL = compact ? 44 : 52
   const padR = compact ? 12 : 16
-  const padT = compact ? 52 : 56
+  const padT = compact ? 72 : 64
   const padB = 28
   return {
     cssW,
@@ -540,39 +547,7 @@ function drawChart(
   const { cssW, cssH, dpr } = layout
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, cssW, cssH)
-
-  const wash = ctx.createLinearGradient(0, 0, cssW, cssH)
-  wash.addColorStop(0, '#f7f1e6')
-  wash.addColorStop(0.45, palette.paper)
-  wash.addColorStop(1, '#efe6d8')
-  ctx.fillStyle = wash
-  ctx.fillRect(0, 0, cssW, cssH)
-
-  const glow = ctx.createRadialGradient(
-    cssW * 0.22,
-    cssH * 0.78,
-    8,
-    cssW * 0.28,
-    cssH * 0.7,
-    cssW * 0.55,
-  )
-  glow.addColorStop(0, 'rgba(197, 46, 40, 0.16)')
-  glow.addColorStop(0.55, 'rgba(197, 46, 40, 0.05)')
-  glow.addColorStop(1, 'rgba(197, 46, 40, 0)')
-  ctx.fillStyle = glow
-  ctx.fillRect(0, 0, cssW, cssH)
-
-  const cool = ctx.createRadialGradient(
-    cssW * 0.86,
-    cssH * 0.18,
-    4,
-    cssW * 0.8,
-    cssH * 0.22,
-    cssW * 0.42,
-  )
-  cool.addColorStop(0, 'rgba(47, 75, 110, 0.08)')
-  cool.addColorStop(1, 'rgba(47, 75, 110, 0)')
-  ctx.fillStyle = cool
+  ctx.fillStyle = palette.paper
   ctx.fillRect(0, 0, cssW, cssH)
 
   if (points.length === 0) return
@@ -585,20 +560,33 @@ function drawChart(
       ? layout.padL + layout.plotW / 2
       : layout.padL + (index / (points.length - 1)) * layout.plotW
 
-  ctx.strokeStyle = 'rgba(28, 27, 25, 0.08)'
+  ctx.strokeStyle = 'rgba(28, 27, 25, 0.07)'
   ctx.lineWidth = 1
   ctx.fillStyle = palette.muted
   ctx.font = '12px "Segoe UI", system-ui, sans-serif'
   ctx.textAlign = 'right'
   ctx.textBaseline = 'middle'
-  for (const tick of [0, 0.5, 1]) {
+  for (const tick of [0, 0.25, 0.5, 0.75, 1]) {
     const y = yFor(tick * yMax)
     ctx.beginPath()
     ctx.moveTo(layout.padL, y)
     ctx.lineTo(cssW - layout.padR, y)
     ctx.stroke()
-    ctx.fillText(format(Math.round(tick * yMax)), layout.padL - 6, y)
+    if (tick === 0 || tick === 0.5 || tick === 1) {
+      ctx.fillText(format(Math.round(tick * yMax)), layout.padL - 6, y)
+    }
   }
+
+  const yearTick = layout.compact ? 10 : 5
+  ctx.strokeStyle = 'rgba(28, 27, 25, 0.05)'
+  points.forEach((point, index) => {
+    if (point.year % yearTick !== 0) return
+    const x = xFor(index)
+    ctx.beginPath()
+    ctx.moveTo(x, layout.padT)
+    ctx.lineTo(x, layout.padT + layout.plotH)
+    ctx.stroke()
+  })
 
   const curvePts: CurvePoint[] = points.map((_, index) => ({
     x: xFor(index),
@@ -647,13 +635,8 @@ function drawChart(
   ctx.lineCap = 'round'
   ctx.stroke()
 
-  ctx.beginPath()
-  sampled.forEach((point, index) => {
-    if (index === 0) ctx.moveTo(point.x, point.y - 0.8)
-    else ctx.lineTo(point.x, point.y - 0.8)
-  })
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'
-  ctx.lineWidth = 1
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)'
+  ctx.lineWidth = 0.8
   ctx.stroke()
   ctx.restore()
 
@@ -673,8 +656,8 @@ function drawChart(
 
 function drawLens(
   dest: CanvasRenderingContext2D,
-  sourceCtx: CanvasRenderingContext2D,
   source: HTMLCanvasElement,
+  chartPixels: ImageData,
   lensCanvas: HTMLCanvasElement,
   lensCtx: CanvasRenderingContext2D,
   layout: Layout,
@@ -685,46 +668,63 @@ function drawLens(
   squash: number,
   angle: number,
   lensImage: ImageData | null,
-  sourceTile: ImageData | null,
-): { lensImage: ImageData | null; sourceTile: ImageData | null } {
+): ImageData | null {
   const dpr = layout.dpr
   const rx = radius * stretch
   const ry = radius * squash
-  const pad = 3
+  const pad = 4
   const box = Math.ceil((Math.max(rx, ry) + pad) * 2)
-  const pixel = Math.max(2, box)
+  const pixel = Math.max(2, Math.round(box * dpr))
   if (lensCanvas.width !== pixel || lensCanvas.height !== pixel) {
     lensCanvas.width = pixel
     lensCanvas.height = pixel
     lensImage = null
   }
 
-  const srcPad = Math.ceil((Math.max(rx, ry) + 8) * dpr)
   const srcX = cssX * dpr
   const srcY = cssY * dpr
-  const readX = Math.max(0, Math.round(srcX) - srcPad)
-  const readY = Math.max(0, Math.round(srcY) - srcPad)
-  const readW = Math.min(source.width - readX, srcPad * 2)
-  const readH = Math.min(source.height - readY, srcPad * 2)
-  if (readW <= 1 || readH <= 1) return { lensImage, sourceTile }
+  const readW = chartPixels.width
+  const readH = chartPixels.height
+  if (readW <= 1 || readH <= 1) return lensImage
 
-  if (
-    !sourceTile ||
-    sourceTile.width !== readW ||
-    sourceTile.height !== readH
-  ) {
-    sourceTile = sourceCtx.createImageData(readW, readH)
-  }
-  sourceTile = sourceCtx.getImageData(readX, readY, readW, readH)
   if (!lensImage || lensImage.width !== pixel || lensImage.height !== pixel) {
     lensImage = lensCtx.createImageData(pixel, pixel)
   }
-  const srcData = sourceTile.data
+  const srcData = chartPixels.data
   const dst = lensImage.data
   const cx = pixel / 2
   const cy = pixel / 2
+  const rxPx = rx * dpr
+  const ryPx = ry * dpr
   const cos = Math.cos(angle)
   const sin = Math.sin(angle)
+  const sample = SAMPLE
+
+  dest.save()
+  dest.setTransform(1, 0, 0, 1, 0, 0)
+  dest.beginPath()
+  dest.ellipse(srcX, srcY, rxPx, ryPx, angle, 0, Math.PI * 2)
+  dest.clip()
+  dest.translate(srcX, srcY)
+  dest.rotate(angle)
+  dest.scale(MAGNIFY, MAGNIFY)
+  dest.rotate(-angle)
+  dest.drawImage(source, -srcX, -srcY)
+  dest.restore()
+
+  dest.save()
+  dest.setTransform(1, 0, 0, 1, 0, 0)
+  dest.beginPath()
+  dest.ellipse(srcX, srcY, rxPx, ryPx, angle, 0, Math.PI * 2)
+  dest.shadowColor = 'rgba(28, 27, 25, 0.18)'
+  dest.shadowBlur = 12 * dpr
+  dest.shadowOffsetY = 3 * dpr
+  dest.strokeStyle = 'rgba(28, 27, 25, 0.04)'
+  dest.lineWidth = 1
+  dest.stroke()
+  dest.restore()
+
+  dst.fill(0)
 
   for (let py = 0; py < pixel; py += 1) {
     for (let px = 0; px < pixel; px += 1) {
@@ -732,55 +732,56 @@ function drawLens(
       const dy = py + 0.5 - cy
       const lx = dx * cos + dy * sin
       const ly = -dx * sin + dy * cos
-      const nx = lx / rx
-      const ny = ly / ry
+      const nx = lx / rxPx
+      const ny = ly / ryPx
       const r2 = nx * nx + ny * ny
       const i = (py * pixel + px) * 4
-      if (r2 > 1) {
-        dst[i + 3] = 0
-        continue
-      }
+      if (r2 > 1 || r2 < 0.46) continue
       const r = Math.sqrt(r2)
-      const rim = r * r
-      const scale = 1 / MAGNIFY + (1 - 1 / MAGNIFY) * rim ** 1.35
-      const sx = srcX + dx * scale * dpr
-      const sy = srcY + dy * scale * dpr
+      const z = Math.sqrt(Math.max(0, 1 - r2))
+      const bend = 1 - z
+      const rim = smoothstep(0.52, 1, r)
+      const scale =
+        1 / MAGNIFY + (1 - 1 / MAGNIFY) * bend ** 0.85 + rim * 0.42 * r
+      const sx = srcX + dx * scale
+      const sy = srcY + dy * scale
       let rr: number
       let gg: number
       let bb: number
       if (r > 0.62) {
-        const chroma = 0.012 + rim * 0.07
-        const red = bilinear(
+        const chroma = 0.018 + rim * 0.11
+        bilinearInto(
+          sample,
           srcData,
           readW,
           readH,
-          srcX + dx * scale * (1 + chroma) * dpr - readX,
-          srcY + dy * scale * (1 + chroma) * dpr - readY,
+          srcX + dx * scale * (1 + chroma),
+          srcY + dy * scale * (1 + chroma),
         )
-        const mid = bilinear(srcData, readW, readH, sx - readX, sy - readY)
-        const blue = bilinear(
+        rr = sample.r
+        bilinearInto(sample, srcData, readW, readH, sx, sy)
+        gg = sample.g
+        bilinearInto(
+          sample,
           srcData,
           readW,
           readH,
-          srcX + dx * scale * (1 - chroma) * dpr - readX,
-          srcY + dy * scale * (1 - chroma) * dpr - readY,
+          srcX + dx * scale * (1 - chroma),
+          srcY + dy * scale * (1 - chroma),
         )
-        rr = red[0]
-        gg = mid[1]
-        bb = blue[2]
+        bb = sample.b
       } else {
-        const mid = bilinear(srcData, readW, readH, sx - readX, sy - readY)
-        rr = mid[0]
-        gg = mid[1]
-        bb = mid[2]
+        bilinearInto(sample, srcData, readW, readH, sx, sy)
+        rr = sample.r
+        gg = sample.g
+        bb = sample.b
       }
-      const edge = smoothstep(0.68, 1, r)
-      const highlight = Math.max(0, -nx * 0.4 - ny * 0.8) * edge
-      const shade = Math.max(0, nx * 0.3 + ny * 0.75) * edge
-      dst[i] = clampByte(rr + highlight * 70 - shade * 42)
-      dst[i + 1] = clampByte(gg + highlight * 72 - shade * 42)
-      dst[i + 2] = clampByte(bb + highlight * 78 - shade * 38)
-      dst[i + 3] = Math.round(255 * (1 - smoothstep(0.92, 1, r)))
+      const highlight = Math.max(0, -nx * 0.45 - ny * 0.85) * rim
+      const shade = Math.max(0, nx * 0.35 + ny * 0.8) * rim
+      dst[i] = clampByte(rr + highlight * 86 - shade * 48)
+      dst[i + 1] = clampByte(gg + highlight * 88 - shade * 48)
+      dst[i + 2] = clampByte(bb + highlight * 92 - shade * 44)
+      dst[i + 3] = Math.round(255 * (1 - smoothstep(0.94, 1, r)))
     }
   }
 
@@ -788,45 +789,45 @@ function drawLens(
 
   dest.save()
   dest.setTransform(1, 0, 0, 1, 0, 0)
-  dest.shadowColor = 'rgba(28, 27, 25, 0.22)'
-  dest.shadowBlur = 10 * dpr
-  dest.shadowOffsetY = 3 * dpr
   dest.drawImage(
     lensCanvas,
-    Math.round(cssX * dpr - (pixel * dpr) / 2),
-    Math.round(cssY * dpr - (pixel * dpr) / 2),
-    pixel * dpr,
-    pixel * dpr,
+    Math.round(cssX * dpr - pixel / 2),
+    Math.round(cssY * dpr - pixel / 2),
   )
-  dest.shadowColor = 'transparent'
-  dest.shadowBlur = 0
-  dest.shadowOffsetY = 0
 
   dest.translate(cssX * dpr, cssY * dpr)
   dest.rotate(angle)
-  dest.scale(rx * dpr, ry * dpr)
+  dest.scale(rxPx, ryPx)
   dest.beginPath()
   dest.arc(0, 0, 1, 0, Math.PI * 2)
-  dest.strokeStyle = 'rgba(255, 255, 255, 0.55)'
-  dest.lineWidth = 1.15 / Math.max(rx, ry)
+  dest.strokeStyle = 'rgba(255, 255, 255, 0.42)'
+  dest.lineWidth = 1.6 / Math.max(rxPx, ryPx)
   dest.stroke()
   dest.beginPath()
-  dest.arc(0, 0, 0.92, -2.4, -0.7)
-  dest.strokeStyle = 'rgba(255, 255, 255, 0.78)'
-  dest.lineWidth = 1.7 / Math.max(rx, ry)
+  dest.arc(0, 0, 0.9, -2.55, -0.55)
+  dest.strokeStyle = 'rgba(255, 255, 255, 0.88)'
+  dest.lineWidth = 2.4 / Math.max(rxPx, ryPx)
+  dest.stroke()
+  dest.beginPath()
+  dest.arc(0, 0, 0.9, 0.45, 2.2)
+  dest.strokeStyle = 'rgba(28, 27, 25, 0.16)'
+  dest.lineWidth = 2.1 / Math.max(rxPx, ryPx)
   dest.stroke()
   dest.restore()
   dest.setTransform(layout.dpr, 0, 0, layout.dpr, 0, 0)
-  return { lensImage, sourceTile }
+  return lensImage
 }
 
-function bilinear(
+const SAMPLE = { r: 0, g: 0, b: 0 }
+
+function bilinearInto(
+  out: { r: number; g: number; b: number },
   data: Uint8ClampedArray,
   width: number,
   height: number,
   x: number,
   y: number,
-): [number, number, number] {
+): void {
   const x0 = Math.max(0, Math.min(width - 1, Math.floor(x)))
   const y0 = Math.max(0, Math.min(height - 1, Math.floor(y)))
   const x1 = Math.max(0, Math.min(width - 1, x0 + 1))
@@ -838,22 +839,17 @@ function bilinear(
   const i01 = (y1 * width + x0) * 4
   const i11 = (y1 * width + x1) * 4
   const mix = (a: number, b: number, t: number) => a + (b - a) * t
-  const r = mix(
-    mix(data[i00], data[i10], tx),
-    mix(data[i01], data[i11], tx),
-    ty,
-  )
-  const g = mix(
+  out.r = mix(mix(data[i00], data[i10], tx), mix(data[i01], data[i11], tx), ty)
+  out.g = mix(
     mix(data[i00 + 1], data[i10 + 1], tx),
     mix(data[i01 + 1], data[i11 + 1], tx),
     ty,
   )
-  const b = mix(
+  out.b = mix(
     mix(data[i00 + 2], data[i10 + 2], tx),
     mix(data[i01 + 2], data[i11 + 2], tx),
     ty,
   )
-  return [r, g, b]
 }
 
 function smoothstep(edge0: number, edge1: number, x: number): number {

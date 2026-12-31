@@ -8,6 +8,7 @@ import {
 } from 'react'
 import type { YearPoint } from '../model'
 import { createGlassEngine, type GlassEngine, type GlassMode } from './engine'
+import { createSpring, snapSpring, springSettled, stepSpring } from './spring'
 import './LiquidGlassLineChart.css'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
@@ -133,6 +134,7 @@ export function LiquidGlassLineChart({
   }
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest('.glass-chart__modes')) return
     const point = localPoint(event)
     if (!point) return
     dragRef.current = {
@@ -149,6 +151,7 @@ export function LiquidGlassLineChart({
   }
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest('.glass-chart__modes')) return
     const point = localPoint(event)
     if (!point) return
     const drag = dragRef.current
@@ -176,6 +179,10 @@ export function LiquidGlassLineChart({
   }
 
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest('.glass-chart__modes')) {
+      dragRef.current = null
+      return
+    }
     const drag = dragRef.current
     if (drag?.pointerType === 'touch' && !drag.captured) {
       const point = localPoint(event)
@@ -206,25 +213,6 @@ export function LiquidGlassLineChart({
   return (
     <div className="glass-chart">
       <div
-        className="glass-chart__modes"
-        role="radiogroup"
-        aria-labelledby={groupId}
-      >
-        <span className="visually-hidden" id={groupId}>
-          {modeLabel}
-        </span>
-        <ModeButton
-          checked={mode === 'annual'}
-          label={annualLabel}
-          onSelect={() => setMode('annual')}
-        />
-        <ModeButton
-          checked={mode === 'cumulative'}
-          label={cumulativeLabel}
-          onSelect={() => setMode('cumulative')}
-        />
-      </div>
-      <div
         ref={stageRef}
         className="glass-chart__stage"
         tabIndex={0}
@@ -244,6 +232,14 @@ export function LiquidGlassLineChart({
         onBlur={() => engineRef.current?.blurLens()}
         onKeyDown={onKeyDown}
       >
+        <GlassToggle
+          mode={mode}
+          annualLabel={annualLabel}
+          cumulativeLabel={cumulativeLabel}
+          modeLabel={modeLabel}
+          groupId={groupId}
+          onSelect={setMode}
+        />
         <span id={plotHintId} className="visually-hidden">
           {plotLabel}
         </span>
@@ -258,28 +254,162 @@ export function LiquidGlassLineChart({
   )
 }
 
-function ModeButton({
-  checked,
-  label,
+function GlassToggle({
+  mode,
+  annualLabel,
+  cumulativeLabel,
+  modeLabel,
+  groupId,
   onSelect,
 }: {
-  checked: boolean
-  label: string
-  onSelect: () => void
+  mode: GlassMode
+  annualLabel: string
+  cumulativeLabel: string
+  modeLabel: string
+  groupId: string
+  onSelect: (mode: GlassMode) => void
 }) {
-  return (
-    <button
-      type="button"
-      className={
-        checked
-          ? 'glass-chart__mode glass-chart__mode--active'
-          : 'glass-chart__mode'
+  const trackRef = useRef<HTMLDivElement>(null)
+  const annualRef = useRef<HTMLButtonElement>(null)
+  const cumulativeRef = useRef<HTMLButtonElement>(null)
+  const dropletRef = useRef<HTMLSpanElement>(null)
+  const motionRef = useRef({
+    x: createSpring(0),
+    w: createSpring(72),
+    stretch: createSpring(1),
+    raf: 0,
+    last: 0,
+    reduced: false,
+  })
+
+  useEffect(() => {
+    const motion = motionRef.current
+    motion.reduced = window.matchMedia(REDUCED_MOTION_QUERY).matches
+    const media = window.matchMedia(REDUCED_MOTION_QUERY)
+    const onMotion = () => {
+      motion.reduced = media.matches
+    }
+    media.addEventListener('change', onMotion)
+
+    const paint = () => {
+      const droplet = dropletRef.current
+      if (!droplet) return
+      droplet.style.width = `${motion.w.value.toFixed(1)}px`
+      droplet.style.transform = `translateX(${motion.x.value.toFixed(1)}px) scaleX(${motion.stretch.value.toFixed(3)})`
+    }
+
+    const stop = () => {
+      if (motion.raf) cancelAnimationFrame(motion.raf)
+      motion.raf = 0
+      motion.last = 0
+    }
+
+    const tick = (now: number) => {
+      const dt =
+        motion.last === 0 ? 1 / 60 : Math.min((now - motion.last) / 1000, 0.05)
+      motion.last = now
+      const prev = motion.x.value
+      stepSpring(motion.x, dt, 16, 0.7)
+      stepSpring(motion.w, dt, 16, 0.78)
+      const speed = Math.min(1, Math.abs(motion.x.value - prev) / 8)
+      motion.stretch.target = 1 + speed * 0.18
+      stepSpring(motion.stretch, dt, 14, 0.68)
+      if (springSettled(motion.x, 0.2) && springSettled(motion.w, 0.2)) {
+        motion.stretch.target = 1
       }
-      role="radio"
-      aria-checked={checked}
-      onClick={onSelect}
+      paint()
+      if (
+        springSettled(motion.x, 0.15) &&
+        springSettled(motion.w, 0.15) &&
+        springSettled(motion.stretch, 0.01)
+      ) {
+        snapSpring(motion.stretch, 1)
+        paint()
+        stop()
+        return
+      }
+      motion.raf = requestAnimationFrame(tick)
+    }
+
+    const layout = (immediate: boolean) => {
+      const track = trackRef.current
+      const button =
+        mode === 'annual' ? annualRef.current : cumulativeRef.current
+      if (!track || !button) return
+      const trackBox = track.getBoundingClientRect()
+      const buttonBox = button.getBoundingClientRect()
+      const x = buttonBox.left - trackBox.left
+      const w = buttonBox.width
+      if (immediate || motion.reduced) {
+        snapSpring(motion.x, x)
+        snapSpring(motion.w, w)
+        snapSpring(motion.stretch, 1)
+        paint()
+        stop()
+        return
+      }
+      motion.x.target = x
+      motion.w.target = w
+      if (!motion.raf) {
+        motion.last = 0
+        motion.raf = requestAnimationFrame(tick)
+      }
+    }
+
+    layout(motion.x.value === 0 && motion.w.value === 72)
+    const observer = new ResizeObserver(() => layout(true))
+    if (trackRef.current) observer.observe(trackRef.current)
+
+    return () => {
+      stop()
+      observer.disconnect()
+      media.removeEventListener('change', onMotion)
+    }
+  }, [mode])
+
+  return (
+    <div
+      ref={trackRef}
+      className="glass-chart__modes"
+      role="radiogroup"
+      aria-labelledby={groupId}
     >
-      {label}
-    </button>
+      <span className="visually-hidden" id={groupId}>
+        {modeLabel}
+      </span>
+      <span
+        ref={dropletRef}
+        className="glass-chart__droplet"
+        aria-hidden="true"
+      />
+      <button
+        ref={annualRef}
+        type="button"
+        className={
+          mode === 'annual'
+            ? 'glass-chart__mode glass-chart__mode--active'
+            : 'glass-chart__mode'
+        }
+        role="radio"
+        aria-checked={mode === 'annual'}
+        onClick={() => onSelect('annual')}
+      >
+        {annualLabel}
+      </button>
+      <button
+        ref={cumulativeRef}
+        type="button"
+        className={
+          mode === 'cumulative'
+            ? 'glass-chart__mode glass-chart__mode--active'
+            : 'glass-chart__mode'
+        }
+        role="radio"
+        aria-checked={mode === 'cumulative'}
+        onClick={() => onSelect('cumulative')}
+      >
+        {cumulativeLabel}
+      </button>
+    </div>
   )
 }
