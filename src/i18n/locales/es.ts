@@ -97,7 +97,7 @@ export const es: Messages = {
     },
     authorizations: {
       title: '¿Cuándo se autorizaron las aseguradoras activas de hoy?',
-      note: 'Año de autorización de las aseguradoras que siguen activas. Es un recuento de supervivientes, no la evolución del mercado. Las barras son las autorizaciones de ese año. La línea es el acumulado.',
+      note: 'Año de autorización de las aseguradoras que siguen activas. Es un recuento de supervivientes, no la evolución del mercado. Cambia entre ese año y el acumulado.',
       table: 'Tabla de datos',
       year: 'Año',
       annual: 'Autorizaciones',
@@ -114,6 +114,12 @@ export const es: Messages = {
     series: {
       annual: 'Ese año',
       cumulative: 'Acumulado',
+    },
+    glass: {
+      annual: 'Anual',
+      cumulative: 'Acumulado',
+      mode: 'Serie',
+      plot: 'Autorizaciones por año. Usa las flechas para consultar un año.',
     },
     source:
       'Fuente: registro público de la DGSFP, empaquetado en {{pkg}}. No es una publicación oficial de la DGSFP.',
