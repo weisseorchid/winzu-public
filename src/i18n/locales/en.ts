@@ -95,7 +95,7 @@ export const en = {
     },
     authorizations: {
       title: 'When were today’s active insurers authorised?',
-      note: 'Year of authorization for insurers that are still active. This is a count of survivors, not how the market evolved. Bars are authorizations that year. The line is the running total.',
+      note: 'Year of authorization for insurers that are still active. This is a count of survivors, not how the market evolved. Switch between that year and the running total.',
       table: 'Data table',
       year: 'Year',
       annual: 'Authorizations',
@@ -112,6 +112,12 @@ export const en = {
     series: {
       annual: 'That year',
       cumulative: 'Cumulative',
+    },
+    glass: {
+      annual: 'Annual',
+      cumulative: 'Cumulative',
+      mode: 'Series',
+      plot: 'Authorizations by year. Use the arrow keys to inspect a year.',
     },
     source:
       'Source: public DGSFP registry, packaged as {{pkg}}. Not an official DGSFP publication.',

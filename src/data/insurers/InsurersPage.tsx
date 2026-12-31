@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react'
 import { ExternalText } from '../../components/ExternalText'
 import { Card } from '../../components/Card/Card'
 import { useMessages } from '../../i18n/useMessages'
@@ -16,6 +16,12 @@ import { EuropeChoropleth } from './EuropeChoropleth'
 import { loadInsurerView } from './loadInsurers'
 import type { BranchBar, InsurerView, YearPoint } from './model'
 import './InsurersPage.css'
+
+const LiquidGlassLineChart = lazy(() =>
+  import('./glass/LiquidGlassLineChart').then((module) => ({
+    default: module.LiquidGlassLineChart,
+  })),
+)
 
 const PACKAGE_NAME = '@winzu/insurance-product-data-spain@0.1.0'
 
@@ -160,6 +166,7 @@ function InsurerCharts({ view }: { view: InsurerView }) {
         cumulativeLabel={t('insurers.series.cumulative')}
         points={view.authorizations}
         format={format}
+        glass
       />
       <YearChart
         title={t('insurers.branchYears.title')}
@@ -409,6 +416,7 @@ function YearChart({
   cumulativeLabel,
   points,
   format,
+  glass = false,
 }: {
   title: string
   note: string
@@ -420,6 +428,7 @@ function YearChart({
   cumulativeLabel: string
   points: YearPoint[]
   format: (value: number) => string
+  glass?: boolean
 }) {
   const { t } = useMessages()
   const titleId = useId()
@@ -445,6 +454,22 @@ function YearChart({
         <Card className="chart__plot">
           {points.length === 0 ? (
             <p className="chart__empty">{t('insurers.empty')}</p>
+          ) : glass ? (
+            <Suspense
+              fallback={
+                <div className="glass-chart-fallback" aria-hidden="true" />
+              }
+            >
+              <LiquidGlassLineChart
+                points={points}
+                labelledBy={titleId}
+                format={format}
+                annualLabel={t('insurers.glass.annual')}
+                cumulativeLabel={t('insurers.glass.cumulative')}
+                modeLabel={t('insurers.glass.mode')}
+                plotLabel={t('insurers.glass.plot')}
+              />
+            </Suspense>
           ) : (
             <TimeSeriesChart
               points={points}
