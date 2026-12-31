@@ -159,6 +159,10 @@ function assertRouting() {
     ['/studies/umbra/', 'umbra', '/studies/umbra/', 'es'],
     ['/en/studies/umbra', 'umbra', '/en/studies/umbra/', 'en'],
     ['/en/studies/umbra/', 'umbra', '/en/studies/umbra/', 'en'],
+    ['/studies/fracture', 'fracture', '/studies/fracture/', 'es'],
+    ['/studies/fracture/', 'fracture', '/studies/fracture/', 'es'],
+    ['/en/studies/fracture', 'fracture', '/en/studies/fracture/', 'en'],
+    ['/en/studies/fracture/', 'fracture', '/en/studies/fracture/', 'en'],
     ['/data', 'insights', '/insights/', 'es'],
     ['/data/', 'insights', '/insights/', 'es'],
     ['/en/data', 'insights', '/en/insights/', 'en'],
@@ -369,6 +373,12 @@ function verifyOutput() {
       target.pathname === '/en/studies/umbra/'
     ) {
       assertUmbraStudy(target.file, html, target.locale)
+    }
+    if (
+      target.pathname === '/studies/fracture/' ||
+      target.pathname === '/en/studies/fracture/'
+    ) {
+      assertFractureStudy(target.file, html, target.locale)
     }
     if (target.pathname === '/legal/' || target.pathname === '/en/legal/') {
       assertIncludes(target.file, html, 'legal-hub')
@@ -660,6 +670,13 @@ function assertProjects(file, html, locale) {
     html,
     locale === 'es' ? 'href="/studies/umbra/"' : 'href="/en/studies/umbra/"',
   )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'href="/studies/fracture/"'
+      : 'href="/en/studies/fracture/"',
+  )
   if (metrics.software?.bundle?.landingJsGzipBytes != null) {
     assertIncludes(
       file,
@@ -715,15 +732,28 @@ function assertStudies(file, html, locale) {
     html,
     locale === 'es' ? 'Estudio Nº 003' : 'Study Nº 003',
   )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Estudio Nº 004' : 'Study Nº 004',
+  )
   assertIncludes(file, html, '>DUALS<')
   assertIncludes(file, html, '>TIDAL<')
   assertIncludes(file, html, '>UMBRA<')
+  assertIncludes(file, html, '>FRACTURE<')
   assertIncludes(
     file,
     html,
     locale === 'es'
       ? 'La danza de la luz y la sombra'
       : 'The dance of light and shadow',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'Un cristal se rompe al tocarlo y luego se recompone.'
+      : 'A pane of glass breaks at a touch and then mends.',
   )
   assertIncludes(
     file,
@@ -739,6 +769,13 @@ function assertStudies(file, html, locale) {
     file,
     html,
     locale === 'es' ? 'href="/studies/umbra/"' : 'href="/en/studies/umbra/"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'href="/studies/fracture/"'
+      : 'href="/en/studies/fracture/"',
   )
   assertLangLink(
     file,
@@ -850,6 +887,60 @@ function assertUmbraStudy(file, html, locale) {
     file,
     html,
     locale === 'es' ? '/en/studies/umbra/' : '/studies/umbra/',
+    locale === 'es' ? 'en' : 'es',
+  )
+}
+
+function assertFractureStudy(file, html, locale) {
+  assertIncludes(file, html, 'class="study-view"')
+  assertIncludes(file, html, 'class="fracture-field"')
+  assertIncludes(file, html, 'class="fracture-field__canvas"')
+  assertIncludes(file, html, 'FRACTURE, 2026')
+  assertIncludes(file, html, 'class="study-poem"')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'aria-label="Sobre la obra"'
+      : 'aria-label="About the work"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'La tensión busca el toque,' : 'Tension seeks the touch,',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'De un golpe que sana' : 'Of a blow that heals',
+  )
+  assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
+  assertIncludes(file, html, 'accumulateStress')
+  assertIncludes(file, html, 'hitsCrack')
+  assertIncludes(file, html, '<math')
+  assertIncludes(
+    file,
+    html,
+    'https://github.com/weisseorchid/winzu-public/blob/main/src/studies/fracture/engine.ts#L',
+  )
+  if (html.includes('class="study-notes__label"')) {
+    throw new Error(`${file} still shows the about label on the FRACTURE poem`)
+  }
+  if (
+    html.includes('aria-label="Sonido"') ||
+    html.includes('aria-label="Sound"')
+  ) {
+    throw new Error(`${file} should not expose a sound control`)
+  }
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'href="/studies/"' : 'href="/en/studies/"',
+  )
+  assertLangLink(
+    file,
+    html,
+    locale === 'es' ? '/en/studies/fracture/' : '/studies/fracture/',
     locale === 'es' ? 'en' : 'es',
   )
 }

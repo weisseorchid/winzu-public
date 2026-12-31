@@ -1,6 +1,6 @@
 import type { Locale, RouteId } from '../routes/manifest'
 
-export type StudyId = 'duals' | 'tidal' | 'umbra'
+export type StudyId = 'duals' | 'tidal' | 'umbra' | 'fracture'
 
 type Copy = { readonly es: string; readonly en: string }
 
@@ -13,7 +13,7 @@ export type StudyEntry = {
   id: StudyId
   number: string
   year: number
-  route: Extract<RouteId, 'duals' | 'tidal' | 'umbra'>
+  route: Extract<RouteId, 'duals' | 'tidal' | 'umbra' | 'fracture'>
   title: Copy
   caption: Copy
   medium: Copy
@@ -154,6 +154,48 @@ export const studies: readonly StudyEntry[] = [
       ],
     },
     sourcePath: 'src/studies/umbra/engine.ts',
+  },
+  {
+    id: 'fracture',
+    number: '004',
+    year: 2026,
+    route: 'fracture',
+    title: { es: 'FRACTURE', en: 'FRACTURE' },
+    caption: {
+      es: 'Un cristal se rompe al tocarlo y luego se recompone.',
+      en: 'A pane of glass breaks at a touch and then mends.',
+    },
+    medium: {
+      es: 'Canvas 2D · TypeScript · 0 dependencias',
+      en: 'Canvas 2D · TypeScript · 0 dependencies',
+    },
+    dimensions: {
+      es: 'Ciclo de 24 s · 7 kB',
+      en: '24 s cycle · 7 kB',
+    },
+    compactLine: {
+      es: 'Canvas 2D · 24 s · 7 kB',
+      en: 'Canvas 2D · 24 s · 7 kB',
+    },
+    poem: {
+      es: [
+        [
+          'La tensión busca el toque,',
+          'Serena y muda en su espera',
+          'Que todo lo quiebra.',
+        ],
+        ['El vidrio y la herida', 'Guardan la memoria', 'De un golpe que sana'],
+      ],
+      en: [
+        [
+          'Tension seeks the touch,',
+          'Calm and mute in its wait',
+          'That cracks it all',
+        ],
+        ['Glass and wound together', 'Keep the memory', 'Of a blow that heals'],
+      ],
+    },
+    sourcePath: 'src/studies/fracture/engine.ts',
   },
 ]
 

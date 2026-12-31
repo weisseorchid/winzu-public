@@ -259,6 +259,97 @@ function MathBody({ id }: { id: string }) {
           </mrow>
         </math>
       )
+    case 'accumulateStress':
+      return (
+        <math display="block">
+          <mrow>
+            <mi>σ</mi>
+            <mo>=</mo>
+            <mi mathvariant="normal">min</mi>
+            <mo>{APPLY}</mo>
+            <mo>(</mo>
+            <mn>1</mn>
+            <mo>,</mo>
+            <mfrac>
+              <mi>t</mi>
+              <mi>T</mi>
+            </mfrac>
+            <mo>)</mo>
+          </mrow>
+        </math>
+      )
+    case 'radialEnergy':
+      return (
+        <math display="block">
+          <mrow>
+            <mi>E</mi>
+            <mo>(</mo>
+            <mi>s</mi>
+            <mo>)</mo>
+            <mo>=</mo>
+            <msub>
+              <mi>E</mi>
+              <mn>0</mn>
+            </msub>
+            <mo>{DOT}</mo>
+            <msup>
+              <mi>e</mi>
+              <mrow>
+                <mo>−</mo>
+                <mi>λ</mi>
+                <mi>s</mi>
+              </mrow>
+            </msup>
+          </mrow>
+        </math>
+      )
+    case 'branchAngle':
+      return (
+        <math display="block">
+          <mrow>
+            <mi>φ</mi>
+            <mo>∈</mo>
+            <mo>[</mo>
+            <mn>15</mn>
+            <mo>°</mo>
+            <mo>,</mo>
+            <mn>30</mn>
+            <mo>°</mo>
+            <mo>]</mo>
+          </mrow>
+        </math>
+      )
+    case 'healAlpha':
+      return (
+        <math display="block">
+          <mrow>
+            <mi>α</mi>
+            <mo>=</mo>
+            <mi mathvariant="normal">max</mi>
+            <mo>{APPLY}</mo>
+            <mo>(</mo>
+            <mn>0</mn>
+            <mo>,</mo>
+            <mn>1</mn>
+            <mo>−</mo>
+            <mfrac>
+              <mrow>
+                <mi>t</mi>
+                <mo>−</mo>
+                <msub>
+                  <mi>t</mi>
+                  <mi>w</mi>
+                </msub>
+              </mrow>
+              <msub>
+                <mi>T</mi>
+                <mi>h</mi>
+              </msub>
+            </mfrac>
+            <mo>)</mo>
+          </mrow>
+        </math>
+      )
     case 'stepLock':
       return (
         <math display="block">

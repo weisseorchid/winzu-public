@@ -21,6 +21,8 @@ type Copy = {
   sound: string
   umbraStill: string
   umbraLive: string
+  fractureStill: string
+  fractureLive: string
 }
 
 const es: Copy = {
@@ -44,6 +46,9 @@ const es: Copy = {
   sound: 'Sonido',
   umbraStill: 'Eclipse anular parcial de LUMEN y UMBRA, en reposo',
   umbraLive: 'LUMEN y UMBRA orbitan y producen un eclipse anular',
+  fractureStill: 'Cristal en tensión, con una fractura en reposo',
+  fractureLive:
+    'Cristal en tensión que se rompe al tocarlo y luego se recompone',
 }
 
 const en: Copy = {
@@ -67,6 +72,8 @@ const en: Copy = {
   sound: 'Sound',
   umbraStill: 'Partial annular eclipse of LUMEN and UMBRA, at rest',
   umbraLive: 'LUMEN and UMBRA orbit and produce an annular eclipse',
+  fractureStill: 'Pane of glass under tension, with a fracture at rest',
+  fractureLive: 'Pane of glass under tension that breaks at a touch and mends',
 }
 
 export function studiesCopy(locale: Locale): Copy {

@@ -47,6 +47,26 @@ function StudyMark({ id }: { id: StudyId }) {
       </svg>
     )
   }
+  if (id === 'fracture') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          d="M12 3.6 19.4 8v8L12 20.4 4.6 16V8z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M12 12 8.1 6.4M12 12l5.6-1.2M12 12l-1.4 7.2M12 12l4.8 4.1"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+        />
+      </svg>
+    )
+  }
   if (id === 'tidal') {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

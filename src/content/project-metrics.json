@@ -57,24 +57,24 @@
       },
       {
         "weekStart": "2026-12-28",
-        "commits": 2
+        "commits": 17
       }
     ],
-    "commitsWindow": 90,
+    "commitsWindow": 105,
     "currentWeekPartial": true,
     "loc": {
-      "total": 11578,
+      "total": 15167,
       "byLanguage": {
-        "JavaScript": 1758,
-        "TypeScript": 7612,
-        "CSS": 2208
+        "TypeScript": 10535,
+        "JavaScript": 1929,
+        "CSS": 2703
       }
     },
     "bundle": {
-      "landingJsGzipBytes": 79678,
-      "landingCssGzipBytes": 2956
+      "landingJsGzipBytes": 79859,
+      "landingCssGzipBytes": 2975
     },
-    "asOf": "2026-12-29"
+    "asOf": "2026-12-31"
   },
-  "generatedAt": "2026-12-29T23:40:28.589Z"
+  "generatedAt": "2026-12-31T16:01:32.649Z"
 }

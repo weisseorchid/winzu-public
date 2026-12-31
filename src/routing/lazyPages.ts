@@ -13,6 +13,7 @@ type PageId =
   | 'duals'
   | 'tidal'
   | 'umbra'
+  | 'fracture'
   | 'notFound'
 
 const loaders: Record<PageId, () => Promise<PageModule>> = {
@@ -52,6 +53,10 @@ const loaders: Record<PageId, () => Promise<PageModule>> = {
     import('../studies/UmbraStudyPage').then((module) => ({
       default: module.UmbraStudyPage,
     })),
+  fracture: () =>
+    import('../studies/FractureStudyPage').then((module) => ({
+      default: module.FractureStudyPage,
+    })),
   notFound: () =>
     import('../not-found/NotFoundPage').then((module) => ({
       default: module.NotFoundPage,
@@ -70,6 +75,7 @@ const pageByRoute = {
   duals: 'duals',
   tidal: 'tidal',
   umbra: 'umbra',
+  fracture: 'fracture',
   'not-found': 'notFound',
 } as const satisfies Record<RouteId, PageId | null>
 
@@ -139,4 +145,5 @@ export const StudiesPage = lazyPage('studies')
 export const DualsStudyPage = lazyPage('duals')
 export const TidalStudyPage = lazyPage('tidal')
 export const UmbraStudyPage = lazyPage('umbra')
+export const FractureStudyPage = lazyPage('fracture')
 export const NotFoundPage = lazyPage('notFound')

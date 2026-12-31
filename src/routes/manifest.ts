@@ -90,7 +90,7 @@ export const routes = [
     id: 'projects',
     path: { es: '/projects/', en: '/en/projects/' },
     module: 'src/projects/ProjectsPage.tsx',
-    lastmod: '2026-12-29',
+    lastmod: '2026-12-31',
     head: {
       title: {
         es: 'Proyectos · winzu projects',
@@ -162,7 +162,7 @@ export const routes = [
     id: 'studies',
     path: { es: '/studies/', en: '/en/studies/' },
     module: 'src/studies/StudiesPage.tsx',
-    lastmod: '2026-12-29',
+    lastmod: '2026-12-31',
     head: {
       title: {
         es: 'Estudios · winzu projects',
@@ -225,6 +225,24 @@ export const routes = [
       description: {
         es: 'Estudio Nº 003: UMBRA. LUMEN y UMBRA orbitan un centro invisible en sentidos opuestos; al alinearse, un eclipse oscurece todo el fondo.',
         en: 'Study No. 003: UMBRA. LUMEN and UMBRA orbit an unseen centre in opposite directions; when they align, an eclipse darkens the whole field.',
+      },
+      type: 'website',
+      noindex: false,
+    },
+  },
+  {
+    id: 'fracture',
+    path: { es: '/studies/fracture/', en: '/en/studies/fracture/' },
+    module: 'src/studies/FractureStudyPage.tsx',
+    lastmod: '2026-12-31',
+    head: {
+      title: {
+        es: 'FRACTURE · winzu projects',
+        en: 'FRACTURE · winzu projects',
+      },
+      description: {
+        es: 'Estudio Nº 004: FRACTURE. Un cristal en tensión se rompe bajo el dedo; las grietas salen del golpe y el paño acaba por recomponerse.',
+        en: 'Study No. 004: FRACTURE. A pane of glass under tension breaks at a touch; cracks spread from the impact and the pane slowly mends.',
       },
       type: 'website',
       noindex: false,
