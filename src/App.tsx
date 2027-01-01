@@ -32,6 +32,7 @@ import {
   DualsStudyPage,
   UmbraStudyPage,
   FractureStudyPage,
+  ApocalypseStudyPage,
 } from './routing/lazyPages'
 import { navigate, onInternalLink } from './routing/navigate'
 import { LazyRoute } from './routing/LazyRoute'
@@ -50,7 +51,13 @@ const DOCUMENT_ROUTES = new Set<RouteId>([
   'not-found',
 ])
 
-const STUDY_ROUTES = new Set<RouteId>(['duals', 'tidal', 'umbra', 'fracture'])
+const STUDY_ROUTES = new Set<RouteId>([
+  'duals',
+  'tidal',
+  'umbra',
+  'fracture',
+  'apocalypse',
+])
 
 registerBuiltInProviders()
 
@@ -163,6 +170,11 @@ function App() {
         {route === 'fracture' ? (
           <PageRoute locale={locale} label={t('studies.loading')}>
             <FractureStudyPage />
+          </PageRoute>
+        ) : null}
+        {route === 'apocalypse' ? (
+          <PageRoute locale={locale} label={t('studies.loading')}>
+            <ApocalypseStudyPage />
           </PageRoute>
         ) : null}
         {route === 'not-found' ? (

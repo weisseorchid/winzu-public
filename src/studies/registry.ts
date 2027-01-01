@@ -1,6 +1,6 @@
 import type { Locale, RouteId } from '../routes/manifest'
 
-export type StudyId = 'duals' | 'tidal' | 'umbra' | 'fracture'
+export type StudyId = 'duals' | 'tidal' | 'umbra' | 'fracture' | 'apocalypse'
 
 type Copy = { readonly es: string; readonly en: string }
 
@@ -13,7 +13,10 @@ export type StudyEntry = {
   id: StudyId
   number: string
   year: number
-  route: Extract<RouteId, 'duals' | 'tidal' | 'umbra' | 'fracture'>
+  route: Extract<
+    RouteId,
+    'duals' | 'tidal' | 'umbra' | 'fracture' | 'apocalypse'
+  >
   title: Copy
   caption: Copy
   medium: Copy
@@ -196,6 +199,48 @@ export const studies: readonly StudyEntry[] = [
       ],
     },
     sourcePath: 'src/studies/fracture/engine.ts',
+  },
+  {
+    id: 'apocalypse',
+    number: '005',
+    year: 2026,
+    route: 'apocalypse',
+    title: { es: 'APOCALYPSE', en: 'APOCALYPSE' },
+    caption: {
+      es: 'Ceros y unos llenan el lienzo y luego se apagan.',
+      en: 'Zeros and ones fill the canvas and then go dark.',
+    },
+    medium: {
+      es: 'Canvas 2D · TypeScript · 0 dependencias',
+      en: 'Canvas 2D · TypeScript · 0 dependencies',
+    },
+    dimensions: {
+      es: 'Ciclo de 78 s · 8 kB',
+      en: '78 s cycle · 8 kB',
+    },
+    compactLine: {
+      es: 'Canvas 2D · 78 s · 8 kB',
+      en: 'Canvas 2D · 78 s · 8 kB',
+    },
+    poem: {
+      es: [
+        [
+          'El todo busca la nada,',
+          'Denso y mudo en su cifra',
+          'Que todo lo consume.',
+        ],
+        ['El cero y el uno', 'Dicen lo que queda', 'Del fin que se repite'],
+      ],
+      en: [
+        [
+          'The whole seeks nothing,',
+          'Dense and mute in its count',
+          'That consumes it all',
+        ],
+        ['Zero and one together', 'Say what remains', 'Of an end that repeats'],
+      ],
+    },
+    sourcePath: 'src/studies/apocalypse/engine.ts',
   },
 ]
 

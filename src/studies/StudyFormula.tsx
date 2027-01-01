@@ -350,6 +350,95 @@ function MathBody({ id }: { id: string }) {
           </mrow>
         </math>
       )
+    case 'birthProbability':
+      return (
+        <math display="block">
+          <mrow>
+            <mi>P</mi>
+            <mo>=</mo>
+            <mi>f</mi>
+            <mo>{APPLY}</mo>
+            <mo>(</mo>
+            <mi>ρ</mi>
+            <mo>,</mo>
+            <mi>φ</mi>
+            <mo>,</mo>
+            <mi>n</mi>
+            <mo>,</mo>
+            <mi>a</mi>
+            <mo>)</mo>
+          </mrow>
+        </math>
+      )
+    case 'mutateBit':
+      return (
+        <math display="block">
+          <mrow>
+            <msup>
+              <mi>b</mi>
+              <mo>′</mo>
+            </msup>
+            <mo>=</mo>
+            <mi>b</mi>
+            <mo>⊕</mo>
+            <mn>1</mn>
+            <mtext>{'\u00A0'}</mtext>
+            <mi mathvariant="normal">if</mi>
+            <mtext>{'\u00A0'}</mtext>
+            <mi>u</mi>
+            <mo>&lt;</mo>
+            <mi>μ</mi>
+          </mrow>
+        </math>
+      )
+    case 'attractorWeight':
+      return (
+        <math display="block">
+          <mrow>
+            <mi>a</mi>
+            <mo>(</mo>
+            <mi>d</mi>
+            <mo>)</mo>
+            <mo>=</mo>
+            <msup>
+              <mi>e</mi>
+              <mrow>
+                <mo>−</mo>
+                <mfrac>
+                  <mn>1</mn>
+                  <mn>2</mn>
+                </mfrac>
+                <msup>
+                  <mrow>
+                    <mo>(</mo>
+                    <mi>d</mi>
+                    <mo>/</mo>
+                    <mi>R</mi>
+                    <mo>)</mo>
+                  </mrow>
+                  <mn>2</mn>
+                </msup>
+              </mrow>
+            </msup>
+          </mrow>
+        </math>
+      )
+    case 'fadeDigit':
+      return (
+        <math display="block">
+          <mrow>
+            <mi>ι</mi>
+            <mo>←</mo>
+            <mi>ι</mi>
+            <mo>{DOT}</mo>
+            <mo>(</mo>
+            <mn>1</mn>
+            <mo>−</mo>
+            <mi>λ</mi>
+            <mo>)</mo>
+          </mrow>
+        </math>
+      )
     case 'stepLock':
       return (
         <math display="block">

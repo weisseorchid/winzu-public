@@ -163,6 +163,10 @@ function assertRouting() {
     ['/studies/fracture/', 'fracture', '/studies/fracture/', 'es'],
     ['/en/studies/fracture', 'fracture', '/en/studies/fracture/', 'en'],
     ['/en/studies/fracture/', 'fracture', '/en/studies/fracture/', 'en'],
+    ['/studies/apocalypse', 'apocalypse', '/studies/apocalypse/', 'es'],
+    ['/studies/apocalypse/', 'apocalypse', '/studies/apocalypse/', 'es'],
+    ['/en/studies/apocalypse', 'apocalypse', '/en/studies/apocalypse/', 'en'],
+    ['/en/studies/apocalypse/', 'apocalypse', '/en/studies/apocalypse/', 'en'],
     ['/data', 'insights', '/insights/', 'es'],
     ['/data/', 'insights', '/insights/', 'es'],
     ['/en/data', 'insights', '/en/insights/', 'en'],
@@ -379,6 +383,12 @@ function verifyOutput() {
       target.pathname === '/en/studies/fracture/'
     ) {
       assertFractureStudy(target.file, html, target.locale)
+    }
+    if (
+      target.pathname === '/studies/apocalypse/' ||
+      target.pathname === '/en/studies/apocalypse/'
+    ) {
+      assertApocalypseStudy(target.file, html, target.locale)
     }
     if (target.pathname === '/legal/' || target.pathname === '/en/legal/') {
       assertIncludes(target.file, html, 'legal-hub')
@@ -677,6 +687,13 @@ function assertProjects(file, html, locale) {
       ? 'href="/studies/fracture/"'
       : 'href="/en/studies/fracture/"',
   )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'href="/studies/apocalypse/"'
+      : 'href="/en/studies/apocalypse/"',
+  )
   if (metrics.software?.bundle?.landingJsGzipBytes != null) {
     assertIncludes(
       file,
@@ -737,10 +754,16 @@ function assertStudies(file, html, locale) {
     html,
     locale === 'es' ? 'Estudio Nº 004' : 'Study Nº 004',
   )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Estudio Nº 005' : 'Study Nº 005',
+  )
   assertIncludes(file, html, '>DUALS<')
   assertIncludes(file, html, '>TIDAL<')
   assertIncludes(file, html, '>UMBRA<')
   assertIncludes(file, html, '>FRACTURE<')
+  assertIncludes(file, html, '>APOCALYPSE<')
   assertIncludes(
     file,
     html,
@@ -754,6 +777,13 @@ function assertStudies(file, html, locale) {
     locale === 'es'
       ? 'Un cristal se rompe al tocarlo y luego se recompone.'
       : 'A pane of glass breaks at a touch and then mends.',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'Ceros y unos llenan el lienzo y luego se apagan.'
+      : 'Zeros and ones fill the canvas and then go dark.',
   )
   assertIncludes(
     file,
@@ -776,6 +806,13 @@ function assertStudies(file, html, locale) {
     locale === 'es'
       ? 'href="/studies/fracture/"'
       : 'href="/en/studies/fracture/"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'href="/studies/apocalypse/"'
+      : 'href="/en/studies/apocalypse/"',
   )
   assertLangLink(
     file,
@@ -941,6 +978,62 @@ function assertFractureStudy(file, html, locale) {
     file,
     html,
     locale === 'es' ? '/en/studies/fracture/' : '/studies/fracture/',
+    locale === 'es' ? 'en' : 'es',
+  )
+}
+
+function assertApocalypseStudy(file, html, locale) {
+  assertIncludes(file, html, 'class="study-view"')
+  assertIncludes(file, html, 'class="apocalypse-field"')
+  assertIncludes(file, html, 'class="apocalypse-field__canvas"')
+  assertIncludes(file, html, 'APOCALYPSE, 2026')
+  assertIncludes(file, html, 'class="study-poem"')
+  assertIncludes(
+    file,
+    html,
+    locale === 'es'
+      ? 'aria-label="Sobre la obra"'
+      : 'aria-label="About the work"',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'El todo busca la nada,' : 'The whole seeks nothing,',
+  )
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'Del fin que se repite' : 'Of an end that repeats',
+  )
+  assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
+  assertIncludes(file, html, 'birthProbability')
+  assertIncludes(file, html, 'fieldEntropy')
+  assertIncludes(file, html, '<math')
+  assertIncludes(
+    file,
+    html,
+    'https://github.com/weisseorchid/winzu-public/blob/main/src/studies/apocalypse/engine.ts#L',
+  )
+  if (html.includes('class="study-notes__label"')) {
+    throw new Error(
+      `${file} still shows the about label on the APOCALYPSE poem`,
+    )
+  }
+  if (
+    html.includes('aria-label="Sonido"') ||
+    html.includes('aria-label="Sound"')
+  ) {
+    throw new Error(`${file} should not expose a sound control`)
+  }
+  assertIncludes(
+    file,
+    html,
+    locale === 'es' ? 'href="/studies/"' : 'href="/en/studies/"',
+  )
+  assertLangLink(
+    file,
+    html,
+    locale === 'es' ? '/en/studies/apocalypse/' : '/studies/apocalypse/',
     locale === 'es' ? 'en' : 'es',
   )
 }
