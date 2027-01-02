@@ -350,22 +350,22 @@ function MathBody({ id }: { id: string }) {
           </mrow>
         </math>
       )
-    case 'birthProbability':
+    case 'replicaOffset':
       return (
         <math display="block">
           <mrow>
-            <mi>P</mi>
+            <mi>δ</mi>
             <mo>=</mo>
-            <mi>f</mi>
+            <mi mathvariant="normal">round</mi>
             <mo>{APPLY}</mo>
             <mo>(</mo>
-            <mi>ρ</mi>
-            <mo>,</mo>
-            <mi>φ</mi>
-            <mo>,</mo>
-            <mi>n</mi>
-            <mo>,</mo>
-            <mi>a</mi>
+            <mo>(</mo>
+            <mn>2</mn>
+            <mi>u</mi>
+            <mo>−</mo>
+            <mn>1</mn>
+            <mo>)</mo>
+            <mi>s</mi>
             <mo>)</mo>
           </mrow>
         </math>
@@ -391,35 +391,23 @@ function MathBody({ id }: { id: string }) {
           </mrow>
         </math>
       )
-    case 'attractorWeight':
+    case 'saturationReady':
       return (
         <math display="block">
           <mrow>
-            <mi>a</mi>
+            <mi>f</mi>
+            <mo>≥</mo>
+            <mn>0.95</mn>
+            <mo>∨</mo>
             <mo>(</mo>
-            <mi>d</mi>
+            <mi>f</mi>
+            <mo>≥</mo>
+            <mn>0.78</mn>
+            <mo>∧</mo>
+            <mi>H</mi>
+            <mo>≥</mo>
+            <mn>0.92</mn>
             <mo>)</mo>
-            <mo>=</mo>
-            <msup>
-              <mi>e</mi>
-              <mrow>
-                <mo>−</mo>
-                <mfrac>
-                  <mn>1</mn>
-                  <mn>2</mn>
-                </mfrac>
-                <msup>
-                  <mrow>
-                    <mo>(</mo>
-                    <mi>d</mi>
-                    <mo>/</mo>
-                    <mi>R</mi>
-                    <mo>)</mo>
-                  </mrow>
-                  <mn>2</mn>
-                </msup>
-              </mrow>
-            </msup>
           </mrow>
         </math>
       )

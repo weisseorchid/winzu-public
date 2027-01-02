@@ -207,20 +207,20 @@ export const studies: readonly StudyEntry[] = [
     route: 'apocalypse',
     title: { es: 'APOCALYPSE', en: 'APOCALYPSE' },
     caption: {
-      es: 'Ceros y unos llenan el lienzo y luego se apagan.',
-      en: 'Zeros and ones fill the canvas and then go dark.',
+      es: 'Secuencias de ceros y unos se copian hasta saturar el lienzo.',
+      en: 'Sequences of zeros and ones copy until the canvas is saturated.',
     },
     medium: {
       es: 'Canvas 2D · TypeScript · 0 dependencias',
       en: 'Canvas 2D · TypeScript · 0 dependencies',
     },
     dimensions: {
-      es: 'Ciclo de 78 s · 8 kB',
-      en: '78 s cycle · 8 kB',
+      es: 'Ciclo de 126 s · 9 kB',
+      en: '126 s cycle · 9 kB',
     },
     compactLine: {
-      es: 'Canvas 2D · 78 s · 8 kB',
-      en: 'Canvas 2D · 78 s · 8 kB',
+      es: 'Canvas 2D · 126 s · 9 kB',
+      en: 'Canvas 2D · 126 s · 9 kB',
     },
     poem: {
       es: [

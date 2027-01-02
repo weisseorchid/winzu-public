@@ -782,8 +782,8 @@ function assertStudies(file, html, locale) {
     file,
     html,
     locale === 'es'
-      ? 'Ceros y unos llenan el lienzo y luego se apagan.'
-      : 'Zeros and ones fill the canvas and then go dark.',
+      ? 'Secuencias de ceros y unos se copian hasta saturar el lienzo.'
+      : 'Sequences of zeros and ones copy until the canvas is saturated.',
   )
   assertIncludes(
     file,
@@ -1006,7 +1006,8 @@ function assertApocalypseStudy(file, html, locale) {
     locale === 'es' ? 'Del fin que se repite' : 'Of an end that repeats',
   )
   assertIncludes(file, html, locale === 'es' ? 'Cómo funciona' : 'How it works')
-  assertIncludes(file, html, 'birthProbability')
+  assertIncludes(file, html, 'replicaOffset')
+  assertIncludes(file, html, 'saturationReady')
   assertIncludes(file, html, 'fieldEntropy')
   assertIncludes(file, html, '<math')
   assertIncludes(

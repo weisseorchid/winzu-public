@@ -259,8 +259,8 @@ export const routes = [
         en: 'APOCALYPSE · winzu projects',
       },
       description: {
-        es: 'Estudio Nº 005: APOCALYPSE. Un campo de ceros y unos se llena, se replica y se concentra hasta apagarse, y el ciclo vuelve a empezar.',
-        en: 'Study No. 005: APOCALYPSE. A field of zeros and ones fills, copies itself, and gathers until it goes dark, then the cycle starts again.',
+        es: 'Estudio Nº 005: APOCALYPSE. Unas secuencias de ceros y unos se copian, saturan el lienzo y se borran; el ciclo vuelve a empezar.',
+        en: 'Study No. 005: APOCALYPSE. Sequences of zeros and ones copy, saturate the canvas, and erase; then the cycle starts again.',
       },
       type: 'website',
       noindex: false,
