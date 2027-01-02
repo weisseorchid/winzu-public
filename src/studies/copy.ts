@@ -23,6 +23,8 @@ type Copy = {
   umbraLive: string
   fractureStill: string
   fractureLive: string
+  apocalypseStill: string
+  apocalypseLive: string
 }
 
 const es: Copy = {
@@ -49,6 +51,9 @@ const es: Copy = {
   fractureStill: 'Cristal en tensión, con una fractura en reposo',
   fractureLive:
     'Cristal en tensión que se rompe al tocarlo y luego se recompone',
+  apocalypseStill: 'Campo de secuencias binarias, en reposo',
+  apocalypseLive:
+    'Secuencias de ceros y unos que se copian, saturan el lienzo y se borran',
 }
 
 const en: Copy = {
@@ -74,6 +79,9 @@ const en: Copy = {
   umbraLive: 'LUMEN and UMBRA orbit and produce an annular eclipse',
   fractureStill: 'Pane of glass under tension, with a fracture at rest',
   fractureLive: 'Pane of glass under tension that breaks at a touch and mends',
+  apocalypseStill: 'Field of binary sequences, at rest',
+  apocalypseLive:
+    'Sequences of zeros and ones that copy, saturate the canvas, and erase',
 }
 
 export function studiesCopy(locale: Locale): Copy {

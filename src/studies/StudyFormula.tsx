@@ -350,6 +350,83 @@ function MathBody({ id }: { id: string }) {
           </mrow>
         </math>
       )
+    case 'replicaOffset':
+      return (
+        <math display="block">
+          <mrow>
+            <mi>δ</mi>
+            <mo>=</mo>
+            <mi mathvariant="normal">round</mi>
+            <mo>{APPLY}</mo>
+            <mo>(</mo>
+            <mo>(</mo>
+            <mn>2</mn>
+            <mi>u</mi>
+            <mo>−</mo>
+            <mn>1</mn>
+            <mo>)</mo>
+            <mi>s</mi>
+            <mo>)</mo>
+          </mrow>
+        </math>
+      )
+    case 'mutateBit':
+      return (
+        <math display="block">
+          <mrow>
+            <msup>
+              <mi>b</mi>
+              <mo>′</mo>
+            </msup>
+            <mo>=</mo>
+            <mi>b</mi>
+            <mo>⊕</mo>
+            <mn>1</mn>
+            <mtext>{'\u00A0'}</mtext>
+            <mi mathvariant="normal">if</mi>
+            <mtext>{'\u00A0'}</mtext>
+            <mi>u</mi>
+            <mo>&lt;</mo>
+            <mi>μ</mi>
+          </mrow>
+        </math>
+      )
+    case 'saturationReady':
+      return (
+        <math display="block">
+          <mrow>
+            <mi>f</mi>
+            <mo>≥</mo>
+            <mn>0.95</mn>
+            <mo>∨</mo>
+            <mo>(</mo>
+            <mi>f</mi>
+            <mo>≥</mo>
+            <mn>0.78</mn>
+            <mo>∧</mo>
+            <mi>H</mi>
+            <mo>≥</mo>
+            <mn>0.92</mn>
+            <mo>)</mo>
+          </mrow>
+        </math>
+      )
+    case 'fadeDigit':
+      return (
+        <math display="block">
+          <mrow>
+            <mi>ι</mi>
+            <mo>←</mo>
+            <mi>ι</mi>
+            <mo>{DOT}</mo>
+            <mo>(</mo>
+            <mn>1</mn>
+            <mo>−</mo>
+            <mi>λ</mi>
+            <mo>)</mo>
+          </mrow>
+        </math>
+      )
     case 'stepLock':
       return (
         <math display="block">

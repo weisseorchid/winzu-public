@@ -249,6 +249,24 @@ export const routes = [
     },
   },
   {
+    id: 'apocalypse',
+    path: { es: '/studies/apocalypse/', en: '/en/studies/apocalypse/' },
+    module: 'src/studies/ApocalypseStudyPage.tsx',
+    lastmod: '2027-01-01',
+    head: {
+      title: {
+        es: 'APOCALYPSE · winzu projects',
+        en: 'APOCALYPSE · winzu projects',
+      },
+      description: {
+        es: 'Estudio Nº 005: APOCALYPSE. Unas secuencias de ceros y unos se copian, saturan el lienzo y se borran; el ciclo vuelve a empezar.',
+        en: 'Study No. 005: APOCALYPSE. Sequences of zeros and ones copy, saturate the canvas, and erase; then the cycle starts again.',
+      },
+      type: 'website',
+      noindex: false,
+    },
+  },
+  {
     id: 'insurers',
     path: INSURERS_PATH,
     module: 'src/data/insurers/InsurersPage.tsx',

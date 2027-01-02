@@ -67,6 +67,32 @@ function StudyMark({ id }: { id: StudyId }) {
       </svg>
     )
   }
+  if (id === 'apocalypse') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <text
+          x="5.2"
+          y="16.4"
+          fill="currentColor"
+          fontFamily="ui-monospace, Menlo, Consolas, monospace"
+          fontSize="11"
+          fontWeight="600"
+        >
+          0
+        </text>
+        <text
+          x="13.1"
+          y="16.4"
+          fill="currentColor"
+          fontFamily="ui-monospace, Menlo, Consolas, monospace"
+          fontSize="11"
+          fontWeight="600"
+        >
+          1
+        </text>
+      </svg>
+    )
+  }
   if (id === 'tidal') {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
